@@ -148,7 +148,7 @@ makeShrimpBody();shrimp.position.set(-.45,.55,-.65);shrimp.rotation.y=.03;
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.05,48),new THREE.MeshBasicMaterial({color:0x32372f,transparent:true,opacity:.16}));shadow.rotation.x=-Math.PI/2;shadow.scale.set(1.3,.52,1);shadow.position.set(-.45,.56,-.65);scene.add(shadow);
 // Cabinet internal lighting strips
 for(const x of [-3.85,3.85]){const strip=box(cabinet,.045,4.7,.045,mat(0xffe7bd,.3,.1),x,3,1.7);const light=new THREE.PointLight(0xffdfb0,.65,5);light.position.set(x*.92,3,1.5);scene.add(light)}
-let xPos=0,zPos=0,clawY=4.1,phase='ready',busy=false,plays=0,won=false,phaseTime=0,grabTarget=false;
+let xPos=0,zPos=0,clawY=4.1,phase='ready',busy=false,plays=0,won=false,phaseTime=0,grabTarget=false,dropVelocity=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function applyCranePose(){
  trolley.position.set(xPos,5.2,zPos);
@@ -185,7 +185,7 @@ function updatePosition(){applyCranePose();positionLabel.textContent=(xPos<-.7?'
 function setHint(t){hint.textContent=t}
 function setClaw(open){prongs.forEach((p,i)=>{const dir=i===0?1:1;p.pivot.rotation.x=open?-.12:.52;p.pivot.rotation.z=open?0:(i===0?.05:-.025)})}
 function resetGame(){
- xPos=0;zPos=0;clawY=4.1;phase='ready';busy=false;won=false;grabTarget=false;if(shrimp.parent!==scene)scene.attach(shrimp);shrimp.position.set(-.45,.55,-.65);shrimp.rotation.set(0,.03,0);shadow.position.set(-.45,.56,-.65);shadow.material.opacity=.16;setClaw(true);overlay.classList.remove('show');grabButton.disabled=false;updatePosition();setHint('左右と奥行きを調整して、エビフライの中央付近を狙おう。')
+ xPos=0;zPos=0;clawY=4.1;phase='ready';busy=false;won=false;grabTarget=false;dropVelocity=0;if(shrimp.parent!==scene)scene.attach(shrimp);shrimp.position.set(-.45,.55,-.65);shrimp.rotation.set(0,.03,0);shadow.position.set(-.45,.56,-.65);shadow.material.opacity=.16;setClaw(true);overlay.classList.remove('show');grabButton.disabled=false;updatePosition();setHint('左右と奥行きを調整して、エビフライの中央付近を狙おう。')
 }
 function move(dir){
  if(busy||won)return;
@@ -236,19 +236,44 @@ function animate(){
  else if(phase==='lift'){
   clawY=Math.min(4.1,clawY+dt*1.25);
   if(clawY>=4.1){
-   scene.attach(shrimp);
-   phase='release';phaseTime=0;
-   setHint('景品をつかんだまま出口へ運びます。');
+   phase='transport';phaseTime=0;
+   setHint('景品をつかんだ！ 落とし口まで運んでいます。');
   }
  }
- else if(phase==='release'){
-  const chute=new THREE.Vector3(2.85,1.10,2.0);
-  shrimp.position.lerp(chute,Math.min(1,dt*1.8));
-  shrimp.rotation.z+=(0-shrimp.rotation.z)*Math.min(1,dt*2);
-  shadow.position.x=shrimp.position.x;shadow.position.z=shrimp.position.z;
-  if(shrimp.position.distanceTo(chute)<.12){
-   phase='won';won=true;overlay.classList.add('show');grabButton.disabled=true;
+ else if(phase==='transport'){
+  // Carry the prize while the trolley travels to the delivery chute.
+  const targetX=2.85,targetZ=1.95,travelSpeed=1.65;
+  const dx=targetX-xPos,dz=targetZ-zPos;
+  const distance=Math.hypot(dx,dz);
+  if(distance<.055){
+   xPos=targetX;zPos=targetZ;
+   scene.attach(shrimp);
+   setClaw(true);
+   dropVelocity=0;
+   phase='drop';phaseTime=0;
+   setHint('落とし口に到着。景品を離します。');
+  }else{
+   const step=Math.min(distance,travelSpeed*dt);
+   xPos+=dx/distance*step;
+   zPos+=dz/distance*step;
   }
+ }
+ else if(phase==='drop'){
+  // Release the plush and let gravity carry it into the prize tray.
+  dropVelocity-=9.8*dt;
+  shrimp.position.y+=dropVelocity*dt;
+  shrimp.rotation.z+=(0-shrimp.rotation.z)*Math.min(1,dt*2.2);
+  shadow.position.x=shrimp.position.x;shadow.position.z=shrimp.position.z;
+  const trayLandingY=1.30;
+  if(shrimp.position.y<=trayLandingY){
+   shrimp.position.y=trayLandingY;
+   dropVelocity=0;
+   phase='settle';phaseTime=0;
+   setHint('景品がトレイに入りました！');
+  }
+ }
+ else if(phase==='settle'&&phaseTime>.45){
+  phase='won';won=true;overlay.classList.add('show');grabButton.disabled=true;
  }
  else if(phase==='return'){
   clawY=Math.min(4.1,clawY+dt*2.1);
