@@ -171,7 +171,7 @@ function shoot(){if(ended||shots<=0||shotCooldown>0)return;shots--;shotCooldown=
  const force=shotDirection.clone().multiplyScalar(-2.4);
  // Judge the impact point in the target's own coordinates. The central
  // area knocks the prize over; an outer hit only makes it wobble.
- const centerHit=Math.abs(localHit.x)<.17 && Math.abs(localHit.y-.38)<.23;
+ const centerHit=Math.abs(localHit.x)<.065 && Math.abs(localHit.y-.38)<.085;
  target.userData.willFall=centerHit;
  target.userData.angularVelocity=centerHit
    ? -2.5
