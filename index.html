@@ -20,9 +20,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #8cb8ff;outline-offse
 .layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:18px;align-items:start}
 .panel{background:linear-gradient(155deg,#18243c,#111a2c);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 50px #0003}
 .game{padding:clamp(18px,4vw,34px);text-align:center;overflow:hidden}
-.eyebrow{margin:0 0 8px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.24em}
 h1{margin:0;font-size:clamp(26px,5vw,42px);letter-spacing:.07em}
-.subtitle{margin:9px 0 22px;color:var(--muted);font-size:12px}
 .wheel-wrap{position:relative;width:min(100%,390px);aspect-ratio:1;margin:0 auto 18px;display:grid;place-items:center}
 .wheel-shadow{position:absolute;inset:5%;border-radius:50%;background:#0007;filter:blur(14px);transform:translateY(10px)}
 .wheel{position:relative;width:100%;height:100%;border-radius:50%;border:10px solid #d9b66d;background:conic-gradient(from -90deg,var(--blue) 0deg 352.8deg,var(--gold) 352.8deg 360deg);box-shadow:inset 0 0 0 2px #fff7,0 0 0 2px #8d6b32,0 12px 28px #0008;transform:rotate(0deg);transition:transform 5.2s cubic-bezier(.12,.72,.08,1);will-change:transform}
@@ -36,10 +34,8 @@ h1{margin:0;font-size:clamp(26px,5vw,42px);letter-spacing:.07em}
 .chance-name{font-size:13px;font-weight:800;overflow-wrap:anywhere}
 .swatch{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
 .swatch.blue{background:var(--blue)}.swatch.gold{background:var(--gold)}
-.chance-meta{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-top:8px}
-.chance-meta b{font-size:23px}.chance-meta small{font-size:10px;color:var(--muted)}
-.odds-note{font-size:10px;color:var(--muted);line-height:1.6}
-.spin{width:100%;border:0;border-radius:13px;padding:16px 20px;background:linear-gradient(105deg,#e6b44f,#ffe3a1);color:#182238;font-size:16px;font-weight:950;letter-spacing:.2em;box-shadow:0 7px 22px #0004;transition:filter .2s,transform .2s}
+.chance-meta{display:flex;justify-content:flex-start;align-items:baseline;gap:6px;margin-top:8px}
+.chance-meta b{font-size:23px}.spin{width:100%;border:0;border-radius:13px;padding:16px 20px;background:linear-gradient(105deg,#e6b44f,#ffe3a1);color:#182238;font-size:16px;font-weight:950;letter-spacing:.2em;box-shadow:0 7px 22px #0004;transition:filter .2s,transform .2s}
 .spin:hover{filter:brightness(1.08);transform:translateY(-1px)}.spin:active{transform:translateY(1px)}.spin:disabled{opacity:.5;cursor:wait;transform:none}
 .result{min-height:88px;margin-top:14px;padding:13px;border:1px solid #ffffff16;border-radius:14px;background:#090f1d80;display:grid;place-content:center;gap:4px}
 .result small{font-size:9px;letter-spacing:.25em;color:var(--muted)}
@@ -54,7 +50,7 @@ h1{margin:0;font-size:clamp(26px,5vw,42px);letter-spacing:.07em}
 .divider{height:1px;background:var(--line)}
 .toast{min-height:16px;color:var(--mint);font-size:10px;text-align:center}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr}}
-@media(max-width:480px){.shell{width:min(100% - 18px,1000px);padding-top:16px}.topbar{margin-bottom:14px}.game{padding:17px 13px}.wheel-wrap{width:min(88vw,340px)}.side{padding:16px}}.topbar{margin-bottom:14px}.game{padding:17px 13px}.wheel-wrap{width:min(88vw,340px)}.side{grid-template-columns:1fr}.side .settings,.side .stats-block,.side .history-block,.side .actions-block{grid-column:auto}.side{padding:16px}}
+@media(max-width:480px){.shell{width:min(100% - 18px,1000px);padding-top:16px}.topbar{margin-bottom:14px}.game{padding:17px 13px}.wheel-wrap{width:min(88vw,340px)}.side{padding:16px}}
 @media(prefers-reduced-motion:reduce){.wheel{transition-duration:.01ms}.spin{transition:none}}
 </style>
 </head>
@@ -63,27 +59,24 @@ h1{margin:0;font-size:clamp(26px,5vw,42px);letter-spacing:.07em}
   <div class="topbar"><div class="brand">ODDS LAB <span style="color:#7185a8">/ GAME 001</span></div><div class="live">RANDOM DRAW ENGINE</div></div>
   <div class="layout">
     <main class="panel game">
-      <p class="eyebrow">THE IMPOSSIBLE-LOOKING WHEEL</p>
       <h1>50 : 50 ROULETTE</h1>
-      <p class="subtitle">見た目の面積は98:2。だけど、当選確率はきっちり50:50。</p>
       <div class="wheel-wrap">
         <div class="wheel-shadow"></div><div class="pointer"></div>
         <div class="wheel" id="wheel"><div class="wheel-caption" id="wheelCaption">A</div></div>
         <div class="hub">ODDS</div>
       </div>
       <div class="chances">
-        <div class="chance"><div class="chance-name"><i class="swatch blue"></i><span id="nameA">A</span></div><div class="chance-meta"><b>50%</b><small>AREA 98%</small></div></div>
-        <div class="chance"><div class="chance-name"><i class="swatch gold"></i><span id="nameB">B</span></div><div class="chance-meta"><b>50%</b><small>AREA 2%</small></div></div>
+        <div class="chance"><div class="chance-name"><i class="swatch blue"></i><span id="nameA">A</span></div><div class="chance-meta"><b>50%</b></div></div>
+        <div class="chance"><div class="chance-name"><i class="swatch gold"></i><span id="nameB">B</span></div><div class="chance-meta"><b>50%</b></div></div>
       </div>
-      <p class="odds-note">※抽選は毎回独立。ホイールの停止位置ではなく、乱数で当選項目を決定します。</p>
       <button class="spin" id="spin">SPIN THE WHEEL</button>
       <div class="result" id="result" aria-live="polite"><small>LAST RESULT</small><strong id="resultText">READY WHEN YOU ARE</strong></div>
     </main>
     <aside class="panel side">
       <section class="settings">
         <h2 class="section-title">CUSTOMIZE <span>項目名を変更</span></h2>
-        <div class="field"><label for="inputA">広い区画（98%の面積）</label><input id="inputA" maxlength="36" value="A"></div>
-        <div class="field"><label for="inputB">狭い区画（2%の面積）</label><input id="inputB" maxlength="36" value="B"></div>
+        <div class="field"><label for="inputA">項目1</label><input id="inputA" maxlength="36" value="A"></div>
+        <div class="field"><label for="inputB">項目2</label><input id="inputB" maxlength="36" value="B"></div>
         <div class="toast" id="toast" aria-live="polite"></div>
       </section>
     </aside>
