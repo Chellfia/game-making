@@ -164,6 +164,22 @@ for(let i=0;i<42;i++){
 // Warm up the stall's wood with a subtle pool of light.
 const counterGlow=new THREE.PointLight(0xffc17a,1.15,8);counterGlow.position.set(0,3.7,.5);scene.add(counterGlow);
 
+// Dedicated prize lighting: soft, warm spotlights aimed at both rows.
+for(const x of [-2.8,0,2.8]){
+ const upper=new THREE.SpotLight(0xffedcf,78,11,.78,.72,1.25);
+ upper.position.set(x,5.65,-1.15);
+ upper.target.position.set(x*.92,3.05,-3.0);
+ scene.add(upper,upper.target);
+ upper.castShadow=false;
+ const lower=new THREE.SpotLight(0xffdfb2,62,10,.82,.78,1.3);
+ lower.position.set(x,4.55,-.15);
+ lower.target.position.set(x*.92,2.15,-2.45);
+ scene.add(lower,lower.target);
+ lower.castShadow=false;
+}
+const prizeFill=new THREE.PointLight(0xffe7c5,1.8,7,1.5);
+prizeFill.position.set(0,3.9,-1.65);scene.add(prizeFill);
+
 // Two sturdy, stepped display shelves. The front lips keep prizes from
 // sliding off too easily, while the deep platforms give each row room.
 box(booth,8.1,.18,1.45,shelfMat,0,2.05,-2.55);
@@ -179,6 +195,7 @@ const targets=[];
 function makeTarget(x,y,z,index){
  const g=new THREE.Group();g.position.set(x,y,z);g.userData={alive:true,falling:false,velocity:0,baseX:x,baseY:y,baseZ:z,hitCount:0};
  const color=mat(targetColors[index%targetColors.length],.72);
+ color.emissive.setHex(targetColors[index%targetColors.length]);color.emissiveIntensity=.16;
  if(index%3===0){box(g,.62,.68,.35,color,0,.36,0);box(g,.42,.09,.37,cream,0,.43,.19);const star=new THREE.Mesh(new THREE.ConeGeometry(.15,.25,5),mat(0xf4e6c7));star.position.set(0,.68,.2);g.add(star)}
  else if(index%3===1){const ball=new THREE.Mesh(new THREE.SphereGeometry(.34,24,18),color);ball.position.y=.37;ball.castShadow=true;g.add(ball);const eye=mat(0x38372f);for(const ex of [-.1,.1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),eye);e.position.set(ex,.43,.3);g.add(e)}}
  else{box(g,.56,.72,.34,color,0,.36,0);box(g,.4,.12,.03,cream,0,.5,.19);box(g,.16,.16,.03,mat(0x51483b),0,.25,.19)}
