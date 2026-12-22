@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>ODDS // 50:50 Roulette</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131c31;--line:#293653;--muted:#91a0ba;--white:#f5f7ff;--blue:#397be7;--gold:#f0bd59;--mint:#7ce0c3}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#253b65 0,transparent 55%),var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #8cb8ff;outline-offset:3px}
+.shell{width:min(100% - 28px,1000px);margin:auto;padding:28px 0 44px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.brand{font-size:12px;font-weight:900;letter-spacing:.22em;color:#b9c8e2}
+.live{display:flex;align-items:center;gap:7px;color:var(--mint);font-size:10px;letter-spacing:.16em}
+.live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:18px;align-items:start}
+.panel{background:linear-gradient(155deg,#18243c,#111a2c);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 50px #0003}
+.game{padding:clamp(18px,4vw,34px);text-align:center;overflow:hidden}
+.eyebrow{margin:0 0 8px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.24em}
+h1{margin:0;font-size:clamp(26px,5vw,42px);letter-spacing:.07em}
+.subtitle{margin:9px 0 22px;color:var(--muted);font-size:12px}
+.wheel-wrap{position:relative;width:min(100%,390px);aspect-ratio:1;margin:0 auto 18px;display:grid;place-items:center}
+.wheel-shadow{position:absolute;inset:5%;border-radius:50%;background:#0007;filter:blur(14px);transform:translateY(10px)}
+.wheel{position:relative;width:100%;height:100%;border-radius:50%;border:10px solid #d9b66d;background:conic-gradient(from -90deg,var(--blue) 0deg 352.8deg,var(--gold) 352.8deg 360deg);box-shadow:inset 0 0 0 2px #fff7,0 0 0 2px #8d6b32,0 12px 28px #0008;transform:rotate(0deg);transition:transform 5.2s cubic-bezier(.12,.72,.08,1);will-change:transform}
+.wheel:before{content:"";position:absolute;inset:13px;border:1px solid #ffffff65;border-radius:50%}
+.wheel:after{content:"";position:absolute;inset:27px;border:1px solid #ffffff24;border-radius:50%}
+.pointer{position:absolute;z-index:5;top:-2px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:32px solid #fff1c7;filter:drop-shadow(0 4px 5px #0009)}
+.hub{position:absolute;z-index:4;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#fff2c8,#d6a84b 65%,#8c6122);border:4px solid #ffe7a8;box-shadow:0 3px 14px #0009;color:#283044;font-size:10px;font-weight:1000;letter-spacing:.13em}
+.wheel-caption{position:absolute;z-index:2;top:23%;left:50%;transform:translateX(-50%);width:68%;font-size:clamp(15px,3.5vw,21px);font-weight:850;text-shadow:0 2px 8px #0009;overflow-wrap:anywhere;pointer-events:none}
+.chances{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 18px;text-align:left}
+.chance{padding:12px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff16;min-width:0}
+.chance-name{font-size:13px;font-weight:800;overflow-wrap:anywhere}
+.swatch{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.swatch.blue{background:var(--blue)}.swatch.gold{background:var(--gold)}
+.chance-meta{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-top:8px}
+.chance-meta b{font-size:23px}.chance-meta small{font-size:10px;color:var(--muted)}
+.odds-note{font-size:10px;color:var(--muted);line-height:1.6}
+.spin{width:100%;border:0;border-radius:13px;padding:16px 20px;background:linear-gradient(105deg,#e6b44f,#ffe3a1);color:#182238;font-size:16px;font-weight:950;letter-spacing:.2em;box-shadow:0 7px 22px #0004;transition:filter .2s,transform .2s}
+.spin:hover{filter:brightness(1.08);transform:translateY(-1px)}.spin:active{transform:translateY(1px)}.spin:disabled{opacity:.5;cursor:wait;transform:none}
+.result{min-height:88px;margin-top:14px;padding:13px;border:1px solid #ffffff16;border-radius:14px;background:#090f1d80;display:grid;place-content:center;gap:4px}
+.result small{font-size:9px;letter-spacing:.25em;color:var(--muted)}
+.result strong{font-size:clamp(21px,5vw,29px);overflow-wrap:anywhere}
+.result.win-gold{border-color:#f0bd5966;background:#f0bd5910}.result.win-blue{border-color:#397be766;background:#397be710}
+.side{padding:20px;display:grid;gap:18px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;font-size:12px;letter-spacing:.12em}
+.section-title span{font-size:10px;color:var(--muted);font-weight:500;letter-spacing:0}
+.field{display:grid;gap:7px;margin-bottom:11px;text-align:left}
+.field label{font-size:11px;color:var(--muted)}
+.field input{width:100%;border:1px solid #354562;border-radius:10px;padding:11px 12px;background:#0b1425;color:var(--white);font-size:14px}
+.divider{height:1px;background:var(--line)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{padding:12px;border-radius:12px;background:#ffffff08}
+.stat small{display:block;color:var(--muted);font-size:10px}.stat b{display:block;margin-top:5px;font-size:22px;font-variant-numeric:tabular-nums}
+.stat b.blue-t{color:#8bb6ff}.stat b.gold-t{color:#ffd782}
+.bar{height:9px;display:flex;overflow:hidden;border-radius:20px;background:#ffffff12;margin:10px 0 7px}
+.bar-blue{background:var(--blue);width:50%;transition:width .25s}.bar-gold{background:var(--gold);width:50%;transition:width .25s}
+.balance{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
+.history{display:grid;gap:7px;max-height:210px;overflow:auto}
+.history-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;background:#ffffff08;font-size:11px}
+.history-row span:first-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.history-row b{overflow-wrap:anywhere;text-align:right}
+.empty{padding:13px;border:1px dashed #34435d;border-radius:10px;color:var(--muted);font-size:11px;text-align:center}
+.actions{display:flex;gap:8px}
+.secondary{flex:1;border:1px solid #3b4b67;border-radius:10px;padding:10px;background:#ffffff08;color:#dce6f7;font-size:11px;font-weight:700}
+.secondary:hover{background:#ffffff12}
+.foot{margin-top:18px;text-align:center;color:#74839c;font-size:10px;line-height:1.7}
+.toast{min-height:16px;color:var(--mint);font-size:10px;text-align:center}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.side .settings{grid-column:1/-1}.side .stats-block{grid-column:1}.side .history-block{grid-column:2}.side .actions-block{grid-column:1/-1}}
+@media(max-width:480px){.shell{width:min(100% - 18px,1000px);padding-top:16px}.topbar{margin-bottom:14px}.game{padding:17px 13px}.wheel-wrap{width:min(88vw,340px)}.side{grid-template-columns:1fr}.side .settings,.side .stats-block,.side .history-block,.side .actions-block{grid-column:auto}.side{padding:16px}}
+@media(prefers-reduced-motion:reduce){.wheel{transition-duration:.01ms}.spin{transition:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar"><div class="brand">ODDS LAB <span style="color:#7185a8">/ GAME 001</span></div><div class="live">RANDOM DRAW ENGINE</div></div>
+  <div class="layout">
+    <main class="panel game">
+      <p class="eyebrow">THE IMPOSSIBLE-LOOKING WHEEL</p>
+      <h1>50 : 50 ROULETTE</h1>
+      <p class="subtitle">見た目の面積は98:2。だけど、当選確率はきっちり50:50。</p>
+      <div class="wheel-wrap">
+        <div class="wheel-shadow"></div><div class="pointer"></div>
+        <div class="wheel" id="wheel"><div class="wheel-caption" id="wheelCaption">A</div></div>
+        <div class="hub">ODDS</div>
+      </div>
+      <div class="chances">
+        <div class="chance"><div class="chance-name"><i class="swatch blue"></i><span id="nameA">A</span></div><div class="chance-meta"><b>50%</b><small>AREA 98%</small></div></div>
+        <div class="chance"><div class="chance-name"><i class="swatch gold"></i><span id="nameB">B</span></div><div class="chance-meta"><b>50%</b><small>AREA 2%</small></div></div>
+      </div>
+      <p class="odds-note">※抽選は毎回独立。ホイールの停止位置ではなく、乱数で当選項目を決定します。</p>
+      <button class="spin" id="spin">SPIN THE WHEEL</button>
+      <div class="result" id="result" aria-live="polite"><small>LAST RESULT</small><strong id="resultText">READY WHEN YOU ARE</strong></div>
+    </main>
+    <aside class="panel side">
+      <section class="settings">
+        <h2 class="section-title">CUSTOMIZE <span>項目名を変更</span></h2>
+        <div class="field"><label for="inputA">広い区画（98%の面積）</label><input id="inputA" maxlength="36" value="A"></div>
+        <div class="field"><label for="inputB">狭い区画（2%の面積）</label><input id="inputB" maxlength="36" value="B"></div>
+        <div class="toast" id="toast" aria-live="polite"></div>
+      </section>
+      <section class="stats-block">
+        <h2 class="section-title">SESSION STATS <span>この画面を開いてから</span></h2>
+        <div class="stats">
+          <div class="stat"><small>TOTAL SPINS</small><b id="total">0</b></div>
+          <div class="stat"><small>LONGEST STREAK</small><b id="streak">0</b></div>
+          <div class="stat"><small id="aStatLabel">A WINS</small><b class="blue-t" id="winsA">0</b></div>
+          <div class="stat"><small id="bStatLabel">B WINS</small><b class="gold-t" id="winsB">0</b></div>
+        </div>
+        <div class="bar"><div class="bar-blue" id="barA"></div><div class="bar-gold" id="barB"></div></div>
+        <div class="balance"><span id="rateA">A 0%</span><span id="rateB">B 0%</span></div>
+      </section>
+      <section class="history-block">
+        <h2 class="section-title">RECENT DRAWS <span id="historyCount">0 records</span></h2>
+        <div class="history" id="history"><div class="empty">まだ抽選結果はありません。</div></div>
+      </section>
+      <section class="actions-block">
+        <div class="actions"><button class="secondary" id="export">履歴をCSV保存</button><button class="secondary" id="reset">統計をリセット</button></div>
+      </section>
+    </aside>
+  </div>
+  <footer class="foot">ODDS LAB · 50:50 ROULETTE<br>ビジュアル演出と確率抽選を分離した、ちょっと不思議なルーレット。</footer>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const wheel = $('wheel'), spinButton = $('spin'), resultBox = $('result');
+  const inputA = $('inputA'), inputB = $('inputB');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let rotation = 0, busy = false, total = 0, winsA = 0, winsB = 0;
+  let currentStreak = 0, longestStreak = 0, lastWinner = '', records = [];
+  let audioContext = null;
+
+  const names = () => [inputA.value.trim() || 'A', inputB.value.trim() || 'B'];
+  function syncNames() {
+    const [a,b] = names();
+    $('nameA').textContent = a; $('nameB').textContent = b;
+    $('wheelCaption').textContent = a;
+    $('aStatLabel').textContent = a + ' WINS';
+    $('bStatLabel').textContent = b + ' WINS';
+    $('rateA').textContent = a + ' ' + (total ? (winsA/total*100).toFixed(1) : '0.0') + '%';
+    $('rateB').textContent = b + ' ' + (total ? (winsB/total*100).toFixed(1) : '0.0') + '%';
+  }
+  function renderStats() {
+    $('total').textContent = total;
+    $('winsA').textContent = winsA; $('winsB').textContent = winsB;
+    $('streak').textContent = longestStreak;
+    $('barA').style.width = (total ? winsA/total*100 : 50) + '%';
+    $('barB').style.width = (total ? winsB/total*100 : 50) + '%';
+    $('rateA').textContent = names()[0] + ' ' + (total ? (winsA/total*100).toFixed(1) : '0.0') + '%';
+    $('rateB').textContent = names()[1] + ' ' + (total ? (winsB/total*100).toFixed(1) : '0.0') + '%';
+    $('historyCount').textContent = records.length + ' records';
+    $('history').replaceChildren();
+    if (!records.length) {
+      const empty = document.createElement('div'); empty.className='empty'; empty.textContent='まだ抽選結果はありません。'; $('history').append(empty); return;
+    }
+    records.slice(0,12).forEach(record => {
+      const row=document.createElement('div'); row.className='history-row';
+      const number=document.createElement('span'); number.textContent='#'+record.number;
+      const winner=document.createElement('b'); winner.textContent=record.winner;
+      row.append(number,winner); $('history').append(row);
+    });
+  }
+  function playTick() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioContext ||= new Ctx();
+      if (audioContext.state === 'suspended') audioContext.resume();
+      const osc=audioContext.createOscillator(), gain=audioContext.createGain();
+      osc.type='sine'; osc.frequency.setValueAtTime(740,audioContext.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(220,audioContext.currentTime+.09);
+      gain.gain.setValueAtTime(.0001,audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.12,audioContext.currentTime+.008);
+      gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+.11);
+      osc.connect(gain); gain.connect(audioContext.destination); osc.start(); osc.stop(audioContext.currentTime+.12);
+    } catch (_) {}
+  }
+  function announce(message) { $('toast').textContent=message; }
+  function spin() {
+    if (busy) return;
+    busy=true; spinButton.disabled=true; announce('');
+    const [a,b]=names();
+    // The gold wedge occupies 2% of the circle, but selection remains exactly 50/50.
+    const isB = Math.random() < 0.5;
+    const winner = isB ? b : a;
+    const centerAngle = isB ? 3.6 : 183.6;
+    const desired = (360-centerAngle+360)%360;
+    const current = ((rotation%360)+360)%360;
+    const extra = (desired-current+360)%360;
+    rotation += 360*7 + extra;
+    wheel.style.transform='rotate('+rotation+'deg)';
+    resultBox.className='result';
+    $('resultText').textContent='SPINNING…';
+    const finish = () => {
+      total++;
+      if (isB) winsB++; else winsA++;
+      currentStreak = winner===lastWinner ? currentStreak+1 : 1;
+      longestStreak = Math.max(longestStreak,currentStreak);
+      lastWinner=winner;
+      records.unshift({number:total,winner,side:isB?'NARROW':'WIDE',time:new Date().toLocaleString('ja-JP')});
+      $('resultText').textContent=winner;
+      resultBox.classList.add(isB?'win-gold':'win-blue');
+      renderStats();
+      busy=false; spinButton.disabled=false;
+    };
+    if (reducedMotion) finish();
+    else {
+      let finished=false;
+      const onEnd=e=>{if(e.propertyName!=='transform'||finished)return;finished=true;wheel.removeEventListener('transitionend',onEnd);finish();};
+      wheel.addEventListener('transitionend',onEnd);
+      window.setTimeout(()=>{if(!finished){finished=true;wheel.removeEventListener('transitionend',onEnd);finish();}},5700);
+    }
+    playTick();
+  }
+  inputA.addEventListener('input',syncNames);
+  inputB.addEventListener('input',syncNames);
+  spinButton.addEventListener('click',spin);
+  $('reset').addEventListener('click',()=>{
+    if(busy)return;
+    total=0;winsA=0;winsB=0;currentStreak=0;longestStreak=0;lastWinner='';records=[];
+    $('resultText').textContent='READY WHEN YOU ARE';resultBox.className='result';
+    renderStats();announce('統計と履歴をリセットしました。');
+  });
+  $('export').addEventListener('click',()=>{
+    if(!records.length){announce('保存できる履歴がありません。');return;}
+    const quote=value=>'"'+String(value).replace(/"/g,'""')+'"';
+    const rows=[['回数','当選項目','区画','日時'],...records.slice().reverse().map(r=>[r.number,r.winner,r.side,r.time])];
+    const csv='\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\r\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download='roulette-history.csv';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+    announce('CSVを保存しました。');
+  });
+  syncNames();renderStats();
+})();
+</script>
+</body>
+</html>
