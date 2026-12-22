@@ -15,7 +15,7 @@
 <body>
 <div class="page">
 <header class="top"><a class="brand" href="/">Tagebuch.</a><a class="back" href="/">← GAMES</a></header>
-<section class="intro"><p class="eyebrow">GAME 002　/　PRIZE MACHINE</p><h1>Big Shrimp Catcher</h1><p>大きなエビフライを、少しずつ。<br>アームの位置を合わせて、景品を引き上げよう。</p></section>
+<section class="intro"><p class="eyebrow">GAME 002　/　PRIZE MACHINE</p><h1>Big Shrimp Catcher</h1><p>大きなエビフライを、3本爪でしっかりつかもう。<br>位置を合わせて、景品を持ち上げよう。</p></section>
 <main class="play-area">
 <section>
 <div class="machine">
@@ -116,38 +116,39 @@ for(let i=0;i<3;i++){
 }
 const guide=new THREE.Mesh(new THREE.TorusGeometry(.48,.018,8,48),mat(0xe5e2d8,.45,.25));guide.rotation.x=Math.PI/2;guide.position.y=.06;clawRoot.add(guide);
 const shrimp=new THREE.Group();scene.add(shrimp);
-const gold=mat(0xd99a43,.92),goldLight=mat(0xe8b45e,.88),tailMat=mat(0xb94f32,.78),elasticMat=mat(0x39342f,.9),stitchMat=mat(0xf0c477,.95);
+const gold=mat(0xd99a43,.92),goldLight=mat(0xe8b45e,.88),tailMat=mat(0xb94f32,.78),stitchMat=mat(0xf0c477,.95);
 function makeShrimpBody(){
- // Two softly tapered, curved halves make the folded 145 cm plush.
- const halves=[{z:-.36,curve:1},{z:.36,curve:-1}];
- for(const half of halves){
-  const points=[];
-  for(let i=0;i<=18;i++){const t=i/18;points.push(new THREE.Vector3((t-.5)*1.65, .42+Math.sin(t*Math.PI)*.08, half.z+half.curve*Math.sin(t*Math.PI)*.035))}
-  const path=new THREE.CatmullRomCurve3(points);
-  const geo=new THREE.TubeGeometry(path,48,.235,16,false);
-  const body=new THREE.Mesh(geo,gold);body.castShadow=true;body.receiveShadow=true;shrimp.add(body);
-  for(let i=1;i<9;i++){
-   const t=i/10;const p=path.getPoint(t);const ring=new THREE.Mesh(new THREE.TorusGeometry(.229,.012,6,24),stitchMat);ring.position.copy(p);ring.rotation.y=Math.PI/2;shrimp.add(ring);
-  }
-  const tail=new THREE.Group();tail.position.set(.86,.42,half.z);tail.rotation.z=-.1;shrimp.add(tail);
-  for(let j=-1;j<=1;j++){const lobe=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),tailMat);lobe.scale.set(.75,1.35,.45);lobe.position.set(.12,.02,j*.11);lobe.rotation.z=-.35;tail.add(lobe)}
-  const tip=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),tailMat);tip.scale.set(1.1,.7,.7);tip.position.set(.27,-.04,0);tail.add(tip);
+ // Keep the same overall prize scale, but make it one continuous shrimp-shaped plush.
+ const points=[];
+ for(let i=0;i<=24;i++){
+  const t=i/24;
+  points.push(new THREE.Vector3((t-.5)*1.72,.40+Math.sin(t*Math.PI)*.12,Math.sin(t*Math.PI*1.15)*.10));
  }
- // Fine, irregular crumb texture on the breading.
+ const path=new THREE.CatmullRomCurve3(points);
+ const body=new THREE.Mesh(new THREE.TubeGeometry(path,64,.30,20,false),gold);
+ body.castShadow=true;body.receiveShadow=true;shrimp.add(body);
+ for(let i=1;i<11;i++){
+  const p=path.getPoint(i/12);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.294,.014,7,28),stitchMat);
+  ring.position.copy(p);ring.rotation.y=Math.PI/2;shrimp.add(ring);
+ }
+ const tail=new THREE.Group();tail.position.set(.86,.40,0);tail.rotation.z=-.1;shrimp.add(tail);
+ for(let j=-1;j<=1;j++){
+  const lobe=new THREE.Mesh(new THREE.SphereGeometry(.17,16,12),tailMat);
+  lobe.scale.set(.72,1.35,.48);lobe.position.set(.10,.02,j*.12);lobe.rotation.z=-.35;tail.add(lobe);
+ }
  const crumbGeo=new THREE.SphereGeometry(.035,7,6);
- for(let i=0;i<210;i++){
-  const x=(Math.random()-.5)*1.55,y=.42+(Math.random()-.5)*.37,z=(Math.random()-.5)*.93;
-  const crumb=new THREE.Mesh(crumbGeo,Math.random()>.45?goldLight:gold);crumb.position.set(x,y,z);crumb.scale.set(.7+Math.random(),.45+Math.random()*.8,.6+Math.random());shrimp.add(crumb);
+ for(let i=0;i<260;i++){
+  const x=(Math.random()-.5)*1.65,y=.40+(Math.random()-.5)*.48,z=(Math.random()-.5)*.55;
+  const crumb=new THREE.Mesh(crumbGeo,Math.random()>.45?goldLight:gold);
+  crumb.position.set(x,y,z);crumb.scale.set(.7+Math.random(),.45+Math.random()*.8,.6+Math.random());shrimp.add(crumb);
  }
- // A dark elastic loop around the middle of the folded plush.
- const band=new THREE.Mesh(new THREE.TorusGeometry(.29,.045,10,48),elasticMat);band.position.set(0,.43,0);band.rotation.y=Math.PI/2;band.scale.set(1,1,1.45);shrimp.add(band);
- const band2=band.clone();band2.position.x=.06;band2.scale.z=1.42;shrimp.add(band2);
 }
 makeShrimpBody();shrimp.position.set(-.45,.55,-.65);shrimp.rotation.y=.03;
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.05,48),new THREE.MeshBasicMaterial({color:0x32372f,transparent:true,opacity:.16}));shadow.rotation.x=-Math.PI/2;shadow.scale.set(1.3,.52,1);shadow.position.set(-.45,.56,-.65);scene.add(shadow);
 // Cabinet internal lighting strips
 for(const x of [-3.85,3.85]){const strip=box(cabinet,.045,4.7,.045,mat(0xffe7bd,.3,.1),x,3,1.7);const light=new THREE.PointLight(0xffdfb0,.65,5);light.position.set(x*.92,3,1.5);scene.add(light)}
-let xPos=0,zPos=0,clawY=4.1,phase='ready',busy=false,progress=0,plays=0,won=false,velocity=0,tilt=0,dropTime=0,phaseTime=0,grabTarget=null;
+let xPos=0,zPos=0,clawY=4.1,phase='ready',busy=false,plays=0,won=false,phaseTime=0,grabTarget=false;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function applyCranePose(){
  trolley.position.set(xPos,5.2,zPos);
@@ -184,7 +185,7 @@ function updatePosition(){applyCranePose();positionLabel.textContent=(xPos<-.7?'
 function setHint(t){hint.textContent=t}
 function setClaw(open){prongs.forEach((p,i)=>{const dir=i===0?1:1;p.pivot.rotation.x=open?-.12:.52;p.pivot.rotation.z=open?0:(i===0?.05:-.025)})}
 function resetGame(){
- xPos=0;zPos=0;clawY=4.1;phase='ready';busy=false;progress=0;won=false;velocity=0;tilt=0;shrimp.position.set(-.45,.55,-.65);shrimp.rotation.set(0,.03,0);shadow.position.set(-.45,.56,-.65);shadow.material.opacity=.16;setClaw(true);overlay.classList.remove('show');grabButton.disabled=false;updatePosition();setHint('左右と奥行きを調整して、エビフライの中央付近を狙おう。')
+ xPos=0;zPos=0;clawY=4.1;phase='ready';busy=false;won=false;grabTarget=false;if(shrimp.parent!==scene)scene.attach(shrimp);shrimp.position.set(-.45,.55,-.65);shrimp.rotation.set(0,.03,0);shadow.position.set(-.45,.56,-.65);shadow.material.opacity=.16;setClaw(true);overlay.classList.remove('show');grabButton.disabled=false;updatePosition();setHint('左右と奥行きを調整して、エビフライの中央付近を狙おう。')
 }
 function move(dir){
  if(busy||won)return;
@@ -208,8 +209,8 @@ function startGrab(){
  busy=true;plays++;document.getElementById('plays').textContent=plays+' PLAY';grabButton.disabled=true;
  const dx=xPos-(-.45),dz=zPos-(-.65);
  const distance=Math.hypot(dx,dz);
- grabTarget=clamp(1-distance/2.6,0,1);
- phase='lower';phaseTime=0;setHint('アーム下降中。3本爪が景品に近づいています。');
+ grabTarget=distance<.62;
+ phase='lower';phaseTime=0;setHint('アーム下降中。景品を3本爪で囲い込みます。');
 }
 grabButton.addEventListener('click',startGrab);
 document.getElementById('reset').addEventListener('click',resetGame);
@@ -224,40 +225,41 @@ function animate(){
  if(phase==='lower'){
   clawY=Math.max(.25,clawY-dt*1.65);
  }
- else if(phase==='close'&&phaseTime>.65){phase='lift';phaseTime=0;setHint('巻き上げ中。エビフライが少しずつ持ち上がります。')}
+ else if(phase==='close'&&phaseTime>.65){
+  if(grabTarget){
+   clawRoot.updateWorldMatrix(true,true);
+   clawRoot.attach(shrimp);
+   shrimp.position.set(-.45-xPos,.55-(clawY-.15),-.65-zPos);
+   phase='lift';phaseTime=0;setHint('つかんだ！ 景品を持ち上げています。');
+  }else{phase='return';phaseTime=0;setHint('爪が景品を囲めなかった。位置を調整して再挑戦！')}
+ }
  else if(phase==='lift'){
   clawY=Math.min(4.1,clawY+dt*1.25);
-  const caught=grabTarget>.25;
-  if(caught&&!won){
-   // The folded plush resists the lift: each attempt shifts it incrementally.
-   const lift=clamp((clawY-1.05)/3.05,0,1);
-   const gain=grabTarget*(.095+progress*.012)*dt*8;
-   progress=clamp(progress+gain,0,1);
-   const drag=progress*.44;
-   shrimp.position.y=.55+drag*(.55+Math.sin(phaseTime*8)*.08);
-   shrimp.position.x=-.45+Math.sin(progress*5)*.10;
-   shrimp.rotation.z=Math.sin(phaseTime*5)*.045+progress*.12;
-   shrimp.rotation.x=Math.sin(phaseTime*4)*.04;
-   shadow.material.opacity=.16-progress*.08;
-   if(progress>.34)setHint('エビフライが少しずつずれてきた。まだゴムが引っかかっています。');
-   if(progress>=1){won=true;phase='release';phaseTime=0;setHint('ゴムが外れた！ 景品が出口へ向かいます。')}
-  }else if(clawY>=4.1){phase='return';phaseTime=0}
-  if(clawY>=4.1&&phase==='lift'&&progress<1){phase='return';phaseTime=0}
+  if(clawY>=4.1){
+   scene.attach(shrimp);
+   phase='release';phaseTime=0;
+   setHint('景品をつかんだまま出口へ運びます。');
+  }
  }
  else if(phase==='release'){
-  shrimp.position.y+=dt*2.0;shrimp.position.x+=dt*1.3;shrimp.rotation.z+=dt*.5;
-  if(shrimp.position.x>2.5){phase='won';overlay.classList.add('show');grabButton.disabled=true}
+  const chute=new THREE.Vector3(2.85,1.10,2.0);
+  shrimp.position.lerp(chute,Math.min(1,dt*1.8));
+  shrimp.rotation.z+=(0-shrimp.rotation.z)*Math.min(1,dt*2);
+  shadow.position.x=shrimp.position.x;shadow.position.z=shrimp.position.z;
+  if(shrimp.position.distanceTo(chute)<.12){
+   phase='won';won=true;overlay.classList.add('show');grabButton.disabled=true;
+  }
  }
  else if(phase==='return'){
   clawY=Math.min(4.1,clawY+dt*2.1);
-  if(clawY>=4.1){phase='ready';busy=false;grabButton.disabled=false;setClaw(true);setHint(grabTarget>.25?'惜しい！ 少し位置がずれた。狙いを変えてもう一度。':'爪が景品をとらえられなかった。位置を調整して再挑戦！')}
+  if(clawY>=4.1){phase='ready';busy=false;grabButton.disabled=false;setClaw(true);setHint('爪が景品をとらえられなかった。位置を調整して再挑戦！')}
  }
  updatePosition();
  const touchedFloor=enforceFloorCollision();
  if(phase==='lower'&&touchedFloor){
   // Floor contact ends the descent immediately, then the claw closes.
   phase='close';phaseTime=0;setClaw(false);
-  setHint('床に接触したため下降を停止。爪が閉じています。');
+  setHint('床に接触。3本爪が景品をつかみます。');
  }
  const t=clock.elapsedTime;
  if(!busy){trolley.position.y=5.2+Math.sin(t*1.2)*.012}
