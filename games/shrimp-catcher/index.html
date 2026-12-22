@@ -52,7 +52,7 @@ const mat=(c,r=.55,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,met
 // A slim, long toy rifle silhouette, kept low and to the right so it
 // does not cover the scene. Physical iron sights remain visible on top.
 const blaster=new THREE.Group();camera.add(blaster);
-blaster.position.set(0,.077,0);
+blaster.position.set(.42,-.22,0);
 blaster.scale.setScalar(.48);
 const toyBody=mat(0x71816b,.48),toyAccent=mat(0xe0b66e,.45),toyBlue=mat(0x7896a0,.45),toyDark=mat(0x45483f,.72);
 function toyBox(w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);blaster.add(m);return m}
