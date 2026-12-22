@@ -50,7 +50,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.se
 scene.add(new THREE.HemisphereLight(0xf5f2e7,0x55594f,2.1));const key=new THREE.DirectionalLight(0xfff2dc,3.2);key.position.set(-4,8,7);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);const fill=new THREE.DirectionalLight(0xdde8ef,1.3);fill.position.set(5,5,-4);scene.add(fill);
 const mat=(c,r=.55,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 // A deliberately toy-like carnival pop blaster, attached to the first-person camera.
-const blaster=new THREE.Group();camera.add(blaster);
+const blaster=new THREE.Group();camera.add(blaster);\n// Center the toy blaster so the rear notch and front post sit on the viewing axis.\nblaster.position.set(-.48,.14,0);
 const toyBody=mat(0x6d8068,.42),toyAccent=mat(0xe5b45f,.4),toyBlue=mat(0x7896a0,.4),toyDark=mat(0x45483f,.7);
 function toyBox(w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);blaster.add(m);return m}
 function toyCylinder(radiusTop,radiusBottom,length,material,x,y,z,rotationX=Math.PI/2){const m=new THREE.Mesh(new THREE.CylinderGeometry(radiusTop,radiusBottom,length,16),material);m.rotation.x=rotationX;m.position.set(x,y,z);blaster.add(m);return m}
@@ -139,7 +139,7 @@ function resetTargets(){targets.forEach(t=>scene.remove(t));targets.length=0;let
 resetTargets();
 // Aim point is a normalized screen coordinate. The directional controls keep the same press-and-hold feel.
 let aimX=0,aimY=0,shots=10,score=0,hits=0,ended=false,shotCooldown=0;
-const raycaster=new THREE.Raycaster(),ndc=new THREE.Vector2(),clock=new THREE.Clock();
+const raycaster=new THREE.Raycaster(),ndc=new THREE.Vector2(),clock=new THREE.Clock();\nconst flyingBalls=[];\nconst ballMaterial=new THREE.MeshStandardMaterial({color:0xf4d36b,emissive:0x8b5a12,emissiveIntensity:.8,roughness:.3});\nfunction launchBall(endPoint){\n const ball=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),ballMaterial);\n const start=blaster.localToWorld(new THREE.Vector3(0,-.35,-2.04));\n ball.position.copy(start);scene.add(ball);\n flyingBalls.push({mesh:ball,start:start.clone(),end:endPoint.clone(),elapsed:0,duration:.2});\n}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function updateAim(){
  const yaw=aimX*.52,pitch=aimY*.34;
@@ -150,7 +150,7 @@ function updateAim(){
 function move(dir){if(ended)return;const step=Number(document.getElementById('speed').value)*.025;if(dir==='left')aimX=clamp(aimX-step,-.88,.88);if(dir==='right')aimX=clamp(aimX+step,-.88,.88);if(dir==='forward')aimY=clamp(aimY+step,-.78,.78);if(dir==='back')aimY=clamp(aimY-step,-.78,.78);updateAim()}
 document.querySelectorAll('[data-move]').forEach(btn=>{const dir=btn.dataset.move;let timer=null;const stop=()=>{clearInterval(timer);timer=null;btn.classList.remove('active')};btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.classList.add('active');move(dir);timer=setInterval(()=>move(dir),95)});btn.addEventListener('pointerup',stop);btn.addEventListener('pointerleave',stop);btn.addEventListener('pointercancel',stop);btn.addEventListener('click',e=>{if(e.detail===0)move(dir)})});
 function updateHud(){document.getElementById('shots').textContent=shots+' / '+document.getElementById('ammo').value}
-function shoot(){if(ended||shots<=0||shotCooldown>0)return;shots--;shotCooldown=.22;updateHud();ndc.set(0,0);raycaster.setFromCamera(ndc,camera);const candidates=targets.filter(t=>t.userData.alive&&!t.userData.falling);const meshes=[];candidates.forEach(t=>t.traverse(o=>{if(o.isMesh)meshes.push(o)}));const hit=raycaster.intersectObjects(meshes,false)[0];if(hit){let target=hit.object;while(target.parent&&!target.userData.alive)target=target.parent;if(target.userData.alive){target.userData.alive=false;target.userData.falling=true;target.userData.velocity=0;score++;hits++;hint.textContent='命中！ 景品が床のない大きな穴へ落ちていく！';}}else hint.textContent='惜しい！ 照準を景品に合わせてみよう。';document.getElementById('hits').textContent=hits;if(shots===0)finish()}
+function shoot(){if(ended||shots<=0||shotCooldown>0)return;shots--;shotCooldown=.22;updateHud();ndc.set(0,0);raycaster.setFromCamera(ndc,camera);const candidates=targets.filter(t=>t.userData.alive&&!t.userData.falling);const meshes=[];candidates.forEach(t=>t.traverse(o=>{if(o.isMesh)meshes.push(o)}));const hit=raycaster.intersectObjects(meshes,false)[0];\n const shotDirection=raycaster.ray.direction.clone();\n const shotEnd=hit?hit.point.clone():raycaster.ray.origin.clone().add(shotDirection.multiplyScalar(18));\n launchBall(shotEnd);\n if(hit){let target=hit.object;while(target.parent&&!target.userData.alive)target=target.parent;if(target.userData.alive){target.userData.alive=false;target.userData.falling=true;target.userData.velocity=0;score++;hits++;hint.textContent='命中！ 景品が床のない大きな穴へ落ちていく！';}}else hint.textContent='惜しい！ 照準を景品に合わせてみよう。';document.getElementById('hits').textContent=hits;if(shots===0)finish()}
 function finish(){ended=true;fireButton.disabled=true;document.getElementById('resultTitle').textContent=score?'お見事！':'FINISH';document.getElementById('resultText').textContent='獲得景品 '+score+' 個 ／ 命中 '+hits+' 回。';overlay.classList.add('show')}
 fireButton.addEventListener('click',shoot);
 function resetGame(){shots=Number(document.getElementById('ammo').value);score=0;hits=0;document.getElementById('hits').textContent='0';ended=false;aimX=0;aimY=0;fireButton.disabled=false;overlay.classList.remove('show');hint.textContent='方向ボタンで照準を動かして、景品に合わせたらFIRE。景品は下の穴へ落ちるよ。';resetTargets();updateAim();updateHud()}
@@ -160,7 +160,7 @@ document.getElementById('speed').addEventListener('input',e=>document.getElement
 
 function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
 new ResizeObserver(resize).observe(wrap);resize();updateAim();updateHud();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);shotCooldown=Math.max(0,shotCooldown-dt);targets.forEach(t=>{if(t.userData.falling){t.userData.velocity-=9.8*dt;t.position.y+=t.userData.velocity*dt;t.rotation.z+=dt*1.4;if(t.position.y< -4.88){t.position.y=-4.88;t.userData.velocity=0;t.userData.falling=false;t.rotation.z=0}}});renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);shotCooldown=Math.max(0,shotCooldown-dt);targets.forEach(t=>{if(t.userData.falling){t.userData.velocity-=9.8*dt;t.position.y+=t.userData.velocity*dt;t.rotation.z+=dt*1.4;if(t.position.y< -4.88){t.position.y=-4.88;t.userData.velocity=0;t.userData.falling=false;t.rotation.z=0}}});\n for(let i=flyingBalls.length-1;i>=0;i--){const b=flyingBalls[i];b.elapsed+=dt;const t=Math.min(1,b.elapsed/b.duration);b.mesh.position.lerpVectors(b.start,b.end,t);if(t>=1){scene.remove(b.mesh);b.mesh.geometry.dispose();flyingBalls.splice(i,1)}}\n renderer.render(scene,camera)}
 animate();
 </script>
 </body>
