@@ -147,7 +147,11 @@ function launchBall(endPoint){
  const ball=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),ballMaterial);
  const start=blaster.localToWorld(new THREE.Vector3(0,-.35,-2.04));
  ball.position.copy(start);scene.add(ball);
- flyingBalls.push({mesh:ball,start:start.clone(),end:endPoint.clone(),elapsed:0,duration:.2});
+ const direction=endPoint.clone().sub(start).normalize();
+ const side=new THREE.Vector3().crossVectors(direction,new THREE.Vector3(0,1,0)).normalize();
+ if(side.lengthSq()<.001)side.set(1,0,0);
+ const up=new THREE.Vector3().crossVectors(side,direction).normalize();
+ flyingBalls.push({mesh:ball,start:start.clone(),end:endPoint.clone(),side,up,elapsed:0,duration:.24,phase:Math.random()*Math.PI*2});
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function updateAim(){
@@ -203,7 +207,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  else if(Math.abs(u.angularVelocity)<.08){u.angularVelocity=0;u.physicsActive=false;u.willFall=false;hint.textContent='景品は揺れたけど、棚の上で踏みとどまった！';}
  }
  if(u.falling){u.velocity-=9.8*dt;t.position.y+=u.velocity*dt;t.rotation.x-=dt*1.4;if(t.position.y< -4.88){t.position.y=-4.88;u.velocity=0;u.falling=false;t.rotation.x=0}}});
- for(let i=flyingBalls.length-1;i>=0;i--){const b=flyingBalls[i];b.elapsed+=dt;const t=Math.min(1,b.elapsed/b.duration);b.mesh.position.lerpVectors(b.start,b.end,t);if(t>=1){scene.remove(b.mesh);b.mesh.geometry.dispose();flyingBalls.splice(i,1)}}
+ for(let i=flyingBalls.length-1;i>=0;i--){const b=flyingBalls[i];b.elapsed+=dt;const t=Math.min(1,b.elapsed/b.duration);b.mesh.position.lerpVectors(b.start,b.end,t);const sway=Math.sin(t*Math.PI*2.2+b.phase)*.12*Math.sin(Math.PI*t);const flutter=Math.sin(t*Math.PI*3.1+b.phase*.7)*.035*Math.sin(Math.PI*t);b.mesh.position.addScaledVector(b.side,sway);b.mesh.position.addScaledVector(b.up,flutter);if(t>=1){scene.remove(b.mesh);b.mesh.geometry.dispose();flyingBalls.splice(i,1)}}
  if(pendingFinish && flyingBalls.length===0 && targets.every(t=>!t.userData.physicsActive&&!t.userData.falling)){pendingFinish=false;finish()}
  renderer.render(scene,camera)}
 animate();
