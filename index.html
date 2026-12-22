@@ -31,11 +31,20 @@ h1{font-size:clamp(35px,7vw,66px);font-weight:400;letter-spacing:.035em;line-hei
 .wheel-art{width:min(48%,190px);aspect-ratio:1;border-radius:50%;position:relative;background:conic-gradient(from -90deg,#547e9d 0 98%,#b56b4e 98% 100%);border:9px solid #d2c6aa;box-shadow:0 10px 24px #49453b22,inset 0 0 0 2px #ffffffa8}
 .wheel-art:before{content:"";position:absolute;inset:14%;border:1px solid #ffffff9c;border-radius:50%}
 .wheel-art:after{content:"";position:absolute;width:24%;aspect-ratio:1;border-radius:50%;background:#d7c69e;border:5px solid #f0e7d0;left:50%;top:50%;transform:translate(-50%,-50%)}
-.thumb-shrimp{background:linear-gradient(145deg,#e5e2d8,#d6d9cf)}
-.shrimp-art{position:relative;width:70%;height:34%;border-radius:55% 45% 48% 52%;transform:rotate(-13deg);background:repeating-linear-gradient(8deg,#d99843 0 7px,#e7b15e 7px 12px);box-shadow:inset 0 -7px 0 #bc7837,0 12px 18px #544a3528}
-.shrimp-art:before{content:"";position:absolute;right:-9%;top:14%;width:16%;height:70%;background:#b95737;clip-path:polygon(0 50%,100% 0,80% 100%);border-radius:30%}
-.shrimp-art:after{content:"";position:absolute;left:48%;top:-8%;width:12%;height:116%;border-radius:50%;border:5px solid #34342f;transform:rotate(5deg)}
-.shrimp-art span{position:absolute;inset:14% 8%;border-radius:50%;border-top:1px solid #f7d28b;opacity:.8}
+.thumb-shrimp{background:linear-gradient(145deg,#e7e4da,#d8d9ce)}
+.booth-art{position:relative;width:76%;height:72%;max-width:360px;filter:drop-shadow(0 12px 12px #49453b22)}
+.booth-roof{position:absolute;left:3%;right:3%;top:3%;height:24%;background:repeating-linear-gradient(90deg,#a95143 0 12.5%,#f0e7d5 12.5% 25%);border:5px solid #765d49;border-bottom:0;border-radius:5px 5px 0 0;transform:perspective(240px) rotateX(-8deg)}
+.booth-roof:after{content:"";position:absolute;left:-2%;right:-2%;bottom:-7px;height:10px;background:#765d49;border-radius:2px}
+.booth-body{position:absolute;left:7%;right:7%;top:26%;bottom:5%;background:linear-gradient(90deg,#765d49 0 5%,#eee6d6 5% 95%,#765d49 95%);border:5px solid #765d49;border-top:0}
+.booth-sign{position:absolute;z-index:2;left:29%;right:29%;top:18%;height:19%;display:grid;place-items:center;background:#a95143;border:3px solid #f0e7d5;outline:3px solid #765d49;color:#fff8e8;font: bold clamp(12px,2.2vw,20px) serif;letter-spacing:.18em}
+.booth-shelf{position:absolute;z-index:3;left:9%;right:9%;height:7%;background:linear-gradient(#bca17a,#80684e);border:2px solid #6e5943;box-shadow:0 4px 0 #574635}
+.booth-shelf.top{top:51%}.booth-shelf.bottom{top:76%}
+.booth-prize{position:absolute;z-index:4;bottom:calc(49% - 1px);width:13%;height:19%;border-radius:7px 7px 4px 4px;background:#d2a34e;border:2px solid #8b704a;box-shadow:inset 0 5px 0 #f1d18c}
+.booth-prize:after{content:"";position:absolute;left:24%;top:26%;width:52%;height:24%;border-radius:50%;background:#f4e8cf}
+.booth-prize.p1{left:19%;background:#c66d51}.booth-prize.p2{left:43%;height:17%;background:#7890a0}.booth-prize.p3{right:18%;background:#84946e}
+.booth-prize.lower{bottom:calc(24% - 1px);transform:scale(.92);transform-origin:bottom}
+.booth-counter{position:absolute;z-index:5;left:4%;right:4%;bottom:0;height:8%;background:#80684e;border:3px solid #5e4938;border-radius:2px}
+.booth-glow{position:absolute;inset:30% 10% 12%;background:radial-gradient(ellipse,#f5d99a66,transparent 68%);pointer-events:none}
 .card-info{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 1px 0;gap:12px}
 .card-title{font-size:14px;font-weight:500;letter-spacing:.025em;margin:0 0 6px}
 .card-sub{font-size:11px;color:var(--muted);margin:0}
@@ -69,7 +78,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 30px;display:flex;justify
         </div>
       </a>
       <a class="game-card" href="/games/shrimp-catcher/" aria-label="射的を遊ぶ">
-        <div class="thumb thumb-shrimp"><div class="shrimp-art" aria-hidden="true"><span></span></div></div>
+        <div class="thumb thumb-shrimp"><div class="booth-art" aria-hidden="true"><div class="booth-roof"></div><div class="booth-body"></div><div class="booth-glow"></div><div class="booth-sign">射 的</div><div class="booth-shelf top"></div><div class="booth-prize p1"></div><div class="booth-prize p2"></div><div class="booth-prize p3"></div><div class="booth-shelf bottom"></div><div class="booth-prize p1 lower"></div><div class="booth-prize p2 lower"></div><div class="booth-prize p3 lower"></div><div class="booth-counter"></div></div></div>
         <div class="card-info">
           <div><p class="card-title">Shateki</p><p class="card-sub">縁日の射的</p></div>
           <span class="arrow" aria-hidden="true">↗</span>
