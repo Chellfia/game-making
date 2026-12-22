@@ -181,7 +181,10 @@ function shoot(){if(ended||shots<=0||shotCooldown>0)return;shots--;shotCooldown=
  // Judge the impact point in the target's own coordinates. The central
  // area knocks the prize over; an outer hit only makes it wobble.
  target.userData.hitCount++;
- const knockedDown=target.userData.hitCount>=2;
+ // A precise center hit drops the prize immediately; otherwise it takes
+ // two hits in total to knock it off the shelf.
+ const centerHit=Math.abs(localHit.x)<.065 && Math.abs(localHit.y-.38)<.085;
+ const knockedDown=centerHit||target.userData.hitCount>=2;
  target.userData.willFall=knockedDown;
  target.userData.angularVelocity=knockedDown
    ? -2.5
