@@ -170,7 +170,9 @@ function shoot(){if(ended||shots<=0||shotCooldown>0)return;shots--;shotCooldown=
  const leverY=localHit.y;
  const force=shotDirection.clone().multiplyScalar(-2.4);
  const torqueX=leverY*force.z;
- target.userData.angularVelocity=clamp(torqueX*0.42,-3.8,3.8);
+ // Impact strength still depends on where the shot lands, but all prizes
+ // topple away from the player, toward the back of the shelf.
+ target.userData.angularVelocity=-clamp(Math.abs(torqueX)*0.42+0.9,0.9,3.8);
  target.userData.linearVelocity=force.multiplyScalar(.16);
  target.userData.physicsActive=true;
  target.userData.hitHeight=leverY;
@@ -194,10 +196,10 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  const frontEdge=-1.83,backEdge=-3.27;
  const tilted=Math.abs(t.rotation.x)>.72;
  const beyondEdge=t.position.z>frontEdge-.12||t.position.z<backEdge+.12;
- if(tilted||beyondEdge){u.falling=true;u.velocity=0;u.physicsActive=false;u.alive=false;u.angularVelocity*=1.15;score++;hint.textContent='景品がバランスを崩して棚から落ちた！';}
+ if(tilted||beyondEdge){u.falling=true;u.velocity=0;u.physicsActive=false;u.alive=false;u.angularVelocity=-Math.abs(u.angularVelocity)*1.15;score++;hint.textContent='景品が後ろ向きに倒れて棚から落ちた！';}
  else if(Math.abs(u.angularVelocity)<.08){u.angularVelocity=0;u.physicsActive=false;hint.textContent='景品は揺れたけど、棚の上で踏みとどまった！';}
  }
- if(u.falling){u.velocity-=9.8*dt;t.position.y+=u.velocity*dt;t.rotation.z+=dt*1.4;if(t.position.y< -4.88){t.position.y=-4.88;u.velocity=0;u.falling=false;t.rotation.z=0}}});
+ if(u.falling){u.velocity-=9.8*dt;t.position.y+=u.velocity*dt;t.rotation.x-=dt*1.4;if(t.position.y< -4.88){t.position.y=-4.88;u.velocity=0;u.falling=false;t.rotation.x=0}}});
  for(let i=flyingBalls.length-1;i>=0;i--){const b=flyingBalls[i];b.elapsed+=dt;const t=Math.min(1,b.elapsed/b.duration);b.mesh.position.lerpVectors(b.start,b.end,t);if(t>=1){scene.remove(b.mesh);b.mesh.geometry.dispose();flyingBalls.splice(i,1)}}
  renderer.render(scene,camera)}
 animate();
