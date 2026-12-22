@@ -227,8 +227,8 @@ function updateHud(){document.getElementById('shots').textContent=shots+' / '+do
 function shoot(){if(ended||shots<=0||shotCooldown>0)return;shots--;shotCooldown=.22;updateHud();
  // Every shot has its own small, center-biased spread. The offset changes
  // the actual ray used for both collision and the visible projectile path.
- const spreadX=(Math.random()+Math.random()-1)*.11;
- const spreadY=(Math.random()+Math.random()-1)*.085;
+ const spreadX=(Math.random()+Math.random()-1)*.045;
+ const spreadY=(Math.random()+Math.random()-1)*.035;
  ndc.set(spreadX,spreadY);raycaster.setFromCamera(ndc,camera);const candidates=targets.filter(t=>t.userData.alive&&!t.userData.falling);const meshes=[];candidates.forEach(t=>t.traverse(o=>{if(o.isMesh)meshes.push(o)}));const hit=raycaster.intersectObjects(meshes,false)[0];
  const shotDirection=raycaster.ray.direction.clone();
  const shotEnd=hit?hit.point.clone():raycaster.ray.origin.clone().add(shotDirection.multiplyScalar(18));
@@ -279,7 +279,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  else if(Math.abs(u.angularVelocity)<.08){u.angularVelocity=0;u.physicsActive=false;u.willFall=false;hint.textContent='景品は揺れたけど、棚の上で踏みとどまった！';}
  }
  if(u.falling){u.velocity-=9.8*dt;t.position.y+=u.velocity*dt;t.rotation.x-=dt*1.4;if(t.position.y< -4.88){t.position.y=-4.88;u.velocity=0;u.falling=false;t.rotation.x=0}}});
- for(let i=flyingBalls.length-1;i>=0;i--){const b=flyingBalls[i];b.elapsed+=dt;const t=Math.min(1,b.elapsed/b.duration);b.mesh.position.lerpVectors(b.start,b.end,t);const sway=Math.sin(t*Math.PI*2.2+b.phase)*.12*Math.sin(Math.PI*t);const flutter=Math.sin(t*Math.PI*3.1+b.phase*.7)*.035*Math.sin(Math.PI*t);b.mesh.position.addScaledVector(b.side,sway);b.mesh.position.addScaledVector(b.up,flutter);if(t>=1){scene.remove(b.mesh);b.mesh.geometry.dispose();flyingBalls.splice(i,1)}}
+ for(let i=flyingBalls.length-1;i>=0;i--){const b=flyingBalls[i];b.elapsed+=dt;const t=Math.min(1,b.elapsed/b.duration);b.mesh.position.lerpVectors(b.start,b.end,t);const sway=Math.sin(t*Math.PI*2.2+b.phase)*.045*Math.sin(Math.PI*t);const flutter=Math.sin(t*Math.PI*3.1+b.phase*.7)*.012*Math.sin(Math.PI*t);b.mesh.position.addScaledVector(b.side,sway);b.mesh.position.addScaledVector(b.up,flutter);if(t>=1){scene.remove(b.mesh);b.mesh.geometry.dispose();flyingBalls.splice(i,1)}}
  if(pendingFinish && flyingBalls.length===0 && targets.every(t=>!t.userData.physicsActive&&!t.userData.falling)){pendingFinish=false;finish()}
  renderer.render(scene,camera)}
 animate();
