@@ -59,7 +59,7 @@ box(booth,8.7,.25,.4,trim,0,-.02,-3.25);
 box(booth,.22,6.8,5.6,wood,-4.25,3.3,-.7);
 box(booth,.22,6.8,5.6,wood,4.25,3.3,-.7);
 // A full-width open pit: there is intentionally no floor or bottom platform.
-const pit=new THREE.Mesh(new THREE.PlaneGeometry(8.25,5.5),black);pit.rotation.x=-Math.PI/2;pit.position.set(0,-5.8,-.7);booth.add(pit);
+const pit=new THREE.Mesh(new THREE.PlaneGeometry(8.25,5.5),black);pit.rotation.x=-Math.PI/2;pit.position.set(0,-4.9,-.7);booth.add(pit);
 const pitGlow=new THREE.PointLight(0x111811,1.8,8);pitGlow.position.set(0,-3.8,-.5);scene.add(pitGlow);
 // Festival awning and hanging fabric strips
 box(booth,8.8,.22,.65,canvasMat,0,6.9,-.8);
@@ -130,7 +130,7 @@ document.getElementById('speed').addEventListener('input',e=>document.getElement
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;camera.position.copy(views[view].p);camera.lookAt(views[view].t);document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b))}));
 function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
 new ResizeObserver(resize).observe(wrap);resize();updateAim();updateHud();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);shotCooldown=Math.max(0,shotCooldown-dt);targets.forEach(t=>{if(t.userData.falling){t.userData.velocity-=9.8*dt;t.position.y+=t.userData.velocity*dt;t.rotation.z+=dt*1.4;if(t.position.y< -7){t.visible=false;t.userData.falling=false}}});renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);shotCooldown=Math.max(0,shotCooldown-dt);targets.forEach(t=>{if(t.userData.falling){t.userData.velocity-=9.8*dt;t.position.y+=t.userData.velocity*dt;t.rotation.z+=dt*1.4;if(t.position.y< -4.88){t.position.y=-4.88;t.userData.velocity=0;t.userData.falling=false;t.rotation.z=0}}});renderer.render(scene,camera)}
 animate();
 </script>
 </body>
