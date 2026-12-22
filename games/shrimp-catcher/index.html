@@ -148,11 +148,7 @@ function makePoster(title,sub,color){
 }
 const posterL=makePoster('射的','ねらって！', '#a64f42');posterL.position.set(-4.115,4.35,-1.2);posterL.rotation.y=Math.PI/2;booth.add(posterL);
 const posterR=makePoster('祭','おたのしみ', '#526b65');posterR.position.set(4.115,4.35,-1.2);posterR.rotation.y=-Math.PI/2;booth.add(posterR);
-// Small hanging noren panels soften the front of the booth.
-for(let i=0;i<7;i++){
- const panel=box(booth,.58,.72,.055,i%2?cream:canvasMat,-2.9+i*.97,2.56,-1.99);
- panel.rotation.z=(i%2?1:-1)*.025;
-}
+// Front opening kept clear; remove the striped noren panels.
 // A few colorful paper flecks on the visitor-side ground.
 const confettiMats=[mat(0xc66d51),mat(0xd6b66f),mat(0x7d9a91),mat(0xe8dfc9)];
 for(let i=0;i<42;i++){
