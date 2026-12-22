@@ -191,10 +191,43 @@ const targets=[];
 function makeTarget(x,y,z,index){
  const g=new THREE.Group();g.position.set(x,y,z);g.userData={alive:true,falling:false,velocity:0,baseX:x,baseY:y,baseZ:z,hitCount:0};
  const color=mat(targetColors[index%targetColors.length],.72);
- color.emissive.setHex(targetColors[index%targetColors.length]);color.emissiveIntensity=.16;
- if(index%3===0){box(g,.62,.68,.35,color,0,.36,0);box(g,.42,.09,.37,cream,0,.43,.19);const star=new THREE.Mesh(new THREE.ConeGeometry(.15,.25,5),mat(0xf4e6c7));star.position.set(0,.68,.2);g.add(star)}
- else if(index%3===1){const ball=new THREE.Mesh(new THREE.SphereGeometry(.34,24,18),color);ball.position.y=.37;ball.castShadow=true;g.add(ball);const eye=mat(0x38372f);for(const ex of [-.1,.1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),eye);e.position.set(ex,.43,.3);g.add(e)}}
- else{box(g,.56,.72,.34,color,0,.36,0);box(g,.4,.12,.03,cream,0,.5,.19);box(g,.16,.16,.03,mat(0x51483b),0,.25,.19)}
+ color.emissive.setHex(targetColors[index%targetColors.length]);color.emissiveIntensity=.12;
+ const dark=mat(0x51483b),ivory=mat(0xf4e6c7),gold=mat(0xe5bd68,.38,.18);
+ const sphere=(radius,material,px,py,pz,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(radius,20,16),material);m.position.set(px,py,pz);m.scale.set(sx,sy,sz);m.castShadow=true;g.add(m);return m};
+ const cylinder=(rt,rb,h,material,px,py,pz)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,18),material);m.position.set(px,py,pz);m.castShadow=true;g.add(m);return m};
+ if(index%5===0){
+  // Gift box with ribbon and a little bow.
+  box(g,.58,.58,.38,color,0,.32,0);box(g,.62,.12,.42,gold,0,.65,0);
+  box(g,.10,.61,.405,ivory,0,.34,.205);box(g,.60,.09,.405,ivory,0,.34,.205);
+  sphere(.09,gold,-.09,.76,.02,1.35,.7,.8);sphere(.09,gold,.09,.76,.02,1.35,.7,.8);
+ }else if(index%5===1){
+  // Round plush mascot with ears, muzzle and stitched-looking face.
+  sphere(.28,color,0,.30,0,1.05,1.05,.88);sphere(.21,color,0,.61,.015,1,.98,.9);
+  sphere(.10,color,-.16,.77,0);sphere(.10,color,.16,.77,0);
+  sphere(.105,ivory,0,.55,.19,1.1,.78,.55);
+  for(const ex of [-.075,.075])sphere(.025,dark,ex,.65,.205);
+  sphere(.028,dark,0,.54,.235,1,1,.7);
+  sphere(.065,ivory,-.10,.22,.22,.55,.35,.35);sphere(.065,ivory,.10,.22,.22,.55,.35,.35);
+ }else if(index%5===2){
+  // Ramune-style bottle with neck, cap and a visible marble.
+  cylinder(.20,.23,.48,color,0,.29,0);cylinder(.105,.12,.16,color,0,.61,0);
+  cylinder(.075,.085,.10,gold,0,.74,0);cylinder(.045,.045,.035,ivory,0,.81,0);
+  sphere(.055,ivory,0,.50,.205,.8,.8,.45);
+  box(g,.20,.07,.018,ivory,0,.30,.218);
+ }else if(index%5===3){
+  // Small toy car with cabin, windows and four wheels.
+  box(g,.62,.22,.34,color,0,.27,0);
+  box(g,.34,.22,.29,ivory,0,.48,-.015);
+  box(g,.25,.13,.018,mat(0x8caab2),0,.49,.145);
+  for(const wx of [-.20,.20])for(const wz of [-.17,.17]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.055,16),dark);w.rotation.z=Math.PI/2;w.position.set(wx,.16,wz);w.castShadow=true;g.add(w)}
+  box(g,.12,.035,.02,gold,-.23,.30,.18);box(g,.12,.035,.02,gold,.23,.30,.18);
+ }else{
+  // Bright snack pouch with crimped top and a simple printed emblem.
+  box(g,.55,.58,.25,color,0,.34,0);
+  box(g,.59,.09,.28,gold,0,.67,0);box(g,.59,.07,.28,gold,0,.03,0);
+  box(g,.28,.18,.025,ivory,0,.38,.14);
+  const emblem=new THREE.Mesh(new THREE.CircleGeometry(.075,5),gold);emblem.position.set(0,.39,.158);g.add(emblem);
+ }
  scene.add(g);targets.push(g);
 }
 function resetTargets(){targets.forEach(t=>scene.remove(t));targets.length=0;let n=0;for(let row=0;row<2;row++)for(let i=0;i<5;i++){makeTarget(-3.25+i*1.62,(row===0?2.02:3.09),row===0?-2.25:-3.15,n++)}}
