@@ -52,25 +52,9 @@ h1{margin:0;font-size:clamp(26px,5vw,42px);letter-spacing:.07em}
 .field label{font-size:11px;color:var(--muted)}
 .field input{width:100%;border:1px solid #354562;border-radius:10px;padding:11px 12px;background:#0b1425;color:var(--white);font-size:14px}
 .divider{height:1px;background:var(--line)}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.stat{padding:12px;border-radius:12px;background:#ffffff08}
-.stat small{display:block;color:var(--muted);font-size:10px}.stat b{display:block;margin-top:5px;font-size:22px;font-variant-numeric:tabular-nums}
-.stat b.blue-t{color:#8bb6ff}.stat b.gold-t{color:#ffd782}
-.bar{height:9px;display:flex;overflow:hidden;border-radius:20px;background:#ffffff12;margin:10px 0 7px}
-.bar-blue{background:var(--blue);width:50%;transition:width .25s}.bar-gold{background:var(--gold);width:50%;transition:width .25s}
-.balance{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
-.history{display:grid;gap:7px;max-height:210px;overflow:auto}
-.history-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;background:#ffffff08;font-size:11px}
-.history-row span:first-child{color:var(--muted);font-variant-numeric:tabular-nums}
-.history-row b{overflow-wrap:anywhere;text-align:right}
-.empty{padding:13px;border:1px dashed #34435d;border-radius:10px;color:var(--muted);font-size:11px;text-align:center}
-.actions{display:flex;gap:8px}
-.secondary{flex:1;border:1px solid #3b4b67;border-radius:10px;padding:10px;background:#ffffff08;color:#dce6f7;font-size:11px;font-weight:700}
-.secondary:hover{background:#ffffff12}
-.foot{margin-top:18px;text-align:center;color:#74839c;font-size:10px;line-height:1.7}
 .toast{min-height:16px;color:var(--mint);font-size:10px;text-align:center}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.side .settings{grid-column:1/-1}.side .stats-block{grid-column:1}.side .history-block{grid-column:2}.side .actions-block{grid-column:1/-1}}
-@media(max-width:480px){.shell{width:min(100% - 18px,1000px);padding-top:16px}.topbar{margin-bottom:14px}.game{padding:17px 13px}.wheel-wrap{width:min(88vw,340px)}.side{grid-template-columns:1fr}.side .settings,.side .stats-block,.side .history-block,.side .actions-block{grid-column:auto}.side{padding:16px}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr}}
+@media(max-width:480px){.shell{width:min(100% - 18px,1000px);padding-top:16px}.topbar{margin-bottom:14px}.game{padding:17px 13px}.wheel-wrap{width:min(88vw,340px)}.side{padding:16px}}.topbar{margin-bottom:14px}.game{padding:17px 13px}.wheel-wrap{width:min(88vw,340px)}.side{grid-template-columns:1fr}.side .settings,.side .stats-block,.side .history-block,.side .actions-block{grid-column:auto}.side{padding:16px}}
 @media(prefers-reduced-motion:reduce){.wheel{transition-duration:.01ms}.spin{transition:none}}
 </style>
 </head>
@@ -102,27 +86,8 @@ h1{margin:0;font-size:clamp(26px,5vw,42px);letter-spacing:.07em}
         <div class="field"><label for="inputB">狭い区画（2%の面積）</label><input id="inputB" maxlength="36" value="B"></div>
         <div class="toast" id="toast" aria-live="polite"></div>
       </section>
-      <section class="stats-block">
-        <h2 class="section-title">SESSION STATS <span>この画面を開いてから</span></h2>
-        <div class="stats">
-          <div class="stat"><small>TOTAL SPINS</small><b id="total">0</b></div>
-          <div class="stat"><small>LONGEST STREAK</small><b id="streak">0</b></div>
-          <div class="stat"><small id="aStatLabel">A WINS</small><b class="blue-t" id="winsA">0</b></div>
-          <div class="stat"><small id="bStatLabel">B WINS</small><b class="gold-t" id="winsB">0</b></div>
-        </div>
-        <div class="bar"><div class="bar-blue" id="barA"></div><div class="bar-gold" id="barB"></div></div>
-        <div class="balance"><span id="rateA">A 0%</span><span id="rateB">B 0%</span></div>
-      </section>
-      <section class="history-block">
-        <h2 class="section-title">RECENT DRAWS <span id="historyCount">0 records</span></h2>
-        <div class="history" id="history"><div class="empty">まだ抽選結果はありません。</div></div>
-      </section>
-      <section class="actions-block">
-        <div class="actions"><button class="secondary" id="export">履歴をCSV保存</button><button class="secondary" id="reset">統計をリセット</button></div>
-      </section>
     </aside>
   </div>
-  <footer class="foot">ODDS LAB · 50:50 ROULETTE<br>ビジュアル演出と確率抽選を分離した、ちょっと不思議なルーレット。</footer>
 </div>
 <script>
 (() => {
@@ -131,7 +96,6 @@ h1{margin:0;font-size:clamp(26px,5vw,42px);letter-spacing:.07em}
   const inputA = $('inputA'), inputB = $('inputB');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let rotation = 0, busy = false, total = 0, winsA = 0, winsB = 0;
-  let currentStreak = 0, longestStreak = 0, lastWinner = '', records = [];
   let audioContext = null;
 
   const names = () => [inputA.value.trim() || 'A', inputB.value.trim() || 'B'];
@@ -139,30 +103,6 @@ h1{margin:0;font-size:clamp(26px,5vw,42px);letter-spacing:.07em}
     const [a,b] = names();
     $('nameA').textContent = a; $('nameB').textContent = b;
     $('wheelCaption').textContent = a;
-    $('aStatLabel').textContent = a + ' WINS';
-    $('bStatLabel').textContent = b + ' WINS';
-    $('rateA').textContent = a + ' ' + (total ? (winsA/total*100).toFixed(1) : '0.0') + '%';
-    $('rateB').textContent = b + ' ' + (total ? (winsB/total*100).toFixed(1) : '0.0') + '%';
-  }
-  function renderStats() {
-    $('total').textContent = total;
-    $('winsA').textContent = winsA; $('winsB').textContent = winsB;
-    $('streak').textContent = longestStreak;
-    $('barA').style.width = (total ? winsA/total*100 : 50) + '%';
-    $('barB').style.width = (total ? winsB/total*100 : 50) + '%';
-    $('rateA').textContent = names()[0] + ' ' + (total ? (winsA/total*100).toFixed(1) : '0.0') + '%';
-    $('rateB').textContent = names()[1] + ' ' + (total ? (winsB/total*100).toFixed(1) : '0.0') + '%';
-    $('historyCount').textContent = records.length + ' records';
-    $('history').replaceChildren();
-    if (!records.length) {
-      const empty = document.createElement('div'); empty.className='empty'; empty.textContent='まだ抽選結果はありません。'; $('history').append(empty); return;
-    }
-    records.slice(0,12).forEach(record => {
-      const row=document.createElement('div'); row.className='history-row';
-      const number=document.createElement('span'); number.textContent='#'+record.number;
-      const winner=document.createElement('b'); winner.textContent=record.winner;
-      row.append(number,winner); $('history').append(row);
-    });
   }
   function playTick() {
     try {
@@ -196,15 +136,8 @@ h1{margin:0;font-size:clamp(26px,5vw,42px);letter-spacing:.07em}
     resultBox.className='result';
     $('resultText').textContent='SPINNING…';
     const finish = () => {
-      total++;
-      if (isB) winsB++; else winsA++;
-      currentStreak = winner===lastWinner ? currentStreak+1 : 1;
-      longestStreak = Math.max(longestStreak,currentStreak);
-      lastWinner=winner;
-      records.unshift({number:total,winner,side:isB?'NARROW':'WIDE',time:new Date().toLocaleString('ja-JP')});
       $('resultText').textContent=winner;
       resultBox.classList.add(isB?'win-gold':'win-blue');
-      renderStats();
       busy=false; spinButton.disabled=false;
     };
     if (reducedMotion) finish();
@@ -219,23 +152,7 @@ h1{margin:0;font-size:clamp(26px,5vw,42px);letter-spacing:.07em}
   inputA.addEventListener('input',syncNames);
   inputB.addEventListener('input',syncNames);
   spinButton.addEventListener('click',spin);
-  $('reset').addEventListener('click',()=>{
-    if(busy)return;
-    total=0;winsA=0;winsB=0;currentStreak=0;longestStreak=0;lastWinner='';records=[];
-    $('resultText').textContent='READY WHEN YOU ARE';resultBox.className='result';
-    renderStats();announce('統計と履歴をリセットしました。');
-  });
-  $('export').addEventListener('click',()=>{
-    if(!records.length){announce('保存できる履歴がありません。');return;}
-    const quote=value=>'"'+String(value).replace(/"/g,'""')+'"';
-    const rows=[['回数','当選項目','区画','日時'],...records.slice().reverse().map(r=>[r.number,r.winner,r.side,r.time])];
-    const csv='\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\r\n');
-    const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
-    const url=URL.createObjectURL(blob),link=document.createElement('a');
-    link.href=url;link.download='roulette-history.csv';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
-    announce('CSVを保存しました。');
-  });
-  syncNames();renderStats();
+  syncNames();
 })();
 </script>
 </body>
