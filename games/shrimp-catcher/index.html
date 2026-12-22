@@ -55,8 +55,13 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xb8c1b7);
 scene.fog=new THREE.Fog(0xb8c1b7,9,19);
 const camera=new THREE.PerspectiveCamera(34,1,.1,50);
-camera.position.set(0,4.15,12.8);
-camera.lookAt(0,2.1,0);
+const cameraViews={
+ front:{position:new THREE.Vector3(0,4.15,12.8),target:new THREE.Vector3(0,2.1,0)},
+ side:{position:new THREE.Vector3(12.8,4.15,0),target:new THREE.Vector3(0,2.1,0)}
+};
+let activeView='front';
+camera.position.copy(cameraViews.front.position);
+camera.lookAt(cameraViews.front.target);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
@@ -257,7 +262,13 @@ function animate(){
  if(!busy){trolley.position.y=5.2+Math.sin(t*1.2)*.012}
  renderer.render(scene,camera);
 }
-document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{\n activeView=button.dataset.view;\n camera.position.copy(cameraViews[activeView].position);\n camera.lookAt(cameraViews[activeView].target);\n document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b===button));\n}));\nfunction resize(){
+document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{
+ activeView=button.dataset.view;
+ camera.position.copy(cameraViews[activeView].position);
+ camera.lookAt(cameraViews[activeView].target);
+ document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b===button));
+}));
+function resize(){
  const w=wrap.clientWidth,h=wrap.clientHeight;
  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
 }
