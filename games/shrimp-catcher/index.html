@@ -15,7 +15,7 @@
 <body>
 <div class="page">
 <header class="top"><a class="brand" href="/">Tagebuch.</a><a class="back" href="/">← GAMES</a></header>
-<section class="intro"><p class="eyebrow">GAME 002　/　FESTIVAL GAME</p><h1>Shateki</h1><p>縁日の射的。照準を合わせて、景品をねらおう。<br>景品を撃ち落とすと、下の大きな穴へ落ちていく。</p></section>
+<section class="intro"><p class="eyebrow">GAME 002　/　FESTIVAL GAME</p><h1>Shateki</h1><p>縁日の射的。照準を合わせて、景品をねらおう。弾道には少しブレがある。<br>景品を撃ち落とすと、下の大きな穴へ落ちていく。</p></section>
 <main class="play-area">
 <section>
 <div class="machine"><div class="machine-inner">
@@ -33,7 +33,7 @@
 <button class="control" data-move="back"><span class="symbol">↓</span>DOWN<small>照準を下へ</small></button>
 <button class="control fire" id="fire"><span class="symbol">◎</span>FIRE<small>撃つ</small></button>
 </div>
-<p class="hint" id="hint" aria-live="polite">方向ボタンで照準を動かして、景品に合わせたらFIRE。景品は下の穴へ落ちるよ。</p>
+<p class="hint" id="hint" aria-live="polite">方向ボタンで照準を動かしてFIRE。弾道は毎回少しブレるので、狙った場所に必ず当たるとは限らないよ。</p>
 <details class="settings"><summary>プレイ設定</summary><label class="setting-row">照準速度<input id="speed" type="range" min="1" max="5" value="3"><output id="speedOut">標準</output></label><label class="setting-row">弾数<select id="ammo"><option value="10">10発</option><option value="15">15発</option><option value="20">20発</option></select></label></details>
 </aside>
 </main>
@@ -163,7 +163,12 @@ function updateAim(){
 function move(dir){if(ended)return;const step=Number(document.getElementById('speed').value)*.025;if(dir==='left')aimX=clamp(aimX-step,-.88,.88);if(dir==='right')aimX=clamp(aimX+step,-.88,.88);if(dir==='forward')aimY=clamp(aimY+step,-.78,.78);if(dir==='back')aimY=clamp(aimY-step,-.78,.78);updateAim()}
 document.querySelectorAll('[data-move]').forEach(btn=>{const dir=btn.dataset.move;let timer=null;const stop=()=>{clearInterval(timer);timer=null;btn.classList.remove('active')};btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.classList.add('active');move(dir);timer=setInterval(()=>move(dir),95)});btn.addEventListener('pointerup',stop);btn.addEventListener('pointerleave',stop);btn.addEventListener('pointercancel',stop);btn.addEventListener('click',e=>{if(e.detail===0)move(dir)})});
 function updateHud(){document.getElementById('shots').textContent=shots+' / '+document.getElementById('ammo').value}
-function shoot(){if(ended||shots<=0||shotCooldown>0)return;shots--;shotCooldown=.22;updateHud();ndc.set(0,0);raycaster.setFromCamera(ndc,camera);const candidates=targets.filter(t=>t.userData.alive&&!t.userData.falling);const meshes=[];candidates.forEach(t=>t.traverse(o=>{if(o.isMesh)meshes.push(o)}));const hit=raycaster.intersectObjects(meshes,false)[0];
+function shoot(){if(ended||shots<=0||shotCooldown>0)return;shots--;shotCooldown=.22;updateHud();
+ // Every shot has its own small, center-biased spread. The offset changes
+ // the actual ray used for both collision and the visible projectile path.
+ const spreadX=(Math.random()+Math.random()-1)*.11;
+ const spreadY=(Math.random()+Math.random()-1)*.085;
+ ndc.set(spreadX,spreadY);raycaster.setFromCamera(ndc,camera);const candidates=targets.filter(t=>t.userData.alive&&!t.userData.falling);const meshes=[];candidates.forEach(t=>t.traverse(o=>{if(o.isMesh)meshes.push(o)}));const hit=raycaster.intersectObjects(meshes,false)[0];
  const shotDirection=raycaster.ray.direction.clone();
  const shotEnd=hit?hit.point.clone():raycaster.ray.origin.clone().add(shotDirection.multiplyScalar(18));
  launchBall(shotEnd);
