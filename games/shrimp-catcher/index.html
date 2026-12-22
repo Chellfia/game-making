@@ -49,27 +49,32 @@ camera.position.set(0,2.75,5.65);scene.add(camera);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;wrap.insertBefore(renderer.domElement,wrap.firstChild);
 scene.add(new THREE.HemisphereLight(0xf5f2e7,0x55594f,2.1));const key=new THREE.DirectionalLight(0xfff2dc,3.2);key.position.set(-4,8,7);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);const fill=new THREE.DirectionalLight(0xdde8ef,1.3);fill.position.set(5,5,-4);scene.add(fill);
 const mat=(c,r=.55,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-// A deliberately toy-like carnival pop blaster, attached to the first-person camera.
+// A slim, long toy rifle silhouette, kept low and to the right so it
+// does not cover the scene. Physical iron sights remain visible on top.
 const blaster=new THREE.Group();camera.add(blaster);
-// Center the toy blaster so the rear notch and front post sit on the viewing axis.
-blaster.position.set(-.48,.14,0);
-const toyBody=mat(0x6d8068,.42),toyAccent=mat(0xe5b45f,.4),toyBlue=mat(0x7896a0,.4),toyDark=mat(0x45483f,.7);
+blaster.position.set(.30,-.24,0);
+blaster.scale.setScalar(.68);
+const toyBody=mat(0x71816b,.48),toyAccent=mat(0xe0b66e,.45),toyBlue=mat(0x7896a0,.45),toyDark=mat(0x45483f,.72);
 function toyBox(w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);blaster.add(m);return m}
 function toyCylinder(radiusTop,radiusBottom,length,material,x,y,z,rotationX=Math.PI/2){const m=new THREE.Mesh(new THREE.CylinderGeometry(radiusTop,radiusBottom,length,16),material);m.rotation.x=rotationX;m.position.set(x,y,z);blaster.add(m);return m}
-toyBox(.42,.3,.78,toyBody,.48,-.42,-1.05);
-toyBox(.27,.42,.34,toyAccent,.48,-.68,-.88);
-toyCylinder(.105,.14,.62,toyBlue,.48,-.35,-1.62);
-toyCylinder(.17,.17,.12,toyAccent,.48,-.35,-1.96);
-toyBox(.24,.1,.28,toyDark,.48,-.19,-1.12);
-// Simple physical iron sights on the toy blaster: a rear U-notch and
-// a single front post. No optic, lens, dot, or screen-space reticle.
-const sightMat=mat(0x343a32,.72);
-toyBox(.20,.045,.18,toyDark,.48,-.205,-1.20); // rear sight base
-toyBox(.045,.13,.12,sightMat,.395,-.135,-1.20); // rear left ear
-toyBox(.045,.13,.12,sightMat,.565,-.135,-1.20); // rear right ear
-toyBox(.045,.14,.10,toyAccent,.48,-.12,-1.82); // front sight blade
-toyBox(.12,.035,.10,toyDark,.48,-.205,-1.82); // front sight base
-blaster.traverse(o=>{if(o.isMesh){o.castShadow=true;o.renderOrder=5}});
+// Slim receiver and long fore-end
+toyBox(.28,.20,.62,toyBody,0,-.30,-.78);
+toyBox(.20,.16,.72,toyBlue,0,-.30,-1.38);
+toyBox(.34,.13,.34,toyAccent,0,-.31,-.55);
+// Long, narrow barrel and a small rounded muzzle
+toyCylinder(.045,.052,.78,toyDark,0,-.27,-2.03);
+toyCylinder(.075,.075,.10,toyAccent,0,-.27,-2.46);
+// Stock extending back toward the player, plus a simple grip
+toyBox(.24,.19,.55,toyBody,0,-.31,-.22);
+toyBox(.22,.38,.22,toyAccent,.015,-.56,-.68);
+toyBox(.30,.23,.12,toyDark,0,-.31,.08);
+// Physical iron sights: rear open notch and a single front blade
+const sightMat=mat(0x343a32,.75);
+toyBox(.16,.035,.12,toyDark,0,-.175,-.73);
+toyBox(.035,.105,.10,sightMat,-.065,-.105,-.73);
+toyBox(.035,.105,.10,sightMat,.065,-.105,-.73);
+toyBox(.035,.12,.09,toyAccent,0,-.105,-1.98);
+toyBox(.10,.03,.08,toyDark,0,-.175,-1.98);
 const booth=new THREE.Group();scene.add(booth);
 function box(parent,w,h,d,material,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const wood=mat(0x78634e),trim=mat(0x51483b),canvasMat=mat(0x9b604d),cream=mat(0xe9e3d5),shelfMat=mat(0x9a8465),black=mat(0x10140f,.98);
