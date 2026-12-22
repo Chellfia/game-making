@@ -109,10 +109,14 @@ h1{margin:0 0 25px;font-family:Georgia,serif;font-size:clamp(27px,5vw,38px);font
     const winner = isB ? b : a;
     $('hubResult').textContent = '…';
 
-    // The gold 2% sector is centered at 266.4deg from the pointer.
-    // The blue 98% sector's center is at 86.4deg. Rotate the chosen center to 0deg.
-    const selectedSectorCenter = isB ? 266.4 : 86.4;
-    const desired = (360 - selectedSectorCenter + 360) % 360;
+    // Pick a random stopping point inside the winning sector, rather than
+    // always aiming at its center. Keep a small margin from the sector edges.
+    // With conic-gradient(from -90deg), A spans 270deg..262.8deg (wraps),
+    // and B spans 262.8deg..270deg.
+    const sectorStart = isB ? 262.8 : 270;
+    const sectorSpan = isB ? 7.2 : 352.8;
+    const selectedAngle = sectorStart + sectorSpan * (0.05 + Math.random() * 0.90);
+    const desired = (360 - selectedAngle + 360) % 360;
     const current = ((rotation%360)+360)%360;
     const extra = (desired-current+360)%360;
     rotation += 360*7 + extra;
