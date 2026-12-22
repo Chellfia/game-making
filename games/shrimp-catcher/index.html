@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f1eb">
+<title>Big Shrimp Catcher | Tagebuch.</title>
+<style>
+:root{color-scheme:light;--paper:#f3f1eb;--panel:#fffdf8;--ink:#353730;--muted:#85847b;--line:#dedbd1;--sage:#74836e;--sage-dark:#596653;--gold:#c99a5c}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body{padding:0 0 28px}.page{width:min(100% - 28px,1040px);margin:auto}.top{height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font:24px Georgia,serif;letter-spacing:-.04em}.back{font-size:11px;color:var(--muted);text-decoration:none}.intro{padding:26px 2px 18px}.eyebrow{font-size:9px;letter-spacing:.2em;color:var(--muted);margin:0 0 8px}.intro h1{font:400 clamp(25px,5vw,34px) Georgia,serif;margin:0 0 7px}.intro p{font-size:11px;color:var(--muted);line-height:1.8;margin:0}.machine{position:relative;background:#d8d6ce;border:1px solid #cbc8bd;border-radius:5px;padding:12px;box-shadow:0 12px 32px #34332812}.machine-inner{position:relative;overflow:hidden;border:7px solid #777970;border-bottom-width:13px;border-radius:3px;background:#b9c0b8;box-shadow:inset 0 0 0 2px #ffffff55}.machine-inner:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,#ffffff38 0%,transparent 22%,transparent 72%,#ffffff17 100%);z-index:2}.canvas-wrap{position:relative;width:100%;height:clamp(280px,57vw,540px);background:linear-gradient(#d5d9d0,#aeb7ad)}canvas{display:block;width:100%;height:100%;touch-action:none}.glass-label{position:absolute;left:12px;top:10px;z-index:3;font-size:8px;letter-spacing:.16em;color:#424b43a8;pointer-events:none}.status{display:flex;justify-content:space-between;gap:10px;padding:12px 4px 2px;font-size:10px;color:var(--muted)}.status strong{font-weight:600;color:var(--ink)}.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}.control{border:1px solid #d8d5ca;background:var(--panel);border-radius:4px;min-height:62px;color:var(--ink);font:600 11px inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 2px 0 #d8d5ca;touch-action:manipulation;user-select:none;-webkit-user-select:none}.control .symbol{font-size:20px;line-height:1;color:#697662}.control small{font-size:8px;letter-spacing:.12em;color:var(--muted);font-weight:500}.control:active,.control.active{transform:translateY(2px);box-shadow:0 0 0 #d8d5ca;background:#eeece4}.control.grab{background:var(--sage);color:#fffdf8;border-color:var(--sage-dark);box-shadow:0 2px 0 var(--sage-dark)}.control.grab .symbol,.control.grab small{color:#fffdf8}.control:disabled{opacity:.45}.control:focus-visible{outline:2px solid var(--sage);outline-offset:3px}.subcontrols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.hint{margin:14px 2px 0;font-size:10px;color:var(--muted);line-height:1.8;min-height:36px}.machine-foot{display:flex;justify-content:space-between;align-items:center;margin-top:15px;font-size:9px;color:var(--muted);letter-spacing:.08em}.reset{border:0;background:transparent;color:var(--sage-dark);font:inherit;text-decoration:underline;text-underline-offset:3px;padding:8px;cursor:pointer}.overlay{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:#25282077;padding:20px}.overlay.show{display:flex}.result{width:min(100%,320px);background:var(--panel);padding:26px;text-align:center;border:1px solid var(--line);box-shadow:0 14px 40px #0003}.result h2{font:26px Georgia,serif;font-weight:400;margin:0 0 8px}.result p{font-size:11px;line-height:1.8;color:var(--muted);margin:0 0 18px}.result button{border:0;background:var(--sage);color:white;padding:12px 22px;font-size:11px;letter-spacing:.1em;border-radius:3px}.settings{margin-top:22px;padding:17px 18px;border:1px solid var(--line);background:#faf9f4;border-radius:4px}.settings summary{font-size:11px;color:var(--ink);cursor:pointer}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;font-size:11px;color:var(--muted)}.setting-row input{width:130px;accent-color:var(--sage)}.setting-row output{color:var(--ink);min-width:42px;text-align:right}.footer{padding:25px 2px 0;color:#9a988f;font-size:9px;letter-spacing:.12em;display:flex;justify-content:space-between}
+@media(min-width:760px){.play-area{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px;align-items:start}.controls{grid-template-columns:1fr;gap:8px;margin-top:0}.control{min-height:76px}.subcontrols{grid-template-columns:1fr;margin-top:8px}.control .symbol{font-size:22px}.controls-side{padding-top:5px}.hint{margin-top:12px}.machine{padding:14px}}
+@media(max-width:430px){.page{width:calc(100% - 18px)}.machine{padding:7px}.machine-inner{border-width:5px;border-bottom-width:10px}.canvas-wrap{height:clamp(265px,72vw,390px)}.controls{gap:7px}.control{min-height:58px}.control .symbol{font-size:18px}.status{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top"><a class="brand" href="/">Tagebuch.</a><a class="back" href="/">← GAMES</a></header>
+<section class="intro"><p class="eyebrow">GAME 002　/　PRIZE MACHINE</p><h1>Big Shrimp Catcher</h1><p>大きなエビフライを、少しずつ。<br>アームの位置を合わせて、景品を引き上げよう。</p></section>
+<main class="play-area">
+<section>
+<div class="machine">
+ <div class="machine-inner">
+  <div class="canvas-wrap" id="canvasWrap"><div class="glass-label">PRIZE MACHINE　/　145 cm</div><div class="overlay" id="overlay"><div class="result"><h2>GET THE SHRIMP</h2><p>特大エビフライを獲得しました。<br>おめでとうございます。</p><button id="again">もう一度プレイ</button></div></div></div>
+ </div>
+ <div class="status"><span>POSITION　<strong id="position">CENTER / CENTER</strong></span><span>PLAY　<strong id="plays">FREE PLAY</strong></span></div>
+</div>
+<div class="machine-foot"><span>BIG PRIZE　145 cm / 1 ITEM</span><button class="reset" id="reset">初期位置に戻す</button></div>
+</section>
+<aside class="controls-side">
+<div class="controls">
+<button class="control" data-move="left"><span class="symbol">←</span>LEFT<small>左右移動</small></button>
+<button class="control" data-move="right"><span class="symbol">→</span>RIGHT<small>左右移動</small></button>
+<button class="control" data-move="forward"><span class="symbol">↑</span>FORWARD<small>奥へ移動</small></button>
+</div>
+<div class="subcontrols">
+<button class="control" data-move="back"><span class="symbol">↓</span>BACK<small>手前へ移動</small></button>
+<button class="control grab" id="grab"><span class="symbol">◎</span>GRAB<small>つかむ</small></button>
+</div>
+<p class="hint" id="hint" aria-live="polite">左右と奥行きを調整して、エビフライの中央付近を狙おう。</p>
+<details class="settings"><summary>プレイ設定</summary><label class="setting-row">移動速度<input id="speed" type="range" min="1" max="5" value="3"><output id="speedOut">標準</output></label><label class="setting-row">プレイ料金<select id="price"><option value="0">無料</option><option value="100">100円</option><option value="200">200円</option></select></label></details>
+</aside>
+</main>
+<footer class="footer"><span>TAGEBUCH.</span><span>GAME 002</span></footer>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const wrap=document.getElementById('canvasWrap');
+const hint=document.getElementById('hint');
+const positionLabel=document.getElementById('position');
+const overlay=document.getElementById('overlay');
+const grabButton=document.getElementById('grab');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xb8c1b7);
+scene.fog=new THREE.Fog(0xb8c1b7,9,19);
+const camera=new THREE.PerspectiveCamera(34,1,.1,50);
+camera.position.set(0,4.15,12.8);
+camera.lookAt(0,2.1,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+wrap.insertBefore(renderer.domElement,wrap.firstChild);
+
+scene.add(new THREE.HemisphereLight(0xf5f2e7,0x687067,2.1));
+const key=new THREE.DirectionalLight(0xfff4df,3.0);key.position.set(-4,8,7);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
+const fill=new THREE.DirectionalLight(0xdde8ef,1.4);fill.position.set(5,5,-4);scene.add(fill);
+const warm=new THREE.PointLight(0xffd9a4,1.3,8);warm.position.set(0,5,0);scene.add(warm);
+
+const mat=(color,rough=.55,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const steel=mat(0x777d79,.28,.82),darkSteel=mat(0x444b48,.34,.7),cream=mat(0xe8e4d8,.68),rubber=mat(0x292b27,.8),glass= new THREE.MeshPhysicalMaterial({color:0xe8f0e9,roughness:.08,metalness:0,transparent:true,opacity:.12,transmission:.12,side:THREE.DoubleSide});
+const cabinet=new THREE.Group();scene.add(cabinet);
+function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+box(cabinet,8.2,.32,5.8,mat(0x777b72,.42,.45),0,.18,0);
+box(cabinet,8.2,.22,5.8,cream,0,5.95,0);
+box(cabinet,8.2,5.8,.18,steel,0,3, -2.9);
+box(cabinet,.18,5.8,5.8,steel,-4.1,3,0);box(cabinet,.18,5.8,5.8,steel,4.1,3,0);
+box(cabinet,8.1,.14,5.7,mat(0x9a9d92),0,5.65,0);
+box(cabinet,8.0,.18,.18,darkSteel,0,5.55,2.82);
+box(cabinet,8.0,.18,.18,darkSteel,0,5.55,-2.82);
+const floor=box(cabinet,8,.2,5.55,mat(0x777b70,.72),0,.42,0);
+for(let i=-3;i<=3;i++){box(cabinet,.018,.012,5.35,mat(0x96998f),i,.53,0)}
+// Glass panes are deliberately subtle so the prize and claw remain easy to read.
+const frontGlass=new THREE.Mesh(new THREE.PlaneGeometry(8,5.5),glass);frontGlass.position.set(0,3,2.88);cabinet.add(frontGlass);
+const sideGlass=new THREE.Mesh(new THREE.PlaneGeometry(5.5,5.5),glass);sideGlass.rotation.y=Math.PI/2;sideGlass.position.set(-4.03,3,0);cabinet.add(sideGlass);
+// Prize exit and tray
+box(cabinet,1.75,.5,.85,mat(0x555c54,.5,.35),2.85,.72,2.0);
+box(cabinet,1.5,.06,.7,mat(0xbbb6a7),2.85,1.0,2.0);
+box(cabinet,1.8,.16,.12,darkSteel,2.85,1.25,2.38);
+// overhead rails
+box(cabinet,7.3,.12,.16,darkSteel,0,5.28,-1.95);
+box(cabinet,.13,.1,4.1,darkSteel,0,5.23,-.05);
+const trolley=new THREE.Group();scene.add(trolley);
+box(trolley,.78,.22,.65,steel,0,0,0);
+for(const x of [-.27,.27]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.13,20),darkSteel);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.13,0);trolley.add(wheel)}
+const cable=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1,12),darkSteel);cable.position.y=-.65;trolley.add(cable);
+const clawRoot=new THREE.Group();clawRoot.position.y=-1.2;trolley.add(clawRoot);
+const clawTop=new THREE.Mesh(new THREE.CylinderGeometry(.2,.28,.22,24),steel);clawTop.position.y=0;clawRoot.add(clawTop);
+const prongs=[];
+for(let i=0;i<3;i++){
+ const pivot=new THREE.Group();pivot.rotation.y=i*Math.PI*2/3;clawRoot.add(pivot);
+ const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.72,5,10),steel);arm.position.set(0,-.46,.34);arm.rotation.x=-.35;arm.castShadow=true;pivot.add(arm);
+ const tip=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.26,4,8),darkSteel);tip.position.set(0,-.88,.64);tip.rotation.x=-.72;tip.castShadow=true;pivot.add(tip);
+ const hinge=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),darkSteel);hinge.position.set(0,-.12,.16);pivot.add(hinge);
+ prongs.push({pivot,arm,tip});
+}
+const guide=new THREE.Mesh(new THREE.TorusGeometry(.48,.018,8,48),mat(0xe5e2d8,.45,.25));guide.rotation.x=Math.PI/2;guide.position.y=.06;clawRoot.add(guide);
+const shrimp=new THREE.Group();scene.add(shrimp);
+const gold=mat(0xd99a43,.92),goldLight=mat(0xe8b45e,.88),tailMat=mat(0xb94f32,.78),elasticMat=mat(0x39342f,.9),stitchMat=mat(0xf0c477,.95);
+function makeShrimpBody(){
+ // Two softly tapered, curved halves make the folded 145 cm plush.
+ const halves=[{z:-.36,curve:1},{z:.36,curve:-1}];
+ for(const half of halves){
+  const points=[];
+  for(let i=0;i<=18;i++){const t=i/18;points.push(new THREE.Vector3((t-.5)*1.65, .42+Math.sin(t*Math.PI)*.08, half.z+half.curve*Math.sin(t*Math.PI)*.035))}
+  const path=new THREE.CatmullRomCurve3(points);
+  const geo=new THREE.TubeGeometry(path,48,.235,16,false);
+  const body=new THREE.Mesh(geo,gold);body.castShadow=true;body.receiveShadow=true;shrimp.add(body);
+  for(let i=1;i<9;i++){
+   const t=i/10;const p=path.getPoint(t);const ring=new THREE.Mesh(new THREE.TorusGeometry(.229,.012,6,24),stitchMat);ring.position.copy(p);ring.rotation.y=Math.PI/2;shrimp.add(ring);
+  }
+  const tail=new THREE.Group();tail.position.set(.86,.42,half.z);tail.rotation.z=-.1;shrimp.add(tail);
+  for(let j=-1;j<=1;j++){const lobe=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),tailMat);lobe.scale.set(.75,1.35,.45);lobe.position.set(.12,.02,j*.11);lobe.rotation.z=-.35;tail.add(lobe)}
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),tailMat);tip.scale.set(1.1,.7,.7);tip.position.set(.27,-.04,0);tail.add(tip);
+ }
+ // Fine, irregular crumb texture on the breading.
+ const crumbGeo=new THREE.SphereGeometry(.035,7,6);
+ for(let i=0;i<210;i++){
+  const x=(Math.random()-.5)*1.55,y=.42+(Math.random()-.5)*.37,z=(Math.random()-.5)*.93;
+  const crumb=new THREE.Mesh(crumbGeo,Math.random()>.45?goldLight:gold);crumb.position.set(x,y,z);crumb.scale.set(.7+Math.random(),.45+Math.random()*.8,.6+Math.random());shrimp.add(crumb);
+ }
+ // A dark elastic loop around the middle of the folded plush.
+ const band=new THREE.Mesh(new THREE.TorusGeometry(.29,.045,10,48),elasticMat);band.position.set(0,.43,0);band.rotation.y=Math.PI/2;band.scale.set(1,1,1.45);shrimp.add(band);
+ const band2=band.clone();band2.position.x=.06;band2.scale.z=1.42;shrimp.add(band2);
+}
+makeShrimpBody();shrimp.position.set(-.45,.55,-.65);shrimp.rotation.y=.03;
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.05,48),new THREE.MeshBasicMaterial({color:0x32372f,transparent:true,opacity:.16}));shadow.rotation.x=-Math.PI/2;shadow.scale.set(1.3,.52,1);shadow.position.set(-.45,.56,-.65);scene.add(shadow);
+// Cabinet internal lighting strips
+for(const x of [-3.85,3.85]){const strip=box(cabinet,.045,4.7,.045,mat(0xffe7bd,.3,.1),x,3,1.7);const light=new THREE.PointLight(0xffdfb0,.65,5);light.position.set(x*.92,3,1.5);scene.add(light)}
+let xPos=0,zPos=0,clawY=4.1,phase='ready',busy=false,progress=0,plays=0,won=false,velocity=0,tilt=0,dropTime=0,phaseTime=0,grabTarget=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function updatePosition(){trolley.position.set(xPos,5.2,zPos);cable.scale.y=(5.2-clawY);cable.position.y=-(5.2-clawY)/2;clawRoot.position.y=-(5.2-clawY)-.15;positionLabel.textContent=(xPos<-.7?'LEFT':xPos>.7?'RIGHT':'CENTER')+' / '+(zPos<-.5?'BACK':zPos>.5?'FRONT':'CENTER')}
+function setHint(t){hint.textContent=t}
+function setClaw(open){prongs.forEach((p,i)=>{const dir=i===0?1:1;p.pivot.rotation.x=open?-.12:.52;p.pivot.rotation.z=open?0:(i===0?.05:-.025)})}
+function resetGame(){
+ xPos=0;zPos=0;clawY=4.1;phase='ready';busy=false;progress=0;won=false;velocity=0;tilt=0;shrimp.position.set(-.45,.55,-.65);shrimp.rotation.set(0,.03,0);shadow.position.set(-.45,.56,-.65);shadow.material.opacity=.16;setClaw(true);overlay.classList.remove('show');grabButton.disabled=false;updatePosition();setHint('左右と奥行きを調整して、エビフライの中央付近を狙おう。')
+}
+function move(dir){
+ if(busy||won)return;
+ const step=Number(document.getElementById('speed').value)*.075;
+ if(dir==='left')xPos=clamp(xPos-step,-3.1,3.1);
+ if(dir==='right')xPos=clamp(xPos+step,-3.1,3.1);
+ if(dir==='forward')zPos=clamp(zPos-step,-1.75,1.65);
+ if(dir==='back')zPos=clamp(zPos+step,-1.75,1.65);
+ updatePosition();
+}
+document.querySelectorAll('[data-move]').forEach(btn=>{
+ const dir=btn.dataset.move;
+ btn.addEventListener('click',()=>move(dir));
+ let timer=null;
+ btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.classList.add('active');move(dir);timer=setInterval(()=>move(dir),110)});
+ const stop=()=>{clearInterval(timer);timer=null;btn.classList.remove('active')};
+ btn.addEventListener('pointerup',stop);btn.addEventListener('pointerleave',stop);btn.addEventListener('pointercancel',stop);
+});
+function startGrab(){
+ if(busy||won)return;
+ busy=true;plays++;document.getElementById('plays').textContent=plays+' PLAY';grabButton.disabled=true;
+ const dx=xPos-(-.45),dz=zPos-(-.65);
+ const distance=Math.hypot(dx,dz);
+ grabTarget=clamp(1-distance/2.6,0,1);
+ phase='lower';phaseTime=0;setHint('アーム下降中。3本爪が景品に近づいています。');
+}
+grabButton.addEventListener('click',startGrab);
+document.getElementById('reset').addEventListener('click',resetGame);
+document.getElementById('again').addEventListener('click',()=>{resetGame();plays=0;document.getElementById('plays').textContent='FREE PLAY'});
+document.getElementById('speed').addEventListener('input',e=>{document.getElementById('speedOut').textContent=['','ゆっくり','やや遅め','標準','速め','高速'][e.target.value]});
+document.getElementById('price').addEventListener('change',e=>{document.getElementById('plays').textContent=e.target.value==='0'?'FREE PLAY':e.target.value+'円 / PLAY'});
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ phaseTime+=dt;
+ if(phase==='lower'){
+  clawY=Math.max(1.05,clawY-dt*1.65);if(clawY<=1.05){phase='close';phaseTime=0;setClaw(false);setHint('爪が閉じています。景品の重さがアームにかかります。')}
+ }
+ else if(phase==='close'&&phaseTime>.65){phase='lift';phaseTime=0;setHint('巻き上げ中。エビフライが少しずつ持ち上がります。')}
+ else if(phase==='lift'){
+  clawY=Math.min(4.1,clawY+dt*1.25);
+  const caught=grabTarget>.25;
+  if(caught&&!won){
+   // The folded plush resists the lift: each attempt shifts it incrementally.
+   const lift=clamp((clawY-1.05)/3.05,0,1);
+   const gain=grabTarget*(.095+progress*.012)*dt*8;
+   progress=clamp(progress+gain,0,1);
+   const drag=progress*.44;
+   shrimp.position.y=.55+drag*(.55+Math.sin(phaseTime*8)*.08);
+   shrimp.position.x=-.45+Math.sin(progress*5)*.10;
+   shrimp.rotation.z=Math.sin(phaseTime*5)*.045+progress*.12;
+   shrimp.rotation.x=Math.sin(phaseTime*4)*.04;
+   shadow.material.opacity=.16-progress*.08;
+   if(progress>.34)setHint('エビフライが少しずつずれてきた。まだゴムが引っかかっています。');
+   if(progress>=1){won=true;phase='release';phaseTime=0;setHint('ゴムが外れた！ 景品が出口へ向かいます。')}
+  }else if(clawY>=4.1){phase='return';phaseTime=0}
+  if(clawY>=4.1&&phase==='lift'&&progress<1){phase='return';phaseTime=0}
+ }
+ else if(phase==='release'){
+  shrimp.position.y+=dt*2.0;shrimp.position.x+=dt*1.3;shrimp.rotation.z+=dt*.5;
+  if(shrimp.position.x>2.5){phase='won';overlay.classList.add('show');grabButton.disabled=true}
+ }
+ else if(phase==='return'){
+  clawY=Math.min(4.1,clawY+dt*2.1);
+  if(clawY>=4.1){phase='ready';busy=false;grabButton.disabled=false;setClaw(true);setHint(grabTarget>.25?'惜しい！ 少し位置がずれた。狙いを変えてもう一度。':'爪が景品をとらえられなかった。位置を調整して再挑戦！')}
+ }
+ updatePosition();
+ trolley.position.set(xPos,5.2,zPos);
+ cable.scale.y=Math.max(.1,5.2-clawY);cable.position.y=-(5.2-clawY)/2;
+ clawRoot.position.y=-(5.2-clawY)-.15;
+ const t=clock.elapsedTime;
+ if(!busy){trolley.position.y=5.2+Math.sin(t*1.2)*.012}
+ renderer.render(scene,camera);
+}
+function resize(){
+ const w=wrap.clientWidth,h=wrap.clientHeight;
+ camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+}
+new ResizeObserver(resize).observe(wrap);resize();setClaw(true);updatePosition();animate();
+</script>
+</body>
+</html>
