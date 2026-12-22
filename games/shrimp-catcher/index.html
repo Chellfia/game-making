@@ -139,7 +139,7 @@ function makeTarget(x,y,z,index){
 function resetTargets(){targets.forEach(t=>scene.remove(t));targets.length=0;let n=0;for(let row=0;row<2;row++)for(let i=0;i<5;i++){makeTarget(-3.25+i*1.62,2.24+row*.95,row===0?-2.55:-3.15,n++)}}
 resetTargets();
 // Aim point is a normalized screen coordinate. The directional controls keep the same press-and-hold feel.
-let aimX=0,aimY=0,shots=10,score=0,hits=0,ended=false,shotCooldown=0;
+let aimX=0,aimY=0,shots=10,score=0,hits=0,ended=false,shotCooldown=0,pendingFinish=false;
 const raycaster=new THREE.Raycaster(),ndc=new THREE.Vector2(),clock=new THREE.Clock();
 const flyingBalls=[];
 const ballMaterial=new THREE.MeshStandardMaterial({color:0xf4d36b,emissive:0x8b5a12,emissiveIntensity:.8,roughness:.3});
@@ -169,18 +169,21 @@ function shoot(){if(ended||shots<=0||shotCooldown>0)return;shots--;shotCooldown=
  const localHit=target.worldToLocal(impactPoint.clone());
  const leverY=localHit.y;
  const force=shotDirection.clone().multiplyScalar(-2.4);
- const torqueX=leverY*force.z;
- // Impact strength still depends on where the shot lands, but all prizes
- // topple away from the player, toward the back of the shelf.
- target.userData.angularVelocity=-clamp(Math.abs(torqueX)*0.42+0.9,0.9,3.8);
- target.userData.linearVelocity=force.multiplyScalar(.16);
+ // Judge the impact point in the target's own coordinates. The central
+ // area knocks the prize over; an outer hit only makes it wobble.
+ const centerHit=Math.abs(localHit.x)<.17 && Math.abs(localHit.y-.38)<.23;
+ target.userData.willFall=centerHit;
+ target.userData.angularVelocity=centerHit
+   ? -2.5
+   : -clamp(Math.abs(leverY-.38)*.75+.12,.12,.55);
+ target.userData.linearVelocity=force.multiplyScalar(centerHit?.035:.008);
  target.userData.physicsActive=true;
  target.userData.hitHeight=leverY;
  hint.textContent='命中！ 弾が当たった位置と衝撃で景品が揺れている…';
-}}else hint.textContent='惜しい！ 照準を景品に合わせてみよう。';document.getElementById('hits').textContent=hits;if(shots===0)finish()}
+}}else hint.textContent='惜しい！ 照準を景品に合わせてみよう。';document.getElementById('hits').textContent=hits;if(shots===0)pendingFinish=true;}
 function finish(){ended=true;fireButton.disabled=true;document.getElementById('resultTitle').textContent=score?'お見事！':'FINISH';document.getElementById('resultText').textContent='獲得景品 '+score+' 個 ／ 命中 '+hits+' 回。';overlay.classList.add('show')}
 fireButton.addEventListener('click',shoot);
-function resetGame(){shots=Number(document.getElementById('ammo').value);score=0;hits=0;document.getElementById('hits').textContent='0';ended=false;aimX=0;aimY=0;fireButton.disabled=false;overlay.classList.remove('show');hint.textContent='方向ボタンで照準を動かして、景品に合わせたらFIRE。景品は下の穴へ落ちるよ。';resetTargets();updateAim();updateHud()}
+function resetGame(){shots=Number(document.getElementById('ammo').value);score=0;hits=0;pendingFinish=false;document.getElementById('hits').textContent='0';ended=false;aimX=0;aimY=0;fireButton.disabled=false;overlay.classList.remove('show');hint.textContent='方向ボタンで照準を動かして、景品に合わせたらFIRE。景品は下の穴へ落ちるよ。';resetTargets();updateAim();updateHud()}
 document.getElementById('reset').addEventListener('click',resetGame);document.getElementById('again').addEventListener('click',resetGame);
 document.getElementById('ammo').addEventListener('change',resetGame);
 document.getElementById('speed').addEventListener('input',e=>document.getElementById('speedOut').textContent=['','ゆっくり','やや遅め','標準','速め','高速'][e.target.value]);
@@ -196,11 +199,12 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  const frontEdge=-1.83,backEdge=-3.27;
  const tilted=Math.abs(t.rotation.x)>.72;
  const beyondEdge=t.position.z>frontEdge-.12||t.position.z<backEdge+.12;
- if(tilted||beyondEdge){u.falling=true;u.velocity=0;u.physicsActive=false;u.alive=false;u.angularVelocity=-Math.abs(u.angularVelocity)*1.15;score++;hint.textContent='景品が後ろ向きに倒れて棚から落ちた！';}
- else if(Math.abs(u.angularVelocity)<.08){u.angularVelocity=0;u.physicsActive=false;hint.textContent='景品は揺れたけど、棚の上で踏みとどまった！';}
+ if(u.willFall && (tilted||beyondEdge)){u.falling=true;u.velocity=0;u.physicsActive=false;u.alive=false;u.angularVelocity=-Math.abs(u.angularVelocity)*1.15;score++;hint.textContent='景品が後ろ向きに倒れて棚から落ちた！';}
+ else if(Math.abs(u.angularVelocity)<.08){u.angularVelocity=0;u.physicsActive=false;u.willFall=false;hint.textContent='景品は揺れたけど、棚の上で踏みとどまった！';}
  }
  if(u.falling){u.velocity-=9.8*dt;t.position.y+=u.velocity*dt;t.rotation.x-=dt*1.4;if(t.position.y< -4.88){t.position.y=-4.88;u.velocity=0;u.falling=false;t.rotation.x=0}}});
  for(let i=flyingBalls.length-1;i>=0;i--){const b=flyingBalls[i];b.elapsed+=dt;const t=Math.min(1,b.elapsed/b.duration);b.mesh.position.lerpVectors(b.start,b.end,t);if(t>=1){scene.remove(b.mesh);b.mesh.geometry.dispose();flyingBalls.splice(i,1)}}
+ if(pendingFinish && flyingBalls.length===0 && targets.every(t=>!t.userData.physicsActive&&!t.userData.falling)){pendingFinish=false;finish()}
  renderer.render(scene,camera)}
 animate();
 </script>
