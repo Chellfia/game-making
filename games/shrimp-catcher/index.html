@@ -43,11 +43,11 @@
 <script type="module">
 import * as THREE from 'three';
 const wrap=document.getElementById('canvasWrap'),hint=document.getElementById('hint'),positionLabel=document.getElementById('position'),overlay=document.getElementById('overlay'),fireButton=document.getElementById('fire');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xb9c0b5);scene.fog=new THREE.Fog(0xb9c0b5,13,25);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x182633);scene.fog=new THREE.Fog(0x182633,17,34);
 const camera=new THREE.PerspectiveCamera(58,1,.1,60);
 camera.position.set(0,2.75,5.65);scene.add(camera);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;wrap.insertBefore(renderer.domElement,wrap.firstChild);
-scene.add(new THREE.HemisphereLight(0xf5f2e7,0x55594f,2.1));const key=new THREE.DirectionalLight(0xfff2dc,3.2);key.position.set(-4,8,7);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);const fill=new THREE.DirectionalLight(0xdde8ef,1.3);fill.position.set(5,5,-4);scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xc8d5e2,0x292b2b,1.45));const key=new THREE.DirectionalLight(0xffdfb0,2.7);key.position.set(-4,8,7);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);const fill=new THREE.DirectionalLight(0x91b6d1,1.05);fill.position.set(5,5,-4);scene.add(fill);
 const mat=(c,r=.55,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 // A slim, long toy rifle silhouette, kept low and to the right so it
 // does not cover the scene. Physical iron sights remain visible on top.
@@ -115,6 +115,54 @@ for(const x of [-3.1,3.1]){
  lantern.scale.set(.82,1.15,.82);lantern.position.set(x,5.15,-2.95);booth.add(lantern);
  const glow=new THREE.PointLight(0xffc979,.55,3);glow.position.copy(lantern.position);scene.add(glow);
 }
+
+// --- Summer festival atmosphere: lantern canopy, posters and confetti ---
+// A gently sagging cable with a row of glowing paper lanterns above the counter.
+const cablePoints=[new THREE.Vector3(-4.55,6.12,1.18),new THREE.Vector3(-2.3,5.82,1.18),new THREE.Vector3(0,5.72,1.18),new THREE.Vector3(2.3,5.82,1.18),new THREE.Vector3(4.55,6.12,1.18)];
+const cableCurve=new THREE.CatmullRomCurve3(cablePoints);
+const cable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,48,.025,6,false),mat(0x39352e));
+booth.add(cable);
+const lanternPaper=mat(0xf0bd72,.82),lanternCap=mat(0x6c4938),lanternInk=mat(0x9e5143);
+for(let i=0;i<7;i++){
+ const x=-3.9+i*1.3,y=5.92+Math.abs(x)*-.055;
+ const group=new THREE.Group();group.position.set(x,y,1.18);booth.add(group);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(.22,18,14),lanternPaper);
+ body.scale.set(.82,1.22,.82);group.add(body);
+ const top=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.055,12),lanternCap);top.position.y=.27;group.add(top);
+ const bottom=new THREE.Mesh(new THREE.CylinderGeometry(.12,.09,.055,12),lanternCap);bottom.position.y=-.27;group.add(bottom);
+ const stripe=new THREE.Mesh(new THREE.TorusGeometry(.19,.012,5,24),lanternInk);stripe.rotation.x=Math.PI/2;stripe.position.z=.01;group.add(stripe);
+ const glow=new THREE.PointLight(0xffbd70,.42,3.2);glow.position.set(x,y,1.05);scene.add(glow);
+}
+// Hand-painted festival posters on the inside walls.
+function makePoster(title,sub,color){
+ const canvas=document.createElement('canvas');canvas.width=384;canvas.height=512;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#f0e5cf';ctx.fillRect(0,0,384,512);
+ ctx.fillStyle=color;ctx.fillRect(18,18,348,476);
+ ctx.strokeStyle='#f4e8d0';ctx.lineWidth=7;ctx.strokeRect(31,31,322,450);
+ ctx.fillStyle='#fff4df';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font='bold 76px serif';ctx.fillText(title,192,180);
+ ctx.font='30px serif';ctx.fillText(sub,192,260);
+ ctx.font='22px serif';ctx.fillText('夏祭り',192,405);
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+ return new THREE.Mesh(new THREE.PlaneGeometry(.95,1.28),new THREE.MeshBasicMaterial({map:tex}));
+}
+const posterL=makePoster('射的','ねらって！', '#a64f42');posterL.position.set(-4.115,4.35,-1.2);posterL.rotation.y=Math.PI/2;booth.add(posterL);
+const posterR=makePoster('祭','おたのしみ', '#526b65');posterR.position.set(4.115,4.35,-1.2);posterR.rotation.y=-Math.PI/2;booth.add(posterR);
+// Small hanging noren panels soften the front of the booth.
+for(let i=0;i<7;i++){
+ const panel=box(booth,.58,.72,.055,i%2?cream:canvasMat,-2.9+i*.97,2.56,-1.99);
+ panel.rotation.z=(i%2?1:-1)*.025;
+}
+// A few colorful paper flecks on the visitor-side ground.
+const confettiMats=[mat(0xc66d51),mat(0xd6b66f),mat(0x7d9a91),mat(0xe8dfc9)];
+for(let i=0;i<42;i++){
+ const x=(Math.random()-.5)*9.2,z=1.9+Math.random()*3.7;
+ const piece=new THREE.Mesh(new THREE.CircleGeometry(.035+Math.random()*.035,6),confettiMats[i%confettiMats.length]);
+ piece.rotation.x=-Math.PI/2;piece.rotation.z=Math.random()*Math.PI;
+ piece.position.set(x,-.061,z);scene.add(piece);
+}
+// Warm up the stall's wood with a subtle pool of light.
+const counterGlow=new THREE.PointLight(0xffc17a,1.15,8);counterGlow.position.set(0,3.7,.5);scene.add(counterGlow);
 
 // Two sturdy, stepped display shelves. The front lips keep prizes from
 // sliding off too easily, while the deep platforms give each row room.
