@@ -129,7 +129,7 @@ for(const x of [-3.72,3.72]){
 const targetColors=[0xc66d51,0x7890a0,0xd2a34e,0x84946e,0xa48aa0,0xd18a61];
 const targets=[];
 function makeTarget(x,y,z,index){
- const g=new THREE.Group();g.position.set(x,y,z);g.userData={alive:true,falling:false,velocity:0,baseX:x,baseY:y,baseZ:z};
+ const g=new THREE.Group();g.position.set(x,y,z);g.userData={alive:true,falling:false,velocity:0,baseX:x,baseY:y,baseZ:z,hitCount:0};
  const color=mat(targetColors[index%targetColors.length],.72);
  if(index%3===0){box(g,.62,.68,.35,color,0,.36,0);box(g,.42,.09,.37,cream,0,.43,.19);const star=new THREE.Mesh(new THREE.ConeGeometry(.15,.25,5),mat(0xf4e6c7));star.position.set(0,.68,.2);g.add(star)}
  else if(index%3===1){const ball=new THREE.Mesh(new THREE.SphereGeometry(.34,24,18),color);ball.position.y=.37;ball.castShadow=true;g.add(ball);const eye=mat(0x38372f);for(const ex of [-.1,.1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),eye);e.position.set(ex,.43,.3);g.add(e)}}
@@ -180,15 +180,18 @@ function shoot(){if(ended||shots<=0||shotCooldown>0)return;shots--;shotCooldown=
  const force=shotDirection.clone().multiplyScalar(-2.4);
  // Judge the impact point in the target's own coordinates. The central
  // area knocks the prize over; an outer hit only makes it wobble.
- const centerHit=Math.abs(localHit.x)<.065 && Math.abs(localHit.y-.38)<.085;
- target.userData.willFall=centerHit;
- target.userData.angularVelocity=centerHit
+ target.userData.hitCount++;
+ const knockedDown=target.userData.hitCount>=2;
+ target.userData.willFall=knockedDown;
+ target.userData.angularVelocity=knockedDown
    ? -2.5
    : -clamp(Math.abs(leverY-.38)*.75+.12,.12,.55);
- target.userData.linearVelocity=force.multiplyScalar(centerHit?.035:.008);
+ target.userData.linearVelocity=force.multiplyScalar(knockedDown?.035:.008);
  target.userData.physicsActive=true;
  target.userData.hitHeight=leverY;
- hint.textContent='命中！ 弾が当たった位置と衝撃で景品が揺れている…';
+ hint.textContent=knockedDown
+   ? '2回命中！ 景品が大きく傾いた！'
+   : '命中！ もう1回当てれば景品が落ちるよ。';
 }}else hint.textContent='惜しい！ 照準を景品に合わせてみよう。';document.getElementById('hits').textContent=hits;if(shots===0)pendingFinish=true;}
 function finish(){ended=true;fireButton.disabled=true;document.getElementById('resultTitle').textContent=score?'お見事！':'FINISH';document.getElementById('resultText').textContent='獲得景品 '+score+' 個 ／ 命中 '+hits+' 回。';overlay.classList.add('show')}
 fireButton.addEventListener('click',shoot);
