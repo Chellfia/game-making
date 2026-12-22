@@ -102,16 +102,16 @@ h1{margin:0;font-size:clamp(26px,5vw,42px);letter-spacing:.07em}
     if (busy) return;
     busy=true; spinButton.disabled=true; announce('');
     const [a,b]=names();
-    // The gold wedge occupies 2% of the circle, but selection remains exactly 50/50.
-    const random = new Uint8Array(1);
-    crypto.getRandomValues(random);
-    const isB = random[0] >= 128;
+    // A and B are selected independently of the wedge's visual area: exactly 50:50.
+    const isB = Math.random() < 0.5;
     lastWinnerKey = isB ? 'b' : 'a';
     const winner = isB ? b : a;
     $('hubResult').textContent = '…';
-    // Gold wedge center is at 266.4deg; align it with the top pointer for B.
-    const centerAngle = isB ? 266.4 : 86.4;
-    const desired = (360-centerAngle+360)%360;
+
+    // The gold 2% sector is centered at 266.4deg from the pointer.
+    // The blue 98% sector's center is at 86.4deg. Rotate the chosen center to 0deg.
+    const selectedSectorCenter = isB ? 266.4 : 86.4;
+    const desired = (360 - selectedSectorCenter + 360) % 360;
     const current = ((rotation%360)+360)%360;
     const extra = (desired-current+360)%360;
     rotation += 360*7 + extra;
