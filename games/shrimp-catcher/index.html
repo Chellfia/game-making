@@ -83,20 +83,31 @@ function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGe
 box(cabinet,8.2,.32,5.8,mat(0x777b72,.42,.45),0,.18,0);
 box(cabinet,8.2,.22,5.8,cream,0,5.95,0);
 box(cabinet,8.2,5.8,.18,steel,0,3, -2.9);
-box(cabinet,.18,5.8,5.8,steel,-4.1,3,0);box(cabinet,.18,5.8,5.8,steel,4.1,3,0);
+box(cabinet,.18,5.8,5.8,glass,-4.1,3,0);box(cabinet,.18,5.8,5.8,glass,4.1,3,0);
 box(cabinet,8.1,.14,5.7,mat(0x9a9d92),0,5.65,0);
 box(cabinet,8.0,.18,.18,darkSteel,0,5.55,2.82);
 box(cabinet,8.0,.18,.18,darkSteel,0,5.55,-2.82);
-const floor=box(cabinet,8,.2,5.55,mat(0x777b70,.72),0,.42,0);
-for(let i=-3;i<=3;i++){box(cabinet,.018,.012,5.35,mat(0x96998f),i,.53,0)}
+// The floor surface has a real rectangular opening above the delivery chute.
+const floorShape=new THREE.Shape();
+floorShape.moveTo(-4,-2.775);floorShape.lineTo(4,-2.775);floorShape.lineTo(4,2.775);floorShape.lineTo(-4,2.775);floorShape.closePath();
+const chuteHole=new THREE.Path();
+chuteHole.moveTo(2.12,-2.46);chuteHole.lineTo(2.12,-1.54);chuteHole.lineTo(3.58,-1.54);chuteHole.lineTo(3.58,-2.46);chuteHole.closePath();
+floorShape.holes.push(chuteHole);
+const floor=new THREE.Mesh(new THREE.ShapeGeometry(floorShape),mat(0x777b70,.72));
+floor.rotation.x=-Math.PI/2;floor.position.y=.53;floor.receiveShadow=true;cabinet.add(floor);
+// Dark chute walls and a deep, shadowed bottom make the opening read as a drop shaft.
+const chuteDark=mat(0x242923,.92);
+box(cabinet,1.5,2.15,.09,chuteDark,2.85,-.55,1.54);
+box(cabinet,1.5,2.15,.09,chuteDark,2.85,-.55,2.46);
+box(cabinet,.09,2.15,.92,chuteDark,2.12,-.55,2.0);
+box(cabinet,.09,2.15,.92,chuteDark,3.58,-.55,2.0);
+box(cabinet,1.46,.08,.92,mat(0x111510,1),2.85,-1.68,2.0);
+for(let i=-3;i<=3;i++){if(i!==3){box(cabinet,.018,.012,5.35,mat(0x96998f),i,.535,0)}}
 // Glass panes are deliberately subtle so the prize and claw remain easy to read.
 const frontGlass=new THREE.Mesh(new THREE.PlaneGeometry(8,5.5),glass);frontGlass.position.set(0,3,2.88);cabinet.add(frontGlass);
 const sideGlass=new THREE.Mesh(new THREE.PlaneGeometry(5.5,5.5),glass);sideGlass.rotation.y=Math.PI/2;sideGlass.position.set(-4.03,3,0);cabinet.add(sideGlass);
 const rightGlass=new THREE.Mesh(new THREE.PlaneGeometry(5.5,5.5),glass);rightGlass.rotation.y=Math.PI/2;rightGlass.position.set(4.03,3,0);cabinet.add(rightGlass);
-// Prize exit and tray
-box(cabinet,1.75,.5,.85,mat(0x555c54,.5,.35),2.85,.72,2.0);
-box(cabinet,1.5,.06,.7,mat(0xbbb6a7),2.85,1.0,2.0);
-box(cabinet,1.8,.16,.12,darkSteel,2.85,1.25,2.38);
+// The delivery chute is open through the floor; the prize falls out of sight below.
 // overhead rails
 box(cabinet,7.3,.12,.16,darkSteel,0,5.28,-1.95);
 box(cabinet,.13,.1,4.1,darkSteel,0,5.23,-.05);
@@ -185,7 +196,7 @@ function updatePosition(){applyCranePose();positionLabel.textContent=(xPos<-.7?'
 function setHint(t){hint.textContent=t}
 function setClaw(open){prongs.forEach((p,i)=>{const dir=i===0?1:1;p.pivot.rotation.x=open?-.12:.52;p.pivot.rotation.z=open?0:(i===0?.05:-.025)})}
 function resetGame(){
- xPos=0;zPos=0;clawY=4.1;phase='ready';busy=false;won=false;grabTarget=false;dropVelocity=0;if(shrimp.parent!==scene)scene.attach(shrimp);shrimp.position.set(-.45,.55,-.65);shrimp.rotation.set(0,.03,0);shadow.position.set(-.45,.56,-.65);shadow.material.opacity=.16;setClaw(true);overlay.classList.remove('show');grabButton.disabled=false;updatePosition();setHint('左右と奥行きを調整して、エビフライの中央付近を狙おう。')
+ xPos=0;zPos=0;clawY=4.1;phase='ready';busy=false;won=false;grabTarget=false;dropVelocity=0;if(shrimp.parent!==scene)scene.attach(shrimp);shrimp.visible=true;shadow.visible=true;shrimp.position.set(-.45,.55,-.65);shrimp.rotation.set(0,.03,0);shadow.position.set(-.45,.56,-.65);shadow.material.opacity=.16;setClaw(true);overlay.classList.remove('show');grabButton.disabled=false;updatePosition();setHint('左右と奥行きを調整して、エビフライの中央付近を狙おう。')
 }
 function move(dir){
  if(busy||won)return;
@@ -264,12 +275,14 @@ function animate(){
   shrimp.position.y+=dropVelocity*dt;
   shrimp.rotation.z+=(0-shrimp.rotation.z)*Math.min(1,dt*2.2);
   shadow.position.x=shrimp.position.x;shadow.position.z=shrimp.position.z;
-  const trayLandingY=1.30;
-  if(shrimp.position.y<=trayLandingY){
-   shrimp.position.y=trayLandingY;
+  const chuteBottomY=-1.95;
+  if(shrimp.position.y<=chuteBottomY){
+   shrimp.position.y=chuteBottomY;
+   shrimp.visible=false;
+   shadow.visible=false;
    dropVelocity=0;
    phase='settle';phaseTime=0;
-   setHint('景品がトレイに入りました！');
+   setHint('景品が落とし口の奥へ消えました！');
   }
  }
  else if(phase==='settle'&&phaseTime>.45){
