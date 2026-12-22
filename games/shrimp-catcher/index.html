@@ -150,15 +150,26 @@ function applyCranePose(){
  clawRoot.position.y=-(5.2-clawY)-.15;
  trolley.updateMatrixWorld(true);
 }
-const floorTop=floor.position.y+floor.geometry.parameters.height/2;
+// Use the floor's world-space bounds as the collision surface. This keeps
+// the stop height correct even if the cabinet or floor is repositioned.
+floor.updateWorldMatrix(true,false);
+const floorBounds=new THREE.Box3().setFromObject(floor);
+const floorTop=floorBounds.max.y;
 const clawBounds=new THREE.Box3();
+const FLOOR_CLEARANCE=.025;
 function enforceFloorCollision(){
+ // Update every child transform before measuring the complete three-prong assembly.
  applyCranePose();
+ clawRoot.updateWorldMatrix(true,true);
  clawBounds.setFromObject(clawRoot);
- const clearance=.035;
- if(clawBounds.min.y<floorTop+clearance){
-  clawY+=floorTop+clearance-clawBounds.min.y;
+ const penetration=(floorTop+FLOOR_CLEARANCE)-clawBounds.min.y;
+ if(penetration>=0){
+  // Resolve the overlap by moving the whole carriage upward; never allow
+  // the claw geometry to pass through the cabinet floor.
+  clawY+=penetration;
   applyCranePose();
+  clawRoot.updateWorldMatrix(true,true);
+  clawBounds.setFromObject(clawRoot);
   return true;
  }
  return false;
@@ -238,8 +249,9 @@ function animate(){
  updatePosition();
  const touchedFloor=enforceFloorCollision();
  if(phase==='lower'&&touchedFloor){
+  // Floor contact ends the descent immediately, then the claw closes.
   phase='close';phaseTime=0;setClaw(false);
-  setHint('アームが床面で停止。爪が閉じています。');
+  setHint('床に接触したため下降を停止。爪が閉じています。');
  }
  const t=clock.elapsedTime;
  if(!busy){trolley.position.y=5.2+Math.sin(t*1.2)*.012}
