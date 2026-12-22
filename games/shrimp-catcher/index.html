@@ -91,7 +91,8 @@ const floor=box(cabinet,8,.2,5.55,mat(0x777b70,.72),0,.42,0);
 for(let i=-3;i<=3;i++){box(cabinet,.018,.012,5.35,mat(0x96998f),i,.53,0)}
 // Glass panes are deliberately subtle so the prize and claw remain easy to read.
 const frontGlass=new THREE.Mesh(new THREE.PlaneGeometry(8,5.5),glass);frontGlass.position.set(0,3,2.88);cabinet.add(frontGlass);
-const sideGlass=new THREE.Mesh(new THREE.PlaneGeometry(5.5,5.5),glass);sideGlass.rotation.y=Math.PI/2;sideGlass.position.set(-4.03,3,0);cabinet.add(sideGlass);\nconst rightGlass=new THREE.Mesh(new THREE.PlaneGeometry(5.5,5.5),glass);rightGlass.rotation.y=Math.PI/2;rightGlass.position.set(4.03,3,0);cabinet.add(rightGlass);
+const sideGlass=new THREE.Mesh(new THREE.PlaneGeometry(5.5,5.5),glass);sideGlass.rotation.y=Math.PI/2;sideGlass.position.set(-4.03,3,0);cabinet.add(sideGlass);
+const rightGlass=new THREE.Mesh(new THREE.PlaneGeometry(5.5,5.5),glass);rightGlass.rotation.y=Math.PI/2;rightGlass.position.set(4.03,3,0);cabinet.add(rightGlass);
 // Prize exit and tray
 box(cabinet,1.75,.5,.85,mat(0x555c54,.5,.35),2.85,.72,2.0);
 box(cabinet,1.5,.06,.7,mat(0xbbb6a7),2.85,1.0,2.0);
