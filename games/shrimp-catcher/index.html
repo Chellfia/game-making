@@ -405,16 +405,20 @@ function makeTarget(x,y,z,index){
  // User-named prizes get a small festival-style nameplate that travels with them.
   const prizeNames={4:'ちゅんちゅん丸',5:'クラリネット',6:'誰かの黒マスク'};
   if(prizeNames[index]){
+   const namePlate=new THREE.Group();
    const plateTrim=mat(0xa64f42,.62),plateFace=mat(0xf4ead5,.72);
-   box(g,1.72,.48,.075,plateTrim,0,.30,.27);
-   box(g,1.64,.42,.022,plateFace,0,.30,.316);
+   box(namePlate,1.72,.48,.075,plateTrim,0,.30,.27);
+   box(namePlate,1.64,.42,.022,plateFace,0,.30,.316);
    const labelCanvas=document.createElement('canvas');labelCanvas.width=640;labelCanvas.height=192;
    const labelCtx=labelCanvas.getContext('2d');
    labelCtx.fillStyle='#f4ead5';labelCtx.fillRect(0,0,640,192);
    labelCtx.fillStyle='#514638';labelCtx.font='bold 96px sans-serif';labelCtx.textAlign='center';labelCtx.textBaseline='middle';labelCtx.fillText(prizeNames[index],320,98);
    const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
    const labelMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.60,.39),new THREE.MeshBasicMaterial({map:labelTexture}));
-   labelMesh.position.set(0,.30,.329);g.add(labelMesh);
+   labelMesh.position.set(0,.30,.329);namePlate.add(labelMesh);
+   namePlate.visible=false;
+   g.userData.namePlate=namePlate;
+   g.add(namePlate);
   }
   scene.add(g);targets.push(g);
 }
@@ -504,7 +508,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  const frontEdge=-1.83,backEdge=-3.27;
  const tilted=Math.abs(t.rotation.x)>.72;
  const beyondEdge=t.position.z>frontEdge-.12||t.position.z<backEdge+.12;
- if(u.willFall && (tilted||beyondEdge)){u.falling=true;u.collecting=true;u.velocity=0;u.physicsActive=false;u.alive=false;u.angularVelocity=-Math.abs(u.angularVelocity)*1.15;const slot=score++;u.collectStart=t.position.clone();u.collectStartRotation=t.rotation.clone();u.collectDropEnd=t.position.clone();u.collectDropEnd.y=-4.55;u.collectEnd=new THREE.Vector3(-2.8+(slot%5)*1.4,1.20,2.48+Math.floor(slot/5)*.46);u.collectElapsed=0;u.collectDropDuration=.72;u.collectDuration=1.55;hint.textContent='景品が落ちて、手前の机に並んだ！';}
+ if(u.willFall && (tilted||beyondEdge)){u.falling=true;u.collecting=true;u.velocity=0;u.physicsActive=false;u.alive=false;if(u.namePlate)u.namePlate.visible=true;u.angularVelocity=-Math.abs(u.angularVelocity)*1.15;const slot=score++;u.collectStart=t.position.clone();u.collectStartRotation=t.rotation.clone();u.collectDropEnd=t.position.clone();u.collectDropEnd.y=-4.55;u.collectEnd=new THREE.Vector3(-2.8+(slot%5)*1.4,1.20,2.48+Math.floor(slot/5)*.46);u.collectElapsed=0;u.collectDropDuration=.72;u.collectDuration=1.55;hint.textContent='景品が落ちて、手前の机に並んだ！';}
  else if(Math.abs(u.angularVelocity)<.08){u.angularVelocity=0;u.physicsActive=false;u.willFall=false;hint.textContent='景品は揺れたけど、棚の上で踏みとどまった！';}
  }
  if(u.collecting){u.collectElapsed+=dt;const dropP=Math.min(1,u.collectElapsed/u.collectDropDuration);if(dropP<1){const dropEase=dropP*dropP*(3-2*dropP);t.position.lerpVectors(u.collectStart,u.collectDropEnd,dropEase);const tumble=dropP*Math.PI*2.2;t.rotation.set(u.collectStartRotation.x-tumble,u.collectStartRotation.y+tumble*.42,u.collectStartRotation.z+tumble*.28);}else{const placeP=Math.min(1,(u.collectElapsed-u.collectDropDuration)/(u.collectDuration-u.collectDropDuration));const placeEase=placeP*placeP*(3-2*placeP);t.position.lerpVectors(u.collectDropEnd,u.collectEnd,placeEase);t.position.y+=Math.sin(placeP*Math.PI)*.28;t.rotation.set((1-placeEase)*.35,(1-placeEase)*.18,(1-placeEase)*.12);}if(u.collectElapsed>=u.collectDuration){t.position.copy(u.collectEnd);t.rotation.set(0,0,0);u.collecting=false;u.falling=false}}});
