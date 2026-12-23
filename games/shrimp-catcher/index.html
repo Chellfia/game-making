@@ -512,29 +512,29 @@ function makeTarget(x,y,z,index){
   const emblem=new THREE.Mesh(new THREE.CircleGeometry(.075,5),gold);emblem.position.set(0,.39,.158);g.add(emblem);
  }
  // User-named prizes get a small festival-style nameplate that travels with them.
-  const prizeNames={4:'ちゅんちゅん丸',5:'クラリネット',6:'誰かの黒マスク',7:'大切な思い出',8:'文化祭公演',9:'黄色のハイビスカス'};
+  const prizeNames={4:'ちゅんちゅん丸',5:'クラリネット',6:'誰かの黒マスク',7:'大切な思い出',8:'文化祭公演',9:'黄色のハイビスカス',10:'指揮棒'};
   if(prizeNames[index]){
    const namePlate=new THREE.Group();
    const plateTrim=mat(0xa64f42,.62),plateFace=mat(0xf4ead5,.72);
-   // Keep nameplates compact: generous gaps prevent visual collisions in the
-   // perspective view, even when several named prizes land side by side.
-   const plateW=index===8?1.08:.88,plateH=index===8?.25:.36,plateY=index===8?.43:.30;
+   // Longer names receive a wider plate so every character remains legible.
+   const wideLabel=index===8||index===9;
+   const plateW=wideLabel?1.08:.88,plateH=wideLabel?.30:.36,plateY=wideLabel?.43:.30;
    box(namePlate,plateW,plateH,.075,plateTrim,0,plateY,.32);
    box(namePlate,plateW-.06,plateH-.06,.022,plateFace,0,plateY,.366);
-   const labelCanvas=document.createElement('canvas');labelCanvas.width=640;labelCanvas.height=192;
+   const labelCanvas=document.createElement('canvas');labelCanvas.width=768;labelCanvas.height=192;
    const labelCtx=labelCanvas.getContext('2d');
-   labelCtx.fillStyle='#f4ead5';labelCtx.fillRect(0,0,640,192);
+   labelCtx.clearRect(0,0,768,192);
    labelCtx.fillStyle='#514638';labelCtx.textAlign='center';labelCtx.textBaseline='middle';
-   let labelFontSize=82;
+   let labelFontSize=76;
    labelCtx.font='bold '+labelFontSize+'px sans-serif';
-   while(labelFontSize>34 && labelCtx.measureText(prizeNames[index]).width>510){
+   while(labelFontSize>28 && labelCtx.measureText(prizeNames[index]).width>680){
     labelFontSize-=2;
     labelCtx.font='bold '+labelFontSize+'px sans-serif';
    }
-   labelCtx.fillText(prizeNames[index],320,98);
+   labelCtx.fillText(prizeNames[index],384,96);
    const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
-   const labelMesh=new THREE.Mesh(new THREE.PlaneGeometry(index===8?1.00:.78,index===8?.19:.26),new THREE.MeshBasicMaterial({map:labelTexture}));
-   labelMesh.position.set(0,index===8?.43:.30,index===8?.379:.329);namePlate.add(labelMesh);
+   const labelMesh=new THREE.Mesh(new THREE.PlaneGeometry(plateW-.10,plateH-.08),new THREE.MeshBasicMaterial({map:labelTexture,transparent:true,depthTest:false}));
+   labelMesh.position.set(0,plateY,.392);labelMesh.renderOrder=5;namePlate.add(labelMesh);
    namePlate.visible=false;
    g.userData.namePlate=namePlate;
    g.add(namePlate);
