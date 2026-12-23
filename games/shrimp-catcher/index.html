@@ -440,7 +440,7 @@ function makeTarget(x,y,z,index){
   const emblem=new THREE.Mesh(new THREE.CircleGeometry(.075,5),gold);emblem.position.set(0,.39,.158);g.add(emblem);
  }
  // User-named prizes get a small festival-style nameplate that travels with them.
-  const prizeNames={4:'ちゅんちゅん丸',5:'クラリネット',6:'誰かの黒マスク',7:'サメのぬいぐるみ'};
+  const prizeNames={4:'ちゅんちゅん丸',5:'クラリネット',6:'誰かの黒マスク',7:'大切な思い出'};
   if(prizeNames[index]){
    const namePlate=new THREE.Group();
    const plateTrim=mat(0xa64f42,.62),plateFace=mat(0xf4ead5,.72);
