@@ -195,7 +195,28 @@ function makeTarget(x,y,z,index){
  const dark=mat(0x51483b),ivory=mat(0xf4e6c7),gold=mat(0xe5bd68,.38,.18);
  const sphere=(radius,material,px,py,pz,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(radius,20,16),material);m.position.set(px,py,pz);m.scale.set(sx,sy,sz);m.castShadow=true;g.add(m);return m};
  const cylinder=(rt,rb,h,material,px,py,pz)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,18),material);m.position.set(px,py,pz);m.castShadow=true;g.add(m);return m};
- if(index%5===0){
+ if(index===4){
+  // Blue toy katana prize, based on the blue version in the reference photo.
+  // It is deliberately a colorful, blunt toy-like display piece.
+  const blueScabbard=mat(0x1766d8,.34,.08),whiteGrip=mat(0xf0eee5,.68),swordGold=mat(0xd9b65f,.34,.25),swordDark=mat(0x292c2b,.58);
+  cylinder(.075,.092,.78,blueScabbard,0,.43,0);
+  sphere(.078,blueScabbard,0,.045,0,1,.72,1);
+  cylinder(.085,.085,.055,swordGold,0,.82,0);
+  // Rounded crossguard and dark/gold collar.
+  cylinder(.19,.19,.055,swordGold,0,.87,0);
+  cylinder(.072,.072,.07,swordDark,0,.94,0);
+  cylinder(.061,.061,.30,whiteGrip,0,1.12,0);
+  cylinder(.067,.067,.045,swordGold,0,1.29,0);
+  sphere(.071,swordGold,0,1.33,0,1,.75,1);
+  // Subtle grip bands echo the wrapped handle in the packaged toy.
+  for(const gy of [.99,1.06,1.13,1.20]){
+   const band=new THREE.Mesh(new THREE.TorusGeometry(.062,.007,6,18),swordGold);
+   band.rotation.x=Math.PI/2;band.position.set(0,gy,0);g.add(band);
+  }
+  // A small decorative collar on the blue sheath.
+  const collar=new THREE.Mesh(new THREE.TorusGeometry(.083,.009,6,20),swordGold);
+  collar.rotation.x=Math.PI/2;collar.position.set(0,.76,0);g.add(collar);
+ }else if(index%5===0){
   // Gift box with ribbon and a little bow.
   box(g,.58,.58,.38,color,0,.32,0);box(g,.62,.12,.42,gold,0,.65,0);
   box(g,.10,.61,.405,ivory,0,.34,.205);box(g,.60,.09,.405,ivory,0,.34,.205);
