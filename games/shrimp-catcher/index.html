@@ -406,15 +406,15 @@ function makeTarget(x,y,z,index){
   const prizeNames={4:'ちゅんちゅん丸',5:'クラリネット',6:'誰かの黒マスク'};
   if(prizeNames[index]){
    const plateTrim=mat(0xa64f42,.62),plateFace=mat(0xf4ead5,.72);
-   box(g,.82,.23,.055,plateTrim,0,.16,.27);
-   box(g,.78,.19,.018,plateFace,0,.16,.305);
-   const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=128;
+   box(g,1.18,.34,.065,plateTrim,0,.25,.27);
+   box(g,1.12,.28,.018,plateFace,0,.25,.308);
+   const labelCanvas=document.createElement('canvas');labelCanvas.width=640;labelCanvas.height=192;
    const labelCtx=labelCanvas.getContext('2d');
-   labelCtx.fillStyle='#f4ead5';labelCtx.fillRect(0,0,512,128);
-   labelCtx.fillStyle='#514638';labelCtx.font='bold 58px sans-serif';labelCtx.textAlign='center';labelCtx.textBaseline='middle';labelCtx.fillText(prizeNames[index],256,66);
+   labelCtx.fillStyle='#f4ead5';labelCtx.fillRect(0,0,640,192);
+   labelCtx.fillStyle='#514638';labelCtx.font='bold 78px sans-serif';labelCtx.textAlign='center';labelCtx.textBaseline='middle';labelCtx.fillText(prizeNames[index],320,98);
    const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
-   const labelMesh=new THREE.Mesh(new THREE.PlaneGeometry(.76,.17),new THREE.MeshBasicMaterial({map:labelTexture}));
-   labelMesh.position.set(0,.16,.316);g.add(labelMesh);
+   const labelMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.08,.25),new THREE.MeshBasicMaterial({map:labelTexture}));
+   labelMesh.position.set(0,.25,.319);g.add(labelMesh);
   }
   scene.add(g);targets.push(g);
 }
