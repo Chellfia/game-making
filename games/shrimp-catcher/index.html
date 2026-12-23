@@ -258,7 +258,7 @@ for(const x of [-3.72,3.72]){
 const targetColors=[0xc66d51,0x7890a0,0xd2a34e,0x84946e,0xa48aa0,0xd18a61];
 const targets=[];
 function makeTarget(x,y,z,index){
- const g=new THREE.Group();g.position.set(x,y,z);g.userData={alive:true,falling:false,velocity:0,baseX:x,baseY:y,baseZ:z,hitCount:0};
+ const g=new THREE.Group();g.position.set(x,y,z);g.userData={alive:true,falling:false,collecting:false,velocity:0,baseX:x,baseY:y,baseZ:z,hitCount:0,index};
  const color=mat(targetColors[index%targetColors.length],.72);
  color.emissive.setHex(targetColors[index%targetColors.length]);color.emissiveIntensity=.12;
  const dark=mat(0x51483b),ivory=mat(0xf4e6c7),gold=mat(0xe5bd68,.38,.18);
@@ -474,7 +474,7 @@ fireButton.addEventListener('pointercancel',()=>{charging=false;fireButton.class
 fireButton.addEventListener('lostpointercapture',()=>{if(charging){charging=false;fireButton.classList.remove('active');}});
 fireButton.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)startCharge(e);});
 fireButton.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')releaseCharge(e);});
-function resetGame(){charging=false;meterValue=0;fireButton.classList.remove('active');meterNeedle.style.top='50%';meterState.textContent='タイミングを合わせよう';shots=Number(document.getElementById('ammo').value);score=0;hits=0;pendingFinish=false;document.getElementById('hits').textContent='0';ended=false;aimX=0;aimY=0;fireButton.disabled=false;overlay.classList.remove('show');hint.textContent='方向ボタンで照準を動かして、景品に合わせたらFIRE。景品は下の穴へ落ちるよ。';resetTargets();updateAim();updateHud()}
+function resetGame(){charging=false;meterValue=0;fireButton.classList.remove('active');meterNeedle.style.top='50%';meterState.textContent='タイミングを合わせよう';shots=Number(document.getElementById('ammo').value);score=0;hits=0;pendingFinish=false;document.getElementById('hits').textContent='0';ended=false;aimX=0;aimY=0;fireButton.disabled=false;overlay.classList.remove('show');hint.textContent='方向ボタンで照準を動かして、景品に合わせたらFIRE。落とした景品は手前の机に並ぶよ。';resetTargets();updateAim();updateHud()}
 document.getElementById('reset').addEventListener('click',resetGame);document.getElementById('again').addEventListener('click',resetGame);
 document.getElementById('ammo').addEventListener('change',resetGame);
 document.getElementById('speed').addEventListener('input',e=>document.getElementById('speedOut').textContent=['','ゆっくり','やや遅め','標準','速め','高速'][e.target.value]);
@@ -490,10 +490,10 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  const frontEdge=-1.83,backEdge=-3.27;
  const tilted=Math.abs(t.rotation.x)>.72;
  const beyondEdge=t.position.z>frontEdge-.12||t.position.z<backEdge+.12;
- if(u.willFall && (tilted||beyondEdge)){u.falling=true;u.velocity=0;u.physicsActive=false;u.alive=false;u.angularVelocity=-Math.abs(u.angularVelocity)*1.15;score++;hint.textContent='景品が後ろ向きに倒れて棚から落ちた！';}
+ if(u.willFall && (tilted||beyondEdge)){u.falling=true;u.collecting=true;u.velocity=0;u.physicsActive=false;u.alive=false;u.angularVelocity=-Math.abs(u.angularVelocity)*1.15;const slot=score++;u.collectStart=t.position.clone();u.collectStartRotation=t.rotation.clone();u.collectEnd=new THREE.Vector3(-2.8+(slot%5)*1.4,1.08,2.48+Math.floor(slot/5)*.46);u.collectElapsed=0;u.collectDuration=.82;hint.textContent='景品が落ちて、手前の机に並んだ！';}
  else if(Math.abs(u.angularVelocity)<.08){u.angularVelocity=0;u.physicsActive=false;u.willFall=false;hint.textContent='景品は揺れたけど、棚の上で踏みとどまった！';}
  }
- if(u.falling){u.velocity-=9.8*dt;t.position.y+=u.velocity*dt;t.rotation.x-=dt*1.4;if(t.position.y< -4.88){t.position.y=-4.88;u.velocity=0;u.falling=false;t.rotation.x=0}}});
+ if(u.collecting){u.collectElapsed+=dt;const p=Math.min(1,u.collectElapsed/u.collectDuration);const eased=p*p*(3-2*p);t.position.lerpVectors(u.collectStart,u.collectEnd,eased);t.position.y+=Math.sin(p*Math.PI)*.48;t.rotation.set(u.collectStartRotation.x*(1-eased),u.collectStartRotation.y*(1-eased),u.collectStartRotation.z*(1-eased));if(p>=1){t.position.copy(u.collectEnd);t.rotation.set(0,0,0);u.collecting=false;u.falling=false}}});
  for(let i=flyingBalls.length-1;i>=0;i--){const b=flyingBalls[i];b.elapsed+=dt;const t=Math.min(1,b.elapsed/b.duration);b.mesh.position.lerpVectors(b.start,b.end,t);const sway=Math.sin(t*Math.PI*2.2+b.phase)*(.018+b.deviation*.20)*Math.sin(Math.PI*t);const flutter=Math.sin(t*Math.PI*3.1+b.phase*.7)*(.006+b.deviation*.075)*Math.sin(Math.PI*t);b.mesh.position.addScaledVector(b.side,sway);b.mesh.position.addScaledVector(b.up,flutter);if(t>=1){scene.remove(b.mesh);b.mesh.geometry.dispose();flyingBalls.splice(i,1)}}
  if(pendingFinish && flyingBalls.length===0 && targets.every(t=>!t.userData.physicsActive&&!t.userData.falling)){pendingFinish=false;finish()}
  renderer.render(scene,camera)}
