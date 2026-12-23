@@ -460,6 +460,24 @@ function makeTarget(x,y,z,index){
   // Rounded gold hair clip visible behind the flower.
   const clip=new THREE.Mesh(new THREE.BoxGeometry(.48,.075,.10),clipGold);clip.position.set(0,.17,-.08);clip.rotation.z=-.08;clip.castShadow=true;g.add(clip);
   const clipTip=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),petalLight);clipTip.position.set(.24,.16,-.08);g.add(clipTip);
+ }else if(index===10){
+  // Conductor's baton: slender white tapered shaft and a pear-shaped cork grip.
+  const batonShaft=mat(0xf4f2e9,.34,.16),cork=mat(0xb98755,.92),corkShade=mat(0x93683f,.96),batonRing=mat(0xc6a66d,.32,.48);
+  // The shaft narrows gently toward its rounded tip.
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.012,.035,.98,14,1),batonShaft);
+  shaft.position.set(0,.93,0);shaft.castShadow=true;g.add(shaft);
+  sphere(.014,batonShaft,0,1.425,0,.9,1,.9);
+  // Pear-shaped cork handle, broader at the palm and tapered into the shaft.
+  const gripProfile=[[.018,0],[.055,.025],[.092,.075],[.105,.14],[.095,.21],[.070,.27],[.043,.32],[.031,.36]];
+  const grip=new THREE.Mesh(new THREE.LatheGeometry(gripProfile.map(([r,y])=>new THREE.Vector2(r,y)),20),cork);
+  grip.position.set(0,.36,0);grip.castShadow=true;g.add(grip);
+  const gripCap=new THREE.Mesh(new THREE.TorusGeometry(.045,.008,7,20),batonRing);
+  gripCap.rotation.x=Math.PI/2;gripCap.position.set(0,.39,0);g.add(gripCap);
+  // Fine cork grain and a subtle end cap make the handle read as a separate grip.
+  for(let k=0;k<3;k++){
+   const grain=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),corkShade);
+   grain.position.set((k-1)*.035,.48+(k%2)*.055,.085);g.add(grain);
+  }
  }else if(index%5===0){
   // Gift box with ribbon and a little bow.
   box(g,.58,.58,.38,color,0,.32,0);box(g,.62,.12,.42,gold,0,.65,0);
@@ -523,7 +541,7 @@ function makeTarget(x,y,z,index){
   }
   scene.add(g);targets.push(g);
 }
-function resetTargets(){targets.forEach(t=>scene.remove(t));targets.length=0;let n=0;for(let row=0;row<2;row++)for(let i=0;i<5;i++){makeTarget(-3.25+i*1.62,(row===0?2.02:3.09),row===0?-2.25:-3.15,n++)}}
+function resetTargets(){targets.forEach(t=>scene.remove(t));targets.length=0;let n=0;for(let row=0;row<2;row++){const count=row===0?5:6,step=count===6?1.30:1.62,start=count===6?-3.25:-3.25;for(let i=0;i<count;i++){makeTarget(start+i*step,(row===0?2.02:3.09),row===0?-2.25:-3.15,n++)}}}
 resetTargets();
 // Aim point is a normalized screen coordinate. The directional controls keep the same press-and-hold feel.
 let aimX=0,aimY=0,shots=10,score=0,hits=0,ended=false,shotCooldown=0,pendingFinish=false;
