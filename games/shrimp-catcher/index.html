@@ -196,27 +196,54 @@ function makeTarget(x,y,z,index){
  const sphere=(radius,material,px,py,pz,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(radius,20,16),material);m.position.set(px,py,pz);m.scale.set(sx,sy,sz);m.castShadow=true;g.add(m);return m};
  const cylinder=(rt,rb,h,material,px,py,pz)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,18),material);m.position.set(px,py,pz);m.castShadow=true;g.add(m);return m};
  if(index===5){
-  // Miniature clarinet prize: glossy black body with silver-colored keys.
-  const clarinetBody=mat(0x171a1b,.24,.18),clarinetSilver=mat(0xc9cbc8,.28,.72),clarinetDark=mat(0x090b0c,.3,.22);
-  cylinder(.105,.13,.72,clarinetBody,0,.43,0);
-  cylinder(.13,.22,.22,clarinetBody,0,.045,0);
-  cylinder(.075,.09,.22,clarinetBody,0,.91,0);
-  cylinder(.055,.065,.12,clarinetDark,0,1.075,0);
-  // Bell rim and a small mouthpiece.
-  const bellRim=new THREE.Mesh(new THREE.TorusGeometry(.205,.018,8,24),clarinetSilver);
-  bellRim.rotation.x=Math.PI/2;bellRim.position.set(0,-.065,0);g.add(bellRim);
-  cylinder(.035,.045,.12,clarinetDark,0,1.19,0);
-  // Simplified keywork on the front, readable at the prize's small scale.
-  for(const ky of [.18,.31,.45,.59,.73,.87]){
-   const key=new THREE.Mesh(new THREE.SphereGeometry(.038,12,10),clarinetSilver);
-   key.scale.set(1,.72,.55);key.position.set(.105,ky,.065);g.add(key);
-   const rod=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.10,8),clarinetSilver);
-   rod.rotation.z=Math.PI/2;rod.position.set(.065,ky,.025);g.add(rod);
+  // A more recognizable miniature B-flat clarinet: tapered black body,
+  // flared bell, separate joints, mouthpiece, and detailed silver keywork.
+  const clarinetBody=mat(0x111516,.2,.22),clarinetEdge=mat(0x252b2b,.24,.28);
+  const keySilver=mat(0xd7d9d6,.22,.78),keyDark=mat(0x777d7b,.3,.72);
+  const makeLathe=(profile,material,px,py,pz)=>{
+   const mesh=new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),24),material);
+   mesh.position.set(px,py,pz);mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);return mesh;
+  };
+  const ring=(radius,tube,y,material,x=0,z=0)=>{
+   const mesh=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,7,24),material);
+   mesh.rotation.x=Math.PI/2;mesh.position.set(x,y,z);g.add(mesh);return mesh;
+  };
+  const key=(x,y,z,r=.034)=>{
+   const stem=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.075,8),keySilver);
+   stem.rotation.z=Math.PI/2;stem.position.set(x*.52,y,z-.012);g.add(stem);
+   const pad=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.92,.018,14),keySilver);
+   pad.rotation.x=Math.PI/2;pad.position.set(x,y,z);g.add(pad);
+   const inset=new THREE.Mesh(new THREE.CircleGeometry(r*.52,14),keyDark);
+   inset.position.set(x,y,z+.011);g.add(inset);
+  };
+  // Bell, lower joint, upper joint and barrel form the characteristic long silhouette.
+  makeLathe([[.105,0],[.12,.06],[.145,.16],[.128,.24],[.105,.31],[.082,.40],[.074,.49],[.071,.58]],clarinetBody,0,.02,0);
+  makeLathe([[.071,.55],[.073,.64],[.067,.76],[.062,.88],[.058,1.00],[.055,1.10]],clarinetBody,0,.02,0);
+  makeLathe([[.055,1.06],[.058,1.13],[.052,1.20],[.043,1.27]],clarinetEdge,0,.02,0);
+  // Mouthpiece and its small beak.
+  makeLathe([[.043,1.24],[.039,1.30],[.030,1.38],[.018,1.43],[.012,1.46]],clarinetBody,0,.02,0);
+  // Joint ferrules and bell rim.
+  [ .27,.56,1.08,1.23 ].forEach((y,i)=>ring(i===0?.126:i===1?.073:.058,.009,y,keySilver));
+  ring(.145,.012,.075,keySilver);
+  // The paired keywork follows the front face, with long rods and alternating pads.
+  for(const side of [-1,1]){
+   const x=side*.075;
+   const rod=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.76,8),keySilver);
+   rod.position.set(x,.70,.045);g.add(rod);
+   for(const y of [.34,.48,.63,.78,.93,1.04])key(side*(.075+(y%2?.012:0)),y,.087,.031);
+   for(const y of [.42,.70,.88])ring(.045,.009,y,keySilver,side*.055,.055);
   }
-  for(const ky of [.25,.52,.79]){
-   const ring=new THREE.Mesh(new THREE.TorusGeometry(.105,.012,6,20),clarinetSilver);
-   ring.rotation.x=Math.PI/2;ring.position.set(0,ky,0);g.add(ring);
+  // Larger left-hand tone-hole cups and a few offset side levers.
+  for(const y of [.58,.73,.89,1.00])key(-.035,y,.098,.043);
+  for(const y of [.39,.55,.81,.96]){
+   const lever=new THREE.Mesh(new THREE.BoxGeometry(.018,.105,.018),keySilver);
+   lever.position.set(.11,y,.055);lever.rotation.z=-.22;g.add(lever);
+   const cup=new THREE.Mesh(new THREE.SphereGeometry(.025,12,8),keySilver);
+   cup.scale.set(1,.65,.45);cup.position.set(.125,y+.045,.075);g.add(cup);
   }
+  // A small thumb-rest detail on the rear-facing side.
+  const thumbRest=new THREE.Mesh(new THREE.BoxGeometry(.045,.13,.025),keySilver);
+  thumbRest.position.set(-.075,.47,-.075);thumbRest.rotation.z=-.18;g.add(thumbRest);
  }else if(index===4){
   // Blue toy katana prize, based on the blue version in the reference photo.
   // It is deliberately a colorful, blunt toy-like display piece.
