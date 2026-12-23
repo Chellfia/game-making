@@ -490,7 +490,7 @@ function shoot(deviation=0){if(ended||shots<=0||shotCooldown>0)return;shots--;sh
  // A precise center hit drops the prize immediately; otherwise it takes
  // two hits in total to knock it off the shelf.
  // Keep the one-shot center rule forgiving enough to work on every prize model.
- const centerHit=Math.abs(localHit.x)<.16 && Math.abs(localHit.y-.38)<.18;
+ const centerHit=Math.abs(localHit.x)<.07 && Math.abs(localHit.y-.38)<.09;
  const knockedDown=centerHit||target.userData.hitCount>=2;
  target.userData.willFall=knockedDown;
  target.userData.angularVelocity=knockedDown
@@ -500,7 +500,7 @@ function shoot(deviation=0){if(ended||shots<=0||shotCooldown>0)return;shots--;sh
  target.userData.physicsActive=true;
  target.userData.hitHeight=leverY;
  hint.textContent=knockedDown
-   ? '2回命中！ 景品が大きく傾いた！'
+   ? (centerHit?'ど真ん中！ 景品が落ちた！':'2回命中！ 景品が大きく傾いた！')
    : '命中！ もう1回当てれば景品が落ちるよ。';
 }}else hint.textContent='惜しい！ 照準を景品に合わせてみよう。';document.getElementById('hits').textContent=hits;if(shots===0)pendingFinish=true;}
 function finish(){ended=false;fireButton.disabled=true;document.getElementById('again').classList.add('show');hint.textContent='終了！ 獲得景品 '+score+' 個 ／ 命中 '+hits+' 回。照準はそのまま動かせるよ。'}
