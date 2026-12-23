@@ -23,15 +23,27 @@ h1{font-size:clamp(35px,7vw,66px);font-weight:400;letter-spacing:.035em;line-hei
 .section-head{display:flex;align-items:baseline;gap:18px;margin-bottom:23px}
 .section-head h2{font-size:11px;font-weight:500;letter-spacing:.18em;margin:0}
 .section-head span{font-family:Georgia,serif;font-size:12px;color:#99978f}
-.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding-bottom:110px}
+.games,.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.games{padding-bottom:72px}.tools{padding-bottom:110px}
 .game-card{display:block;min-width:0}
 .thumb{height:auto;aspect-ratio:1.55;background:#e8e6df;position:relative;overflow:hidden;display:grid;place-items:center;transition:background .25s}
-.game-card:hover .thumb{background:#e1ded5}
+.game-card:hover .thumb,.game-card:hover .tool-thumb{background:#e1ded5}
 .thumb-roulette{background:#e9e7df}
 .wheel-art{width:min(48%,190px);aspect-ratio:1;border-radius:50%;position:relative;background:conic-gradient(from -90deg,#547e9d 0 98%,#b56b4e 98% 100%);border:9px solid #d2c6aa;box-shadow:0 10px 24px #49453b22,inset 0 0 0 2px #ffffffa8}
 .wheel-art:before{content:"";position:absolute;inset:14%;border:1px solid #ffffff9c;border-radius:50%}
 .wheel-art:after{content:"";position:absolute;width:24%;aspect-ratio:1;border-radius:50%;background:#d7c69e;border:5px solid #f0e7d0;left:50%;top:50%;transform:translate(-50%,-50%)}
 .thumb-shrimp{background:linear-gradient(145deg,#e7e4da,#d8d9ce)}
+.tool-thumb{height:auto;aspect-ratio:1.55;position:relative;overflow:hidden;display:grid;place-items:center;background:#e9e7df}
+.ecg-art{width:76%;height:58%;border-top:1px solid #c9c7bd;border-bottom:1px solid #c9c7bd;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(0deg,transparent 0 24px,#d5d2c8 25px),repeating-linear-gradient(90deg,transparent 0 24px,#d5d2c8 25px)}
+.ecg-art svg{width:100%;height:70%;overflow:visible}
+.ecg-art path{fill:none;stroke:#a45d50;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.recorder-art{width:76%;height:58%;display:flex;align-items:center;justify-content:center;gap:15px}
+.recorder-device{width:74px;height:112px;border:2px solid #8b897f;border-radius:13px;background:linear-gradient(145deg,#f9f8f2,#d8d6cc);box-shadow:0 10px 20px #49453b1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transform:rotate(-7deg)}
+.recorder-screen{width:43px;height:26px;border:1px solid #9b9a90;background:#e7eee5;border-radius:3px;display:grid;place-items:center}
+.recorder-screen:after{content:"REC";font-size:8px;letter-spacing:.12em;color:#71836e}
+.recorder-knob{width:13px;height:13px;border-radius:50%;background:#8d8c83;border:2px solid #c8c6bb}
+.recorder-wave{width:88px;height:48px;display:flex;align-items:center;justify-content:center;gap:3px}
+.recorder-wave i{display:block;width:3px;border-radius:3px;background:#788b75}
+.recorder-wave i:nth-child(1),.recorder-wave i:nth-child(9){height:12px}.recorder-wave i:nth-child(2),.recorder-wave i:nth-child(8){height:23px}.recorder-wave i:nth-child(3),.recorder-wave i:nth-child(7){height:34px}.recorder-wave i:nth-child(4),.recorder-wave i:nth-child(6){height:20px}.recorder-wave i:nth-child(5){height:43px}
 .booth-art{position:relative;width:76%;height:72%;max-width:360px;filter:drop-shadow(0 12px 12px #49453b22)}
 .booth-roof{position:absolute;left:3%;right:3%;top:3%;height:24%;background:repeating-linear-gradient(90deg,#a95143 0 12.5%,#f0e7d5 12.5% 25%);border:5px solid #765d49;border-bottom:0;border-radius:5px 5px 0 0;transform:perspective(240px) rotateX(-8deg)}
 .booth-roof:after{content:"";position:absolute;left:-2%;right:-2%;bottom:-7px;height:10px;background:#765d49;border-radius:2px}
@@ -51,7 +63,7 @@ h1{font-size:clamp(35px,7vw,66px);font-weight:400;letter-spacing:.035em;line-hei
 .arrow{font-size:18px;color:#8c8a82;line-height:1;transition:transform .2s}
 .game-card:hover .arrow{transform:translate(3px,-3px)}
 footer{border-top:1px solid var(--line);padding:24px 0 30px;display:flex;justify-content:space-between;gap:12px;color:#99978f;font-size:9px;letter-spacing:.12em}
-@media(max-width:600px){.page{width:min(100% - 36px,1080px)}header{height:70px}.logo{font-size:25px}.header-note{font-size:9px}.games{gap:14px;padding-bottom:76px}.thumb{aspect-ratio:1.15}.card-info{padding-top:12px}.card-title{font-size:13px}}
+@media(max-width:600px){.page{width:min(100% - 36px,1080px)}header{height:70px}.logo{font-size:25px}.header-note{font-size:9px}.games,.tools{gap:14px}.games{padding-bottom:56px}.tools{padding-bottom:76px}.thumb,.tool-thumb{aspect-ratio:1.15}.card-info{padding-top:12px}.card-title{font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 </style>
 </head>
@@ -65,7 +77,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 30px;display:flex;justify
   <section class="hero">
     <p class="eyebrow">WELCOME TO TAGEBUCH</p>
     <h1>小さな遊びの、記録。</h1>
-    <p class="lead">気の向くままに、ひとつずつ。<br>つくったゲームを、ここに集めています。</p>
+    <p class="lead">気の向くままに、ひとつずつ。<br>つくったゲームや道具を、ここに集めています。</p>
   </section>
   <section aria-labelledby="games-title">
     <div class="section-head"><h2 id="games-title">GAMES</h2><span>ゲーム一覧</span></div>
@@ -81,6 +93,25 @@ footer{border-top:1px solid var(--line);padding:24px 0 30px;display:flex;justify
         <div class="thumb thumb-shrimp"><div class="booth-art" aria-hidden="true"><div class="booth-roof"></div><div class="booth-body"></div><div class="booth-glow"></div><div class="booth-sign">射 的</div><div class="booth-shelf top"></div><div class="booth-prize p1"></div><div class="booth-prize p2"></div><div class="booth-prize p3"></div><div class="booth-shelf bottom"></div><div class="booth-prize p1 lower"></div><div class="booth-prize p2 lower"></div><div class="booth-prize p3 lower"></div><div class="booth-counter"></div></div></div>
         <div class="card-info">
           <div><p class="card-title">Shateki</p><p class="card-sub">縁日の射的</p></div>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </div>
+      </a>
+    </div>
+  </section>
+  <section aria-labelledby="tools-title">
+    <div class="section-head"><h2 id="tools-title">TOOLS</h2><span>ツール・作品</span></div>
+    <div class="tools">
+      <a class="game-card" href="https://electrocardiogram.pages.dev/" target="_blank" rel="noopener noreferrer" aria-label="心電図ツールを開く">
+        <div class="tool-thumb"><div class="ecg-art" aria-hidden="true"><svg viewBox="0 0 420 100" preserveAspectRatio="none"><path d="M0 52 H92 L112 48 L128 55 L150 12 L174 88 L194 43 L211 52 H420"/></svg></div></div>
+        <div class="card-info">
+          <div><p class="card-title">Electrocardiogram</p><p class="card-sub">心電図</p></div>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </div>
+      </a>
+      <a class="game-card" href="https://chellecord.pages.dev/" target="_blank" rel="noopener noreferrer" aria-label="せれこーどを開く">
+        <div class="tool-thumb"><div class="recorder-art" aria-hidden="true"><div class="recorder-device"><div class="recorder-screen"></div><div class="recorder-knob"></div><div class="recorder-knob"></div></div><div class="recorder-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+        <div class="card-info">
+          <div><p class="card-title">Chellecord</p><p class="card-sub">録音ツール</p></div>
           <span class="arrow" aria-hidden="true">↗</span>
         </div>
       </a>
