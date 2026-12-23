@@ -439,6 +439,27 @@ function makeTarget(x,y,z,index){
   }
   sphere(.115,ribbonEdge,0,.72,.31,1,.88,.48);
   makeStar(.105,starMint,0,.73,.405,.035);
+ }else if(index===9){
+  // Yellow hibiscus hair accessory: soft rounded petals, golden center and a small clip.
+  const petalYellow=mat(0xffd34f,.42,.08),petalLight=mat(0xffe58a,.46,.06),flowerGold=mat(0xf4a928,.36,.16),leafGreen=mat(0x4d9863,.72),clipGold=mat(0xc6a45d,.42,.28);
+  // Small curved green leaves behind the flower.
+  const leaf1=sphere(.16,leafGreen,-.22,.18,-.015,1.5,.48,.22);leaf1.rotation.z=.45;
+  const leaf2=sphere(.16,leafGreen,.22,.17,-.02,1.5,.48,.22);leaf2.rotation.z=-.45;
+  // Five plump petals arranged around the center, like a hibiscus bloom.
+  for(let p=0;p<5;p++){
+   const a=-Math.PI/2+p*Math.PI*2/5;
+   const petal=sphere(.19,p%2?petalYellow:petalLight,Math.cos(a)*.19,.48+Math.sin(a)*.19,.075, .78,1.35,.42);
+   petal.rotation.z=-a+Math.PI/2;
+  }
+  sphere(.115,flowerGold,0,.48,.145,1,1,.48);
+  sphere(.065,petalLight,0,.49,.17,.9,.9,.35);
+  // A delicate curved stamen with tiny pollen tips.
+  const stamenPts=[new THREE.Vector3(0,.50,.19),new THREE.Vector3(.035,.59,.21),new THREE.Vector3(.09,.65,.20)];
+  const stamen=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(stamenPts),14,.012,7,false),flowerGold);g.add(stamen);
+  for(let k=0;k<3;k++)sphere(.022,flowerGold,.075+k*.018,.63+k*.018,.205,.9,.9,.8);
+  // Rounded gold hair clip visible behind the flower.
+  const clip=new THREE.Mesh(new THREE.BoxGeometry(.48,.075,.10),clipGold);clip.position.set(0,.17,-.08);clip.rotation.z=-.08;clip.castShadow=true;g.add(clip);
+  const clipTip=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),petalLight);clipTip.position.set(.24,.16,-.08);g.add(clipTip);
  }else if(index%5===0){
   // Gift box with ribbon and a little bow.
   box(g,.58,.58,.38,color,0,.32,0);box(g,.62,.12,.42,gold,0,.65,0);
@@ -473,7 +494,7 @@ function makeTarget(x,y,z,index){
   const emblem=new THREE.Mesh(new THREE.CircleGeometry(.075,5),gold);emblem.position.set(0,.39,.158);g.add(emblem);
  }
  // User-named prizes get a small festival-style nameplate that travels with them.
-  const prizeNames={4:'ちゅんちゅん丸',5:'クラリネット',6:'誰かの黒マスク',7:'大切な思い出',8:'文化祭公演'};
+  const prizeNames={4:'ちゅんちゅん丸',5:'クラリネット',6:'誰かの黒マスク',7:'大切な思い出',8:'文化祭公演',9:'黄色のハイビスカス'};
   if(prizeNames[index]){
    const namePlate=new THREE.Group();
    const plateTrim=mat(0xa64f42,.62),plateFace=mat(0xf4ead5,.72);
