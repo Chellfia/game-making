@@ -192,6 +192,32 @@ for(const x of [-3.25,-1.08,1.08,3.25]){
 }
 box(counterTable,6.85,.10,.12,trim,0,.43,-.30);
 
+// --- Full red-and-white festival wall cloth (kohaku maku) ---
+// Cover the complete inside faces of the back and side walls with vertical
+// alternating stripes, like the fabric often used around festival stalls.
+const wallCloth=mat(0xf3ead8,.96);
+const wallRed=mat(0xb4473d,.94);
+// Back wall: cloth base plus evenly spaced full-height red panels.
+box(booth,8.34,6.55,.035,wallCloth,0,3.28,-3.315);
+for(let i=0;i<19;i++){
+ const x=-4.0+i*(8/18);
+ box(booth,.225,6.48,.045,wallRed,x,3.28,-3.285);
+}
+// Side walls: continue the same vertical rhythm along both inner sides.
+for(const side of [-1,1]){
+ box(booth,.035,6.55,5.42,wallCloth,side*4.115,3.28,-.68);
+ for(let i=0;i<13;i++){
+  const z=-3.20+i*(5.04/12);
+  box(booth,.045,6.48,.225,wallRed,side*4.085,3.28,z);
+ }
+}
+// Add a traditional red-and-white fabric valance across the front edge.
+box(booth,8.55,.62,.08,wallCloth,0,6.24,2.02);
+for(let i=0;i<19;i++){
+ const x=-4.05+i*(8.1/18);
+ box(booth,.225,.58,.10,wallRed,x,6.24,2.075);
+}
+
 // A few colorful paper flecks on the visitor-side ground.
 const confettiMats=[mat(0xc66d51),mat(0xd6b66f),mat(0x7d9a91),mat(0xe8dfc9)];
 for(let i=0;i<42;i++){
