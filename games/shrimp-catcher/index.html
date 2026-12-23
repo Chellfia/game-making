@@ -406,6 +406,39 @@ function makeTarget(x,y,z,index){
    const tooth=new THREE.Mesh(new THREE.ConeGeometry(.018,.045,8),sharkTooth);
    tooth.position.set(.52+i*.035,.315,.19-i*.018);tooth.rotation.z=Math.PI;g.add(tooth);
   }
+ }else if(index===8){
+  // Turquoise concert penlight with an oversized translucent satin bow.
+  const lightBody=mat(0x22d9d3,.3,.08),lightGlow=new THREE.MeshStandardMaterial({color:0x55f5ed,emissive:0x16cfc9,emissiveIntensity:.75,roughness:.28,metalness:.05,transparent:true,opacity:.88});
+  const handleMat=mat(0xf7f5ef,.38),aquaMetal=mat(0x75e6df,.28,.32),ribbonMat=new THREE.MeshStandardMaterial({color:0x9be9e7,roughness:.32,metalness:.12,transparent:true,opacity:.88}),ribbonEdge=mat(0xdefbf5,.3,.18);
+  // White handle and glittering collar.
+  cylinder(.105,.12,.62,handleMat,0,.31,0);
+  cylinder(.145,.145,.09,aquaMetal,0,.66,0);
+  const button=new THREE.Mesh(new THREE.BoxGeometry(.12,.055,.025),aquaMetal);button.position.set(0,.39,.115);g.add(button);
+  // Tall rounded turquoise light blade.
+  const blade=new THREE.Mesh(new THREE.BoxGeometry(.43,1.02,.13),lightGlow);blade.position.set(0,1.20,0);blade.castShadow=true;g.add(blade);
+  sphere(.215,lightBody,0,1.71,0,1,.34,.62);
+  // Small raised stars down the glowing blade.
+  const makeStar=(radius,material,px,py,pz,depth=.025)=>{
+   const shape=new THREE.Shape();
+   for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2===0?radius:radius*.46,x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)shape.moveTo(x,y);else shape.lineTo(x,y);}
+   shape.closePath();
+   const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.012,bevelThickness:.008}),material);
+   mesh.position.set(px,py,pz);mesh.castShadow=true;g.add(mesh);return mesh;
+  };
+  const starMint=mat(0xe5fff3,.25,.12),starAqua=mat(0x36bfc0,.28,.16);
+  [1.56,1.32,1.08,.84].forEach((yy,i)=>makeStar(.075,i%2?starMint:starAqua,0,yy,.075,.025));
+  // Oversized layered organza bow, wider than the penlight blade.
+  const loopL=sphere(.29,ribbonMat,-.32,.72,.17,1.35,.62,.24);loopL.rotation.z=-.24;
+  const loopR=sphere(.29,ribbonMat,.32,.72,.17,1.35,.62,.24);loopR.rotation.z=.24;
+  const tailL=sphere(.18,ribbonMat,-.34,.49,.16,1.05,1.65,.20);tailL.rotation.z=.42;
+  const tailR=sphere(.18,ribbonMat,.34,.49,.16,1.05,1.65,.20);tailR.rotation.z=-.42;
+  // Fold highlights give the ribbon a layered satin look.
+  for(const side of [-1,1]){
+   const fold=new THREE.Mesh(new THREE.TorusGeometry(.20,.009,6,24,Math.PI),ribbonEdge);
+   fold.position.set(side*.32,.73,.225);fold.rotation.z=side===-1?-.22:Math.PI+.22;g.add(fold);
+  }
+  sphere(.115,ribbonEdge,0,.72,.31,1,.88,.48);
+  makeStar(.105,starMint,0,.73,.405,.035);
  }else if(index%5===0){
   // Gift box with ribbon and a little bow.
   box(g,.58,.58,.38,color,0,.32,0);box(g,.62,.12,.42,gold,0,.65,0);
@@ -440,14 +473,15 @@ function makeTarget(x,y,z,index){
   const emblem=new THREE.Mesh(new THREE.CircleGeometry(.075,5),gold);emblem.position.set(0,.39,.158);g.add(emblem);
  }
  // User-named prizes get a small festival-style nameplate that travels with them.
-  const prizeNames={4:'ちゅんちゅん丸',5:'クラリネット',6:'誰かの黒マスク',7:'大切な思い出'};
+  const prizeNames={4:'ちゅんちゅん丸',5:'クラリネット',6:'誰かの黒マスク',7:'大切な思い出',8:'文化祭公演'};
   if(prizeNames[index]){
    const namePlate=new THREE.Group();
    const plateTrim=mat(0xa64f42,.62),plateFace=mat(0xf4ead5,.72);
    // Keep nameplates compact: generous gaps prevent visual collisions in the
    // perspective view, even when several named prizes land side by side.
-   box(namePlate,.88,.36,.075,plateTrim,0,.30,.27);
-   box(namePlate,.82,.30,.022,plateFace,0,.30,.316);
+   const plateW=index===8?1.08:.88,plateH=index===8?.25:.36,plateY=index===8?.43:.30;
+   box(namePlate,plateW,plateH,.075,plateTrim,0,plateY,.32);
+   box(namePlate,plateW-.06,plateH-.06,.022,plateFace,0,plateY,.366);
    const labelCanvas=document.createElement('canvas');labelCanvas.width=640;labelCanvas.height=192;
    const labelCtx=labelCanvas.getContext('2d');
    labelCtx.fillStyle='#f4ead5';labelCtx.fillRect(0,0,640,192);
@@ -460,8 +494,8 @@ function makeTarget(x,y,z,index){
    }
    labelCtx.fillText(prizeNames[index],320,98);
    const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
-   const labelMesh=new THREE.Mesh(new THREE.PlaneGeometry(.78,.26),new THREE.MeshBasicMaterial({map:labelTexture}));
-   labelMesh.position.set(0,.30,.329);namePlate.add(labelMesh);
+   const labelMesh=new THREE.Mesh(new THREE.PlaneGeometry(index===8?1.00:.78,index===8?.19:.26),new THREE.MeshBasicMaterial({map:labelTexture}));
+   labelMesh.position.set(0,index===8?.43:.30,index===8?.379:.329);namePlate.add(labelMesh);
    namePlate.visible=false;
    g.userData.namePlate=namePlate;
    g.add(namePlate);
