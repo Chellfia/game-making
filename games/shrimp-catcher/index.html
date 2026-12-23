@@ -195,7 +195,29 @@ function makeTarget(x,y,z,index){
  const dark=mat(0x51483b),ivory=mat(0xf4e6c7),gold=mat(0xe5bd68,.38,.18);
  const sphere=(radius,material,px,py,pz,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(radius,20,16),material);m.position.set(px,py,pz);m.scale.set(sx,sy,sz);m.castShadow=true;g.add(m);return m};
  const cylinder=(rt,rb,h,material,px,py,pz)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,18),material);m.position.set(px,py,pz);m.castShadow=true;g.add(m);return m};
- if(index===4){
+ if(index===5){
+  // Miniature clarinet prize: glossy black body with silver-colored keys.
+  const clarinetBody=mat(0x171a1b,.24,.18),clarinetSilver=mat(0xc9cbc8,.28,.72),clarinetDark=mat(0x090b0c,.3,.22);
+  cylinder(.105,.13,.72,clarinetBody,0,.43,0);
+  cylinder(.13,.22,.22,clarinetBody,0,.045,0);
+  cylinder(.075,.09,.22,clarinetBody,0,.91,0);
+  cylinder(.055,.065,.12,clarinetDark,0,1.075,0);
+  // Bell rim and a small mouthpiece.
+  const bellRim=new THREE.Mesh(new THREE.TorusGeometry(.205,.018,8,24),clarinetSilver);
+  bellRim.rotation.x=Math.PI/2;bellRim.position.set(0,-.065,0);g.add(bellRim);
+  cylinder(.035,.045,.12,clarinetDark,0,1.19,0);
+  // Simplified keywork on the front, readable at the prize's small scale.
+  for(const ky of [.18,.31,.45,.59,.73,.87]){
+   const key=new THREE.Mesh(new THREE.SphereGeometry(.038,12,10),clarinetSilver);
+   key.scale.set(1,.72,.55);key.position.set(.105,ky,.065);g.add(key);
+   const rod=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.10,8),clarinetSilver);
+   rod.rotation.z=Math.PI/2;rod.position.set(.065,ky,.025);g.add(rod);
+  }
+  for(const ky of [.25,.52,.79]){
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(.105,.012,6,20),clarinetSilver);
+   ring.rotation.x=Math.PI/2;ring.position.set(0,ky,0);g.add(ring);
+  }
+ }else if(index===4){
   // Blue toy katana prize, based on the blue version in the reference photo.
   // It is deliberately a colorful, blunt toy-like display piece.
   const blueScabbard=mat(0x1766d8,.34,.08),whiteGrip=mat(0xf0eee5,.68),swordGold=mat(0xd9b65f,.34,.25),swordDark=mat(0x292c2b,.58);
