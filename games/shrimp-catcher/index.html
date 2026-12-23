@@ -291,7 +291,7 @@ function shoot(deviation=0){if(ended||shots<=0||shotCooldown>0)return;shots--;sh
    : '命中！ もう1回当てれば景品が落ちるよ。';
 }}else hint.textContent='惜しい！ 照準を景品に合わせてみよう。';document.getElementById('hits').textContent=hits;if(shots===0)pendingFinish=true;}
 function finish(){ended=true;fireButton.disabled=true;document.getElementById('resultTitle').textContent=score?'お見事！':'FINISH';document.getElementById('resultText').textContent='獲得景品 '+score+' 個 ／ 命中 '+hits+' 回。';overlay.classList.add('show')}
-function startCharge(e){if(ended||shots<=0||shotCooldown>0||charging)return;e.preventDefault();charging=true;fireButton.classList.add('active');meterState.textContent='メーター作動中…';}
+function startCharge(e){if(ended||shots<=0||shotCooldown>0||charging)return;e.preventDefault();charging=true;try{fireButton.setPointerCapture(e.pointerId)}catch(_){}fireButton.classList.add('active');meterState.textContent='メーター作動中…';}
 function releaseCharge(e){if(!charging)return;if(e)e.preventDefault();charging=false;fireButton.classList.remove('active');const deviation=Math.abs(meterValue);meterState.textContent=deviation<.16?'PERFECT！':deviation<.48?'GOOD':'ブレ大';hint.textContent=deviation<.16?'絶妙なタイミング！ 弾道が安定するよ。':deviation<.48?'少しタイミングがズレた。弾道にブレが出るよ。':'タイミングが大きくズレた！ 弾道がかなり暴れるよ。';shoot(deviation);}
 fireButton.addEventListener('pointerdown',startCharge);
 fireButton.addEventListener('pointerup',releaseCharge);
