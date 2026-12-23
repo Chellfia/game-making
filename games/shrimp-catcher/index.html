@@ -45,7 +45,7 @@ import * as THREE from 'three';
 const wrap=document.getElementById('canvasWrap'),hint=document.getElementById('hint'),positionLabel=document.getElementById('position'),overlay=document.getElementById('overlay'),fireButton=document.getElementById('fire'),meterNeedle=document.getElementById('meterNeedle'),meterState=document.getElementById('meterState');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x182633);scene.fog=new THREE.Fog(0x182633,17,34);
 const camera=new THREE.PerspectiveCamera(58,1,.1,60);
-camera.position.set(0,2.15,5.65);scene.add(camera);
+camera.position.set(0,2.75,6.35);scene.add(camera);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;wrap.insertBefore(renderer.domElement,wrap.firstChild);
 scene.add(new THREE.HemisphereLight(0xdce5e8,0x555047,2.0));const key=new THREE.DirectionalLight(0xffe5c4,2.1);key.position.set(-4,8,7);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);const fill=new THREE.DirectionalLight(0xc4d5df,1.45);fill.position.set(5,5,-4);scene.add(fill);const boothFill=new THREE.PointLight(0xffd9a6,2.0,15,1.5);boothFill.position.set(0,5.2,-.2);scene.add(boothFill);
 const mat=(c,r=.55,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
