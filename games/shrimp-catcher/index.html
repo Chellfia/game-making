@@ -149,6 +149,49 @@ function makePoster(title,sub,color){
 const posterL=makePoster('射的','ねらって！', '#a64f42');posterL.position.set(-4.115,4.35,-1.2);posterL.rotation.y=Math.PI/2;booth.add(posterL);
 const posterR=makePoster('祭','おたのしみ', '#526b65');posterR.position.set(4.115,4.35,-1.2);posterR.rotation.y=-Math.PI/2;booth.add(posterR);
 // Front opening kept clear; remove the striped noren panels.
+// --- Full festival canopy roof and front customer counter ---
+// A pitched, striped canvas roof covers the stall rather than leaving only
+// the narrow decorative awning at the back.
+const canopy=new THREE.Group();
+canopy.position.set(0,6.48,-.82);
+canopy.rotation.x=.115;
+booth.add(canopy);
+const canopyBase=mat(0xeee5d3,.86);
+const canopyRed=mat(0xa64f42,.88);
+box(canopy,9.05,.16,5.95,canopyBase,0,0,0);
+for(let i=0;i<10;i++){
+ const panelMat=i%2===0?canopyRed:cream;
+ box(canopy,.895,.055,5.88,panelMat,-4.05+i*.9,.105,0);
+}
+// Front valance with alternating festival stripes.
+for(let i=0;i<10;i++){
+ const strip=new THREE.Mesh(new THREE.BoxGeometry(.88,.42,.10),i%2===0?canopyRed:cream);
+ strip.position.set(-4.05+i*.9,-.19,2.96);
+ strip.castShadow=true;canopy.add(strip);
+}
+// Four visible support posts make the roof read as a proper temporary stall.
+for(const x of [-4.18,4.18]){
+ box(booth,.14,6.25,.14,postMat,x,3.12,2.05);
+ box(booth,.24,.16,.24,trim,x,6.22,2.05);
+}
+// A long customer-side table stands in front of the prize display.
+// Its low profile keeps the prize shelves visible from the player's view.
+const counterTable=new THREE.Group();
+counterTable.position.set(0,0,3.12);
+booth.add(counterTable);
+const tableWood=mat(0x806448,.72);
+const tableCloth=mat(0xf0e8d8,.94);
+const tableRed=mat(0xa64f42,.9);
+box(counterTable,7.25,.15,.92,tableWood,0,1.02,0);
+box(counterTable,7.18,.025,.86,tableCloth,0,1.108,0);
+box(counterTable,7.18,.72,.055,tableCloth,0,.66,.43);
+box(counterTable,7.18,.10,.065,tableRed,0,.30,.46);
+for(const x of [-3.25,-1.08,1.08,3.25]){
+ box(counterTable,.13,.91,.13,tableWood,x,.53,-.30);
+ box(counterTable,.18,.10,.98,trim,x,.12,0);
+}
+box(counterTable,6.85,.10,.12,trim,0,.43,-.30);
+
 // A few colorful paper flecks on the visitor-side ground.
 const confettiMats=[mat(0xc66d51),mat(0xd6b66f),mat(0x7d9a91),mat(0xe8dfc9)];
 for(let i=0;i<42;i++){
