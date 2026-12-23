@@ -462,9 +462,19 @@ function updateHud(){document.getElementById('shots').textContent=shots+' / '+do
 function shoot(deviation=0){if(ended||shots<=0||shotCooldown>0)return;shots--;shotCooldown=.22;updateHud();
  // Every shot has its own small, center-biased spread. The offset changes
  // the actual ray used for both collision and the visible projectile path.
- const spreadX=(Math.random()+Math.random()-1)*(.018+deviation*.30);
- const spreadY=(Math.random()+Math.random()-1)*(.014+deviation*.24);
- ndc.set(spreadX,spreadY);raycaster.setFromCamera(ndc,camera);const candidates=targets.filter(t=>t.userData.alive&&!t.userData.falling);const meshes=[];candidates.forEach(t=>t.traverse(o=>{if(o.isMesh)meshes.push(o)}));const hit=raycaster.intersectObjects(meshes,false)[0];
+ // A PERFECT release removes random spread entirely, so the ray follows the aiming dot.
+ const spreadX=deviation<.16?0:(Math.random()+Math.random()-1)*(.018+deviation*.30);
+ const spreadY=deviation<.16?0:(Math.random()+Math.random()-1)*(.014+deviation*.24);
+ ndc.set(spreadX,spreadY);raycaster.setFromCamera(ndc,camera);
+ const candidates=targets.filter(t=>t.userData.alive&&!t.userData.falling);
+ const meshes=[];
+ candidates.forEach(t=>t.traverse(o=>{
+  if(!o.isMesh)return;
+  let node=o,visible=true;
+  while(node){if(!node.visible){visible=false;break;}node=node.parent;}
+  if(visible)meshes.push(o);
+ }));
+ const hit=raycaster.intersectObjects(meshes,false)[0];
  const shotDirection=raycaster.ray.direction.clone();
  const shotEnd=hit?hit.point.clone():raycaster.ray.origin.clone().add(shotDirection.multiplyScalar(18));
  launchBall(shotEnd,deviation);
@@ -479,7 +489,8 @@ function shoot(deviation=0){if(ended||shots<=0||shotCooldown>0)return;shots--;sh
  target.userData.hitCount++;
  // A precise center hit drops the prize immediately; otherwise it takes
  // two hits in total to knock it off the shelf.
- const centerHit=Math.abs(localHit.x)<.065 && Math.abs(localHit.y-.38)<.085;
+ // Keep the one-shot center rule forgiving enough to work on every prize model.
+ const centerHit=Math.abs(localHit.x)<.16 && Math.abs(localHit.y-.38)<.18;
  const knockedDown=centerHit||target.userData.hitCount>=2;
  target.userData.willFall=knockedDown;
  target.userData.angularVelocity=knockedDown
