@@ -369,6 +369,43 @@ function makeTarget(x,y,z,index){
   // A small decorative collar on the blue sheath.
   const collar=new THREE.Mesh(new THREE.TorusGeometry(.083,.009,6,20),swordGold);
   collar.rotation.x=Math.PI/2;collar.position.set(0,.76,0);g.add(collar);
+ }else if(index===7){
+  // Large soft shark plush: rounded body, pale belly, soft fins and embroidered face.
+  const sharkTop=mat(0x667f8b,.96),sharkSide=mat(0x78919a,.98),sharkBelly=mat(0xe9e7dc,.99),sharkSeam=mat(0x536b75,.98),sharkEye=mat(0x202b30,.28),sharkMouth=mat(0x38474c,.98),sharkTooth=mat(0xf8f4e8,.7);
+  // Plump, horizontally lying body with a gently rounded snout.
+  sphere(.34,sharkTop,-.06,.39,0,1.72,1.02,.88);
+  sphere(.255,sharkSide,.36,.39,.015,1.08,.88,.86);
+  // Cream-colored underside, visible from the front.
+  sphere(.275,sharkBelly,.12,.265,.075,1.42,.55,.79);
+  // Tail lobes and soft triangular fins, modeled as rounded plush shapes.
+  const finShape=(points,material,px,py,pz,depth=.075)=>{
+   const shape=new THREE.Shape();shape.moveTo(points[0][0],points[0][1]);
+   for(let i=1;i<points.length;i++)shape.quadraticCurveTo(points[i][0],points[i][1],points[i][0],points[i][1]);
+   shape.closePath();
+   const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.045,bevelThickness:.035}),material);
+   mesh.position.set(px,py,pz);mesh.castShadow=true;g.add(mesh);return mesh;
+  };
+  finShape([[0,0],[-.22,.20],[-.17,-.16]],sharkTop,-.57,.39,-.015,.10);
+  finShape([[0,0],[.20,.29],[.30,.03]],sharkTop,-.12,.64,-.02,.09);
+  finShape([[0,0],[.25,.17],[.29,-.08]],sharkSide,.02,.30,.20,.08);
+  finShape([[0,0],[-.17,.14],[-.23,-.08]],sharkSide,-.40,.30,.17,.07);
+  // Small dorsal fin and lower tail lobe.
+  finShape([[0,0],[-.14,.20],[.11,.15]],sharkTop,-.12,.66,-.02,.08);
+  finShape([[0,0],[-.15,-.16],[.12,-.13]],sharkTop,-.57,.25,-.015,.08);
+  // Beady embroidered eyes on both sides.
+  for(const side of [-1,1]){
+   sphere(.026,sharkEye,.39,.49,side*.205,1,1,.55);
+   sphere(.009,sharkTooth,.398,.50,side*.218,1,1,.5);
+  }
+  // Friendly stitched smile and a few tiny soft felt teeth.
+  for(const side of [-1,1]){
+   const mouthPts=[new THREE.Vector3(.48,.34,side*.19),new THREE.Vector3(.58,.30,side*.17),new THREE.Vector3(.67,.34,side*.11)];
+   const smile=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mouthPts),14,.009,6,false),sharkMouth);g.add(smile);
+  }
+  for(let i=0;i<4;i++){
+   const tooth=new THREE.Mesh(new THREE.ConeGeometry(.018,.045,8),sharkTooth);
+   tooth.position.set(.52+i*.035,.315,.19-i*.018);tooth.rotation.z=Math.PI;g.add(tooth);
+  }
  }else if(index%5===0){
   // Gift box with ribbon and a little bow.
   box(g,.58,.58,.38,color,0,.32,0);box(g,.62,.12,.42,gold,0,.65,0);
@@ -403,7 +440,7 @@ function makeTarget(x,y,z,index){
   const emblem=new THREE.Mesh(new THREE.CircleGeometry(.075,5),gold);emblem.position.set(0,.39,.158);g.add(emblem);
  }
  // User-named prizes get a small festival-style nameplate that travels with them.
-  const prizeNames={4:'ちゅんちゅん丸',5:'クラリネット',6:'誰かの黒マスク'};
+  const prizeNames={4:'ちゅんちゅん丸',5:'クラリネット',6:'誰かの黒マスク',7:'サメのぬいぐるみ'};
   if(prizeNames[index]){
    const namePlate=new THREE.Group();
    const plateTrim=mat(0xa64f42,.62),plateFace=mat(0xf4ead5,.72);
