@@ -370,39 +370,49 @@ function makeTarget(x,y,z,index){
   const collar=new THREE.Mesh(new THREE.TorusGeometry(.083,.009,6,20),swordGold);
   collar.rotation.x=Math.PI/2;collar.position.set(0,.76,0);g.add(collar);
  }else if(index===7){
-  // Large soft shark plush: rounded body, pale belly, soft fins and embroidered face.
-  const sharkTop=mat(0x667f8b,.96),sharkSide=mat(0x78919a,.98),sharkBelly=mat(0xe9e7dc,.99),sharkSeam=mat(0x536b75,.98),sharkEye=mat(0x202b30,.28),sharkMouth=mat(0x38474c,.98),sharkTooth=mat(0xf8f4e8,.7);
-  // Plump, horizontally lying body with a gently rounded snout.
-  sphere(.34,sharkTop,-.06,.39,0,1.72,1.02,.88);
-  sphere(.255,sharkSide,.36,.39,.015,1.08,.88,.86);
-  // Cream-colored underside, visible from the front.
-  sphere(.275,sharkBelly,.12,.265,.075,1.42,.55,.79);
-  // Tail lobes and soft triangular fins, modeled as rounded plush shapes.
-  const finShape=(points,material,px,py,pz,depth=.075)=>{
-   const shape=new THREE.Shape();shape.moveTo(points[0][0],points[0][1]);
-   for(let i=1;i<points.length;i++)shape.quadraticCurveTo(points[i][0],points[i][1],points[i][0],points[i][1]);
+  // Realistic great white shark miniature: spindle-shaped body, pointed
+  // conical snout, countershading, correctly placed fins and gill slits.
+  const sharkBack=mat(0x657783,.62),sharkFlank=mat(0x89999d,.66),sharkBelly=mat(0xe5e5df,.78),sharkFin=mat(0x5b6d79,.58),sharkDark=mat(0x27343a,.48),sharkEye=mat(0x11191d,.3),sharkMouth=mat(0x29343a,.72),sharkScar=mat(0x46565d,.8);
+  // Smooth fusiform body, broadest just behind the head and tapering at both ends.
+  const bodyProfile=[[.018,-.78],[.075,-.68],[.15,-.48],[.225,-.20],[.255,.02],[.235,.24],[.17,.45],[.095,.62],[.018,.77]];
+  const body=new THREE.Mesh(new THREE.LatheGeometry(bodyProfile.map(([r,y])=>new THREE.Vector2(r,y)),32),sharkBack);
+  body.rotation.z=-Math.PI/2;body.position.y=.40;body.castShadow=true;body.receiveShadow=true;g.add(body);
+  // Pale underside with a crisp but slightly irregular countershade boundary.
+  const belly=sphere(.225,sharkBelly,-.01,.285,.005,2.85,.52,.92);
+  // Slightly lighter flank transition along the visible side.
+  sphere(.19,sharkFlank,.04,.405,.145,2.85,.72,.48);
+  // Distinctive triangular first dorsal fin, smaller second dorsal and paired lower fins.
+  const fin=(pts,material,x,y,z,depth=.045)=>{
+   const shape=new THREE.Shape();shape.moveTo(pts[0][0],pts[0][1]);
+   for(let j=1;j<pts.length;j++)shape.lineTo(pts[j][0],pts[j][1]);
    shape.closePath();
-   const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.045,bevelThickness:.035}),material);
-   mesh.position.set(px,py,pz);mesh.castShadow=true;g.add(mesh);return mesh;
+   const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.025,bevelThickness:.018}),material);
+   mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);return mesh;
   };
-  finShape([[0,0],[-.22,.20],[-.17,-.16]],sharkTop,-.57,.39,-.015,.10);
-  finShape([[0,0],[.20,.29],[.30,.03]],sharkTop,-.12,.64,-.02,.09);
-  finShape([[0,0],[.25,.17],[.29,-.08]],sharkSide,.02,.30,.20,.08);
-  finShape([[0,0],[-.17,.14],[-.23,-.08]],sharkSide,-.40,.30,.17,.07);
-  // Small dorsal fin and lower tail lobe.
-  finShape([[0,0],[-.14,.20],[.11,.15]],sharkTop,-.12,.66,-.02,.08);
-  finShape([[0,0],[-.15,-.16],[.12,-.13]],sharkTop,-.57,.25,-.015,.08);
-  // Cute, simple plush face: tiny bead eyes, soft blush and a stitched smile.
-  const faceDark=mat(0x34454a,.98),blush=mat(0xe9a5a0,.98),thread=mat(0x53666a,.98);
-  sphere(.025,faceDark,.34,.47,.224,1,1,.55);
-  sphere(.025,faceDark,.55,.47,.185,1,1,.55);
-  sphere(.009,sharkTooth,.348,.48,.238,1,1,.45);
-  sphere(.009,sharkTooth,.558,.48,.199,1,1,.45);
-  sphere(.035,blush,.29,.385,.222,1.25,.55,.35);
-  sphere(.035,blush,.60,.385,.175,1.25,.55,.35);
-  const smilePts=[new THREE.Vector3(.37,.36,.235),new THREE.Vector3(.45,.325,.235),new THREE.Vector3(.53,.325,.205),new THREE.Vector3(.61,.36,.18)];
-  const stitchedSmile=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(smilePts),20,.009,6,false),thread);
-  g.add(stitchedSmile);
+  fin([[0,0],[-.16,.02],[-.035,.34],[.045,.22],[.12,.035]],sharkFin,-.16,.58,-.015,.075);
+  fin([[0,0],[-.09,.015],[-.02,.15],[.055,.04]],sharkFin,-.56,.39,-.005,.045);
+  // Pectoral fins sweep backward from just behind the gill region.
+  fin([[0,0],[.10,-.04],[.43,-.27],[.30,-.30],[-.10,-.12]],sharkFin,.05,.34,.13,.055);
+  fin([[0,0],[.10,-.04],[.43,-.27],[.30,-.30],[-.10,-.12]],sharkBack,.05,.34,-.19,.055);
+  // Pelvic fins and the small anal fin.
+  fin([[0,0],[.12,-.025],[.28,-.14],[.10,-.12]],sharkFin,-.43,.28,.06,.04);
+  fin([[0,0],[.10,-.02],[.24,-.12],[.08,-.10]],sharkFin,-.43,.28,-.12,.04);
+  fin([[0,0],[-.08,.01],[-.015,.13],[.05,.025]],sharkFin,-.55,.27,-.015,.035);
+  // Crescent tail with a noticeably longer upper lobe.
+  fin([[0,0],[-.06,.34],[-.015,.22],[.08,.08],[.11,-.04],[.02,-.25],[-.08,-.36],[-.035,-.12]],sharkFin,-.77,.40,-.025,.055);
+  // Five short gill slits behind the head, on the visible flank.
+  for(let j=0;j<5;j++){
+   const x=.20-j*.055;
+   const slit=new THREE.Mesh(new THREE.CapsuleGeometry(.009,.105,.5,5),sharkScar);
+   slit.position.set(x,.405,.188);slit.rotation.z=-.12;slit.rotation.x=.16;g.add(slit);
+  }
+  // Small lateral eye and a restrained mouth line at the pointed snout.
+  sphere(.022,sharkEye,.57,.455,.145,1,1,.6);
+  sphere(.022,sharkEye,.57,.455,-.145,1,1,.6);
+  const mouthPts=[new THREE.Vector3(.48,.315,.15),new THREE.Vector3(.59,.302,.105),new THREE.Vector3(.68,.315,.045)];
+  const mouth=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mouthPts),16,.008,6,false),sharkMouth);g.add(mouth);
+  // Subtle dark tips under the pectoral fins, a common white-shark marking.
+  sphere(.045,sharkDark,.28,.19,.23,1.5,.32,.35);
  }else if(index===8){
   // Turquoise concert penlight with an oversized translucent satin bow.
   const lightBody=mat(0x22d9d3,.3,.08),lightGlow=new THREE.MeshStandardMaterial({color:0x55f5ed,emissive:0x16cfc9,emissiveIntensity:.75,roughness:.28,metalness:.05,transparent:true,opacity:.88});
