@@ -235,7 +235,8 @@ resetTargets();
 // Aim point is a normalized screen coordinate. The directional controls keep the same press-and-hold feel.
 let aimX=0,aimY=0,shots=10,score=0,hits=0,ended=false,shotCooldown=0,pendingFinish=false;
 const raycaster=new THREE.Raycaster(),ndc=new THREE.Vector2(),clock=new THREE.Clock();
-const flyingBalls=[];\nlet charging=false,meterValue=0;
+const flyingBalls=[];
+let charging=false,meterValue=0;
 const ballMaterial=new THREE.MeshStandardMaterial({color:0xf4d36b,emissive:0x8b5a12,emissiveIntensity:.8,roughness:.3});
 function launchBall(endPoint,deviation=0){
  const ball=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),ballMaterial);
@@ -260,8 +261,8 @@ function updateHud(){document.getElementById('shots').textContent=shots+' / '+do
 function shoot(deviation=0){if(ended||shots<=0||shotCooldown>0)return;shots--;shotCooldown=.22;updateHud();
  // Every shot has its own small, center-biased spread. The offset changes
  // the actual ray used for both collision and the visible projectile path.
- const spreadX=(Math.random()+Math.random()-1)*.045;
- const spreadY=(Math.random()+Math.random()-1)*.035;
+ const spreadX=(Math.random()+Math.random()-1)*(.018+deviation*.30);
+ const spreadY=(Math.random()+Math.random()-1)*(.014+deviation*.24);
  ndc.set(spreadX,spreadY);raycaster.setFromCamera(ndc,camera);const candidates=targets.filter(t=>t.userData.alive&&!t.userData.falling);const meshes=[];candidates.forEach(t=>t.traverse(o=>{if(o.isMesh)meshes.push(o)}));const hit=raycaster.intersectObjects(meshes,false)[0];
  const shotDirection=raycaster.ray.direction.clone();
  const shotEnd=hit?hit.point.clone():raycaster.ray.origin.clone().add(shotDirection.multiplyScalar(18));
