@@ -195,8 +195,43 @@ function makeTarget(x,y,z,index){
  const dark=mat(0x51483b),ivory=mat(0xf4e6c7),gold=mat(0xe5bd68,.38,.18);
  const sphere=(radius,material,px,py,pz,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(radius,20,16),material);m.position.set(px,py,pz);m.scale.set(sx,sy,sz);m.castShadow=true;g.add(m);return m};
  const cylinder=(rt,rb,h,material,px,py,pz)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,18),material);m.position.set(px,py,pz);m.castShadow=true;g.add(m);return m};
- if(index===5){
-  // A more recognizable miniature B-flat clarinet: tapered black body,
+ if(index===6){
+  // Folded black face mask prize with a contoured fabric panel and ear loops.
+  const maskCloth=mat(0x17191b,.94),maskEdge=mat(0x303336,.88),maskLoop=mat(0x55595b,.82);
+  const face=new THREE.Shape();
+  face.moveTo(-.27,.20);
+  face.quadraticCurveTo(-.06,.25,.27,.20);
+  face.quadraticCurveTo(.31,.18,.30,.12);
+  face.lineTo(.25,-.15);
+  face.quadraticCurveTo(0,-.23,-.25,-.15);
+  face.lineTo(-.30,.12);
+  face.quadraticCurveTo(-.31,.18,-.27,.20);
+  const panel=new THREE.Mesh(new THREE.ExtrudeGeometry(face,{depth:.045,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.012,bevelThickness:.012}),maskCloth);
+  panel.position.set(0,.36,.075);panel.castShadow=true;g.add(panel);
+  // Soft curved side seams.
+  const seamPoints=[
+   new THREE.Vector3(-.27,.55,.13),new THREE.Vector3(-.10,.57,.14),
+   new THREE.Vector3(.10,.57,.14),new THREE.Vector3(.27,.55,.13)
+  ];
+  const seam=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(seamPoints),20,.009,6,false),maskEdge);g.add(seam);
+  // Three shallow horizontal pleats on the front surface.
+  for(const y of [.43,.50,.57]){
+   const fold=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.42,7),maskEdge);
+   fold.rotation.z=Math.PI/2;fold.position.set(0,y,.137);g.add(fold);
+  }
+  // Elastic ear loops visible on both sides of the mask.
+  for(const side of [-1,1]){
+   const loopPoints=[
+    new THREE.Vector3(side*.27,.53,.10),
+    new THREE.Vector3(side*.39,.59,.015),
+    new THREE.Vector3(side*.43,.39,-.005),
+    new THREE.Vector3(side*.28,.36,.10)
+   ];
+   const loop=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(loopPoints),24,.018,7,false),maskLoop);
+   loop.castShadow=true;g.add(loop);
+  }
+ }else if(index===5){
+  // A more recognizable miniature B-flat clarinet: black body with detailed silver keywork. tapered black body,
   // flared bell, separate joints, mouthpiece, and detailed silver keywork.
   const clarinetBody=mat(0x111516,.2,.22),clarinetEdge=mat(0x252b2b,.24,.28);
   const keySilver=mat(0xd7d9d6,.22,.78),keyDark=mat(0x777d7b,.3,.72);
