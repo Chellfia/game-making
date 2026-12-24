@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f1eb">
+<title>ちゅんちゅん丸と星の庭 | Tagebuch.</title>
+<style>
+:root{color-scheme:light;--paper:#f3f1eb;--panel:#fffdf8;--ink:#383a34;--muted:#85847b;--line:#dedbd1;--sage:#71836e;--gold:#c89b4d}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Yu Gothic",Meiryo,sans-serif}body{padding:0 0 30px}.page{width:min(100% - 28px,900px);margin:auto}.top{height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font:24px Georgia,serif;letter-spacing:-.04em;text-decoration:none;color:inherit}.back{font-size:11px;color:var(--muted);text-decoration:none}.intro{padding:26px 2px 18px}.eyebrow{font-size:9px;letter-spacing:.2em;color:var(--muted);margin:0 0 8px}.intro h1{font:400 clamp(26px,5vw,38px) Georgia,"Yu Mincho",serif;margin:0 0 8px}.intro p{font-size:11px;color:var(--muted);line-height:1.9;margin:0}.game{padding:10px;background:#deddd4;border:1px solid #d0cec3;border-radius:5px;box-shadow:0 12px 32px #34332812}.screen{position:relative;overflow:hidden;border:1px solid #c5c4b9;border-radius:3px;background:#d8e1d5}.screen canvas{display:block;width:100%;height:auto;aspect-ratio:16/11;touch-action:none}.hud{position:absolute;inset:10px 12px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.pill{background:#fffdf0df;border:1px solid #ffffffb0;border-radius:4px;padding:7px 10px;font-size:10px;color:#50564b;box-shadow:0 2px 8px #33402a12}.pill strong{font-size:13px;color:#30382e}.message{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(82%,390px);padding:20px 18px;text-align:center;background:#fffdf0ed;border:1px solid #fff;border-radius:5px;box-shadow:0 12px 35px #26301e25;display:none}.message.show{display:block}.message h2{font:400 23px Georgia,serif;margin:0 0 8px}.message p{font-size:11px;line-height:1.9;color:#77776d;margin:0 0 14px}.action{border:0;background:var(--sage);color:white;border-radius:3px;padding:11px 20px;font-size:11px;letter-spacing:.08em}.under{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 2px 0}.objective{font-size:10px;color:var(--muted);line-height:1.8}.objective strong{display:block;color:var(--ink);font-size:12px;font-weight:600}.reset{border:1px solid var(--line);background:#fffdf8;color:#66685f;border-radius:3px;padding:9px 12px;font-size:10px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:5px;justify-content:center;align-content:center}.pad button,.swing{border:1px solid #d4d1c5;background:#fffdf8;color:#53594e;border-radius:4px;font-size:17px;box-shadow:0 2px 0 #d4d1c5;touch-action:manipulation;user-select:none}.pad button:active,.swing:active{transform:translateY(2px);box-shadow:none;background:#eeece3}.pad .up{grid-column:2;grid-row:1}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}.swing-wrap{display:flex;align-items:center;justify-content:center}.swing{width:min(100%,190px);height:88px;background:#78896f;color:#fffdf8;border-color:#66775e;box-shadow:0 3px 0 #5e6c56;font-size:12px;letter-spacing:.08em}.swing span{display:block;font-size:25px;margin-bottom:5px}.help{margin:12px 2px 0;font-size:10px;line-height:1.9;color:var(--muted)}footer{border-top:1px solid var(--line);margin-top:25px;padding:20px 0;display:flex;justify-content:space-between;color:#99978f;font-size:9px;letter-spacing:.12em}
+@media(min-width:700px){.controls{max-width:420px;margin:14px auto 0}.under{padding-left:8px;padding-right:8px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top"><a class="brand" href="/">Tagebuch.</a><a class="back" href="/">作品一覧へ ↗</a></header>
+<main>
+<section class="intro"><p class="eyebrow">A LITTLE ADVENTURE</p><h1>ちゅんちゅん丸と星の庭</h1><p>ふしぎな庭に散らばった星を集めよう。<br>ちゅんちゅん丸のひと振りが、眠っていた庭を目覚めさせる。</p></section>
+<section class="game" aria-label="ゲーム画面">
+<div class="screen"><canvas id="game" width="960" height="660" aria-label="星の庭のゲーム画面"></canvas>
+<div class="hud"><div class="pill">STARS　<strong id="stars">0 / 5</strong></div><div class="pill" id="state">THE QUIET GARDEN</div></div>
+<div class="message show" id="message"><h2 id="msgTitle">星の庭へようこそ</h2><p id="msgText">5つの星を集めて、庭の奥にある扉を開こう。<br>ちゅんちゅん丸で光の結晶に触れると、道がひらくよ。</p><button class="action" id="start">冒険をはじめる</button></div>
+</div>
+<div class="under"><div class="objective"><strong id="objective">5つの星を集めよう</strong><span id="hint">結晶の前で剣を振ってみよう。</span></div><button class="reset" id="restart">最初から</button></div>
+</section>
+<section class="controls" aria-label="操作">
+<div class="pad"><button class="up" data-dir="up" aria-label="上">↑</button><button class="left" data-dir="left" aria-label="左">←</button><button class="down" data-dir="down" aria-label="下">↓</button><button class="right" data-dir="right" aria-label="右">→</button></div>
+<div class="swing-wrap"><button class="swing" id="swing"><span>✦</span>ちゅんちゅん丸を振る</button></div>
+</section>
+<p class="help">移動：画面の矢印ボタン、またはキーボードの矢印キー / WASD<br>剣を振る：右のボタン、またはスペースキー。光の結晶やツタの近くで使ってみよう。</p>
+</main>
+<footer><span>TAGEBUCH.</span><span>CHUNCHUNMARU ADVENTURE</span></footer>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=16,H=11,S=60;
+const base=[
+'################',
+'#..............#',
+'#..#.....#.....#',
+'#......v.......#',
+'#..##.....##...#',
+'#..............#',
+'#.....#........#',
+'#..v..#....v...#',
+'#..............#',
+'#..............#',
+'################'
+];
+let walls=[],vines=[],crystals=[],stars=[],player,door,started=false,won=false,swingUntil=0,lastMove=0,particles=[];
+const initial=()=>{walls=[];vines=[];crystals=[{x:4,y:3,on:false},{x:11,y:6,on:false}];stars=[{x:2,y:2,taken:false},{x:13,y:2,taken:false},{x:2,y:8,taken:false},{x:13,y:8,taken:false},{x:8,y:5,taken:false}];door={x:14,y:9};player={x:1,y:1,dir:'down',step:0};for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(base[y][x]==='#')walls.push({x,y});if(base[y][x]==='v')vines.push({x,y,open:false});}started=false;won=false;particles=[];swingUntil=0;updateHUD();draw();showMessage('星の庭へようこそ','5つの星を集めて、庭の奥にある扉を開こう。<br>ちゅんちゅん丸で光の結晶に触れると、道がひらくよ。','冒険をはじめる');};
+function showMessage(title,txt,btn){document.getElementById('msgTitle').textContent=title;document.getElementById('msgText').innerHTML=txt;document.getElementById('start').textContent=btn;document.getElementById('message').classList.add('show')}
+function hideMessage(){document.getElementById('message').classList.remove('show')}
+function updateHUD(){let n=stars.filter(s=>s.taken).length;document.getElementById('stars').textContent=n+' / 5';document.getElementById('state').textContent=won?'GARDEN RESTORED':n===5?'THE GATE IS OPEN':'THE QUIET GARDEN';document.getElementById('objective').textContent=n===5?'扉が開いた！奥へ進もう':n+' / 5　星を集めよう';document.getElementById('hint').textContent=crystals.some(c=>!c.on)?'光の結晶の近くで剣を振ると道がひらく。':'庭の奥の扉を目指そう。'}
+function blocked(x,y){return x<0||y<0||x>=W||y>=H||walls.some(a=>a.x===x&&a.y===y)||vines.some(a=>a.x===x&&a.y===y&&!a.open)}
+function move(d){if(!started||won||performance.now()-lastMove<115)return;lastMove=performance.now();const v={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];player.dir=d;let nx=player.x+v[0],ny=player.y+v[1];if(!blocked(nx,ny)){player.x=nx;player.y=ny;player.step++;collect();if(nx===door.x&&ny===door.y&&stars.every(s=>s.taken)){won=true;updateHUD();showMessage('庭に星が戻った！','ちゅんちゅん丸の力で、星の庭がよみがえった。<br>今日の冒険は大成功。','もう一度遊ぶ');}}draw()}
+function collect(){for(const s of stars)if(!s.taken&&s.x===player.x&&s.y===player.y){s.taken=true;burst((s.x+.5)*S,(s.y+.5)*S,'#f1c96c',14)}updateHUD()}
+function attack(){if(!started||won)return;const v={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[player.dir],tx=player.x+v[0],ty=player.y+v[1];swingUntil=performance.now()+260;let changed=false;for(const c of crystals){if(Math.abs(c.x-tx)+Math.abs(c.y-ty)<=1&&!c.on){c.on=true;changed=true;burst((c.x+.5)*S,(c.y+.5)*S,'#a7d7c0',22)}}for(const vine of vines){if(vine.x===tx&&vine.y===ty&&!vine.open){vine.open=true;changed=true;burst((vine.x+.5)*S,(vine.y+.5)*S,'#9bb68b',18)}}if(changed){updateHUD();document.getElementById('hint').textContent='道がひらいた！その調子。'}draw()}
+function burst(x,y,color,n){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,v=1+Math.random()*3;particles.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,life:30+Math.random()*15,color})}}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function draw(){ctx.clearRect(0,0,960,660);let g=ctx.createLinearGradient(0,0,960,660);g.addColorStop(0,'#dce6d7');g.addColorStop(1,'#c7d8c5');ctx.fillStyle=g;ctx.fillRect(0,0,960,660);
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){let px=x*S,py=y*S;ctx.fillStyle=(x+y)%2?'#d3e0cf':'#d8e4d3';ctx.fillRect(px,py,S,S);ctx.strokeStyle='#c2d2bf';ctx.lineWidth=1;ctx.strokeRect(px,py,S,S);if((x*7+y*11)%13===0){ctx.fillStyle='#b6c9b0';ctx.beginPath();ctx.arc(px+15+(x*9)%30,py+17+(y*7)%25,2,0,Math.PI*2);ctx.fill()}}
+for(const w of walls){let x=w.x*S,y=w.y*S;ctx.fillStyle='#81917c';roundRect(x+2,y+2,S-4,S-4,7);ctx.fillStyle='#98a893';roundRect(x+6,y+6,S-12,9,4);ctx.fillStyle='#6f806b';ctx.fillRect(x+7,y+S-12,S-14,5)}
+// garden flower beds
+for(const p of [[1,4],[14,3],[5,9],[10,1]]){ctx.fillStyle='#aec4a6';ctx.beginPath();ctx.ellipse((p[0]+.5)*S,(p[1]+.5)*S,20,13,0,0,Math.PI*2);ctx.fill();for(let i=0;i<5;i++){let a=i*Math.PI*2/5;ctx.fillStyle='#f4e7d5';ctx.beginPath();ctx.arc((p[0]+.5)*S+Math.cos(a)*9,(p[1]+.5)*S+Math.sin(a)*7,5,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#d4ad62';ctx.beginPath();ctx.arc((p[0]+.5)*S,(p[1]+.5)*S,4,0,Math.PI*2);ctx.fill()}
+for(const v of vines)if(!v.open){let x=v.x*S,y=v.y*S;ctx.strokeStyle='#597a53';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+12,y+48);ctx.bezierCurveTo(x+5,y+30,x+55,y+32,x+45,y+10);ctx.stroke();for(let i=0;i<3;i++){ctx.fillStyle='#77996a';ctx.beginPath();ctx.ellipse(x+15+i*12,y+28-i*5,9,4,-.6,0,Math.PI*2);ctx.fill()}}
+for(const c of crystals){ctx.save();ctx.translate((c.x+.5)*S,(c.y+.5)*S);ctx.globalAlpha=c.on?.25:1;ctx.shadowColor='#a7d7c0';ctx.shadowBlur=c.on?0:18;ctx.fillStyle=c.on?'#b2cdb4':'#b3e1d0';ctx.beginPath();ctx.moveTo(0,-21);ctx.lineTo(14,-3);ctx.lineTo(8,17);ctx.lineTo(-8,17);ctx.lineTo(-14,-3);ctx.closePath();ctx.fill();ctx.strokeStyle='#f8fff5';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
+for(const s of stars)if(!s.taken){let x=(s.x+.5)*S,y=(s.y+.5)*S;ctx.save();ctx.translate(x,y);ctx.rotate(performance.now()/1100);ctx.shadowColor='#e7bd5b';ctx.shadowBlur=15;ctx.fillStyle='#f5d27d';ctx.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,r=i%2?7:17;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.restore()}
+let dn=stars.every(s=>s.taken);ctx.save();ctx.translate((door.x+.5)*S,(door.y+.5)*S);ctx.fillStyle=dn?'#9aab83':'#87927e';roundRect(-20,-25,40,50,5);ctx.fillStyle='#e8dfc7';roundRect(-14,-19,28,44,3);ctx.fillStyle=dn?'#d1a957':'#9a9b8d';ctx.beginPath();ctx.arc(8,2,3,0,Math.PI*2);ctx.fill();if(dn){ctx.shadowColor='#fff0a8';ctx.shadowBlur=20;ctx.strokeStyle='#fff0a8';ctx.lineWidth=2;ctx.strokeRect(-23,-28,46,56)}ctx.restore();
+// player shadow and character
+let px=(player.x+.5)*S,py=(player.y+.5)*S;ctx.fillStyle='#4d5d4a33';ctx.beginPath();ctx.ellipse(px,py+19,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#6e8068';roundRect(px-13,py-17,26,31,10);ctx.fillStyle='#f1e4ce';ctx.beginPath();ctx.arc(px,py-22,14,0,Math.PI*2);ctx.fill();ctx.fillStyle='#383d34';ctx.beginPath();ctx.arc(px-5,py-24,2,0,Math.PI*2);ctx.arc(px+5,py-24,2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#a97864';ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py-18,4,.2,Math.PI-.2);ctx.stroke();
+// tiny ears
+ctx.fillStyle='#f1e4ce';ctx.beginPath();ctx.moveTo(px-9,py-32);ctx.lineTo(px-15,py-43);ctx.lineTo(px-3,py-36);ctx.fill();ctx.beginPath();ctx.moveTo(px+9,py-32);ctx.lineTo(px+15,py-43);ctx.lineTo(px+3,py-36);ctx.fill();
+// Chunchunmaru, carried and swung
+ctx.save();ctx.translate(px,py-4);let angle={up:-Math.PI/2,down:Math.PI/2,left:Math.PI,right:0}[player.dir];if(performance.now()<swingUntil)angle+=Math.sin((swingUntil-performance.now())/260*Math.PI)*.8;ctx.rotate(angle);ctx.strokeStyle='#d7d9d0';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(35,0);ctx.stroke();ctx.strokeStyle='#c49a59';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(15,0);ctx.stroke();ctx.strokeStyle='#f3d38b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(15,-7);ctx.lineTo(15,7);ctx.stroke();ctx.restore();
+for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.dx;p.y+=p.dy;p.life--;ctx.globalAlpha=Math.max(0,p.life/40);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();if(p.life<=0)particles.splice(i,1)}ctx.globalAlpha=1;
+if(performance.now()<swingUntil){requestAnimationFrame(()=>draw())}
+}
+function loop(){if(particles.length||performance.now()<swingUntil)draw();requestAnimationFrame(loop)}
+document.getElementById('start').addEventListener('click',()=>{if(won)initial();started=true;hideMessage();draw()});
+document.getElementById('restart').addEventListener('click',initial);
+document.getElementById('swing').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
+document.querySelectorAll('[data-dir]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();move(b.dataset.dir)})});
+window.addEventListener('keydown',e=>{let d={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}[e.key];if(d){e.preventDefault();move(d)}if(e.code==='Space'){e.preventDefault();attack()}});
+initial();loop();
+})();
+</script>
+</body>
+</html>
