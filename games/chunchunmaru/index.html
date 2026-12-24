@@ -19,7 +19,7 @@
 <section class="intro"><p class="eyebrow">A LITTLE ADVENTURE</p><h1>ちゅんちゅん丸と星の庭</h1><p>ちゅんちゅん丸を手に、3つの庭をめぐる小さな冒険。<br>星を集め、結晶を目覚めさせて、閉ざされた庭に光を取り戻そう。</p></section>
 <section class="game" aria-label="ゲーム画面">
 <div class="screen"><canvas id="game" width="960" height="660" aria-label="星の庭のゲーム画面"></canvas>
-<div class="hud"><div class="pill">庭 <strong id="stage">1 / 3</strong></div><div class="pill">星 <strong id="stars">0 / 5</strong></div><div class="pill">ハート <strong id="hearts">♥ ♥ ♥</strong></div></div>
+<div class="hud"><div class="pill">庭 <strong id="stage">1 / 3</strong></div><div class="pill">結晶 <strong id="crystals">0 / 2</strong></div><div class="pill">星 <strong id="stars">0 / 5</strong></div><div class="pill">ハート <strong id="hearts">♥ ♥ ♥</strong></div></div>
 <div class="message show" id="message"><h2 id="msgTitle">星の庭へようこそ</h2><p id="msgText">ちゅんちゅん丸で光の結晶を目覚めさせ、2つの結晶を目覚めさせて、5つの星を集めよう。<br>3つの庭をめぐると、物語の結末が待っているよ。</p><button class="action" id="start">冒険をはじめる</button></div>
 </div>
 <div class="under"><div class="objective"><strong id="objective">5つの星を集めよう</strong><span id="hint">結晶の前でちゅんちゅん丸を振ってみよう。</span></div><button class="reset" id="restart">最初から</button></div>
@@ -38,9 +38,9 @@
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=16,H=11,S=60,TAU=Math.PI*2;
 const levels=[
-{name:'芽吹きの庭',sky:'#dce8d9',grass1:'#d4e2d0',grass2:'#ccddc8',path:'#c4d4bd',wall:'#81947b',accent:'#b9d5bd',walls:[[3,2],[12,2],[7,3],[2,5],[3,5],[4,5],[6,5],[7,5],[8,5],[9,5],[11,5],[12,5],[13,5]],gates:[[5,5],[10,5]],crystals:[[4,3],[11,3]],stars:[[2,2],[13,2],[8,3],[2,8],[13,8]],moths:[[8,2],[8,8]]},
-{name:'水鏡の庭',sky:'#d9e5e7',grass1:'#d0e0df',grass2:'#c7d9d9',path:'#bdd2d1',wall:'#789195',accent:'#b6d9d8',walls:[[6,2],[9,2],[2,5],[3,5],[5,5],[6,5],[7,5],[8,5],[9,5],[11,5],[12,5],[13,5],[3,8],[12,8]],gates:[[4,5],[10,5]],crystals:[[3,3],[12,3]],stars:[[2,2],[13,2],[8,3],[2,8],[13,8]],moths:[[8,2],[8,8],[13,7]]},
-{name:'星見の庭',sky:'#e5dfeb',grass1:'#ded8e7',grass2:'#d5cfe1',path:'#cbc4d9',wall:'#89819a',accent:'#d3c0df',walls:[[3,2],[12,2],[2,5],[3,5],[4,5],[6,5],[7,5],[8,5],[9,5],[11,5],[12,5],[13,5],[7,7],[8,7]],gates:[[5,5],[10,5]],crystals:[[4,3],[11,3]],stars:[[2,2],[13,2],[8,3],[2,8],[13,8]],moths:[[8,2],[8,8],[3,7],[13,7]]}
+{name:'芽吹きの庭',sky:'#dce8d9',grass1:'#d4e2d0',grass2:'#ccddc8',path:'#c4d4bd',wall:'#81947b',accent:'#b9d5bd',walls:[[3,2],[12,2],[7,3],[1,5],[2,5],[3,5],[4,5],[6,5],[7,5],[8,5],[9,5],[11,5],[12,5],[13,5],[14,5]],gates:[[5,5],[10,5]],crystals:[[4,3],[11,3]],stars:[[2,2],[13,2],[8,3],[2,8],[13,8]],moths:[[8,2],[8,8]]},
+{name:'水鏡の庭',sky:'#d9e5e7',grass1:'#d0e0df',grass2:'#c7d9d9',path:'#bdd2d1',wall:'#789195',accent:'#b6d9d8',walls:[[6,2],[9,2],[1,5],[2,5],[3,5],[5,5],[6,5],[7,5],[8,5],[9,5],[11,5],[12,5],[13,5],[14,5],[3,8],[12,8]],gates:[[4,5],[10,5]],crystals:[[3,3],[12,3]],stars:[[2,2],[13,2],[8,3],[2,8],[13,8]],moths:[[8,2],[8,8],[13,7]]},
+{name:'星見の庭',sky:'#e5dfeb',grass1:'#ded8e7',grass2:'#d5cfe1',path:'#cbc4d9',wall:'#89819a',accent:'#d3c0df',walls:[[3,2],[12,2],[1,5],[2,5],[3,5],[4,5],[6,5],[7,5],[8,5],[9,5],[11,5],[12,5],[13,5],[14,5],[7,7],[8,7]],gates:[[5,5],[10,5]],crystals:[[4,3],[11,3]],stars:[[2,2],[13,2],[8,3],[2,8],[13,8]],moths:[[8,2],[8,8],[3,7],[13,7]]}
 ];
 let levelIndex=0,level=null,walls=[],gates=[],crystals=[],stars=[],moths=[],flowers=[],player=null,door={x:14,y:9};
 let started=false,won=false,stageCleared=false,hearts=3,invulnerableUntil=0,swingUntil=0,lastMove=0,lastMothMove=0,particles=[],ambient=0,moveTimer=null,heldDirection=null;
@@ -58,12 +58,13 @@ function updateHUD(){
  const n=stars.filter(s=>s.taken).length;
  el('stage').textContent=(levelIndex+1)+' / '+levels.length;
  el('stars').textContent=n+' / '+stars.length;
+ el('crystals').textContent=crystals.filter(c=>c.lit).length+' / '+crystals.length;
  el('hearts').textContent='♥ '.repeat(hearts).trim()||'—';
  el('objective').textContent=!crystals.every(c=>c.lit)?'結晶を目覚めさせよう　'+crystals.filter(c=>c.lit).length+' / '+crystals.length:n===stars.length?'扉が開いた！庭の奥へ進もう':n+' / '+stars.length+'　星を集めよう';
  el('hint').textContent=!crystals.every(c=>c.lit)?'結晶の正面に立ち、ちゅんちゅん丸を振ろう。':n<stars.length?'星を集めて、奥の扉を目指そう。':'扉が開いた！庭の一番奥へ。';
 }
 function gateAt(x,y){return gates.find(g=>g.x===x&&g.y===y&&!g.open)}
-function blocked(x,y){return x<=0||y<=0||x>=W-1||y>=H-1||walls.some(a=>a.x===x&&a.y===y)||!!gateAt(x,y)}
+function blocked(x,y){return x<=0||y<=0||x>=W-1||y>=H-1||walls.some(a=>a.x===x&&a.y===y)||!!gateAt(x,y)||crystals.some(c=>!c.lit&&c.x===x&&c.y===y)}
 function burst(x,y,color,count=14){for(let i=0;i<count;i++){const a=Math.random()*TAU,v=.7+Math.random()*2.8;particles.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,life:25+Math.random()*24,max:49,color,size:1.5+Math.random()*3})}}
 function collect(){if(!crystals.every(c=>c.lit))return;for(const s of stars)if(!s.taken&&s.x===player.x&&s.y===player.y){s.taken=true;const p=pos(s.x,s.y);burst(p.x,p.y,'#e9bb62',22);updateHUD();if(stars.every(a=>a.taken)){el('hint').textContent='全部集まった！出口の扉が光り始めた。'}}}
 function move(dir){
