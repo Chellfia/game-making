@@ -18,10 +18,12 @@
 <div class="bossbar" id="bossbar"><span>STAR KEEPER</span><div class="boss-track"><i id="bossfill"></i></div><b id="bosshp">7</b></div>
 <section class="intro"><p class="eyebrow">3D SWORD ACTION</p><h1>ちゅんちゅん丸<br>星庭アリーナ</h1><p>剣を振って、星のかけらを守ろう。<br>ちゅんちゅん丸の一撃で、闇のかたまりを星に変えよう。</p></section>
 <div class="bottom"><div class="objective"><strong id="objective">星庭の門が開くのを待っている</strong><span id="hint">開始すると、ちゅんちゅん丸を手にアリーナへ！</span></div><div class="controls"><div class="pad"><button class="up" data-dir="up" aria-label="前へ">↑</button><button class="left" data-dir="left" aria-label="左へ">←</button><button class="down" data-dir="down" aria-label="後ろへ">↓</button><button class="right" data-dir="right" aria-label="右へ">→</button></div><div class="actions"><button class="dash" id="dash">DASH</button><button class="attack" id="attack"><span>✦</span>斬る</button></div></div></div>
-<div class="message show" id="message"><p class="eyebrow">A LITTLE 3D ADVENTURE</p><h2 id="msgTitle">ちゅんちゅん丸、出番だ！</h2><p id="msgText">ここは星の力が眠る、空に浮かぶ庭。<br>闇のかたまりが星の結晶に集まってきた。<br><b>ちゅんちゅん丸を振って、3つのウェーブを突破しよう。</b><br><br>移動：WASD / 矢印キー<br>斬る：Space / クリック / 斬るボタン<br>ダッシュ：Shift / DASHボタン</p><button class="action" id="start">冒険をはじめる</button><div class="hint">スマホは画面下の操作ボタンを使ってね</div></div>
+<div class="message show" id="message"><p class="eyebrow">A LITTLE 3D ADVENTURE</p><h2 id="msgTitle">ちゅんちゅん丸、出番だ！</h2><p id="msgText">ここは星の力が眠る、空に浮かぶ庭。<br>闇のかたまりが星の結晶に集まってきた。<br><b>ちゅんちゅん丸を振って、3つのウェーブを突破しよう。</b><br><br>移動：WASD / 矢印キー<br>斬る：Space / クリック / 斬るボタン<br>ダッシュ：Shift / DASHボタン</p><button class="action" id="start" disabled>3Dを読み込み中…</button><div class="hint">スマホは画面下の操作ボタンを使ってね</div></div>
 </div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js')
+  .catch(()=>import('https://unpkg.com/three@0.170.0/build/three.module.js'))
+  .then(THREE=>{
 (()=>{
 'use strict';
 const canvas=document.getElementById('world');
@@ -108,10 +110,21 @@ $('attack').addEventListener('pointerdown',e=>{e.preventDefault();slash()});
 $('dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});
 let padPointers=new Map();document.querySelectorAll('[data-dir]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);padPointers.set(e.pointerId,b.dataset.dir);updatePad()});const end=e=>{padPointers.delete(e.pointerId);updatePad()};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end)});
 function updatePad(){let x=0,y=0;for(const d of padPointers.values()){if(d==='left')x-=1;if(d==='right')x+=1;if(d==='up')y-=1;if(d==='down')y+=1}moveVector.set(x,y);if(moveVector.lengthSq()>1)moveVector.normalize()}
-$('start').addEventListener('click',startGame);
+$('start').disabled=false;$('start').textContent='冒険をはじめる';$('start').addEventListener('click',startGame);
 $('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'音 ON':'音 OFF';if(soundOn)tone(660,.1)});
 hero.position.set(0,0,5);hero.rotation.y=Math.PI;hud();frame();
 })();
+  }).catch(error=>{
+    console.error('3D game startup failed:',error);
+    const message=document.getElementById('message');
+    const title=document.getElementById('msgTitle');
+    const text=document.getElementById('msgText');
+    const start=document.getElementById('start');
+    if(title)title.textContent='3Dの準備ができなかった';
+    if(text)text.textContent='ゲームエンジンの読み込み、または3D表示の開始に失敗しました。通信状態を確認して、もう一度読み込んでみてください。';
+    if(start){start.disabled=false;start.textContent='再読み込み';start.addEventListener('click',()=>location.reload());}
+    if(message)message.classList.add('show');
+  });
 </script>
 </body>
 </html>
