@@ -15,7 +15,8 @@
 <div class="game">
 <canvas id="world" aria-label="3Dちゅんちゅん丸アクションゲーム"></canvas>
 <header class="top"><a class="brand" href="/">Tagebuch.</a><div class="topright"><div class="hud"><div class="chip">WAVE <b id="wave">準備中</b></div><div class="chip">ENERGY <b id="energy">0</b></div><div class="chip">LIFE <b id="life">♥ ♥ ♥ ♥ ♥</b></div></div><button class="sound" id="sound">音 OFF</button></div></header>
-<div class="bossbar" id="bossbar"><span>STAR KEEPER</span><div class="boss-track"><i id="bossfill"></i></div><b id="bosshp">7</b></div>\n<section class="intro"><p class="eyebrow">3D SWORD ACTION</p><h1>ちゅんちゅん丸<br>星庭アリーナ</h1><p>剣を振って、星のかけらを守ろう。<br>ちゅんちゅん丸の一撃で、闇のかたまりを星に変えよう。</p></section>
+<div class="bossbar" id="bossbar"><span>STAR KEEPER</span><div class="boss-track"><i id="bossfill"></i></div><b id="bosshp">7</b></div>
+<section class="intro"><p class="eyebrow">3D SWORD ACTION</p><h1>ちゅんちゅん丸<br>星庭アリーナ</h1><p>剣を振って、星のかけらを守ろう。<br>ちゅんちゅん丸の一撃で、闇のかたまりを星に変えよう。</p></section>
 <div class="bottom"><div class="objective"><strong id="objective">星庭の門が開くのを待っている</strong><span id="hint">開始すると、ちゅんちゅん丸を手にアリーナへ！</span></div><div class="controls"><div class="pad"><button class="up" data-dir="up" aria-label="前へ">↑</button><button class="left" data-dir="left" aria-label="左へ">←</button><button class="down" data-dir="down" aria-label="後ろへ">↓</button><button class="right" data-dir="right" aria-label="右へ">→</button></div><div class="actions"><button class="dash" id="dash">DASH</button><button class="attack" id="attack"><span>✦</span>斬る</button></div></div></div>
 <div class="message show" id="message"><p class="eyebrow">A LITTLE 3D ADVENTURE</p><h2 id="msgTitle">ちゅんちゅん丸、出番だ！</h2><p id="msgText">ここは星の力が眠る、空に浮かぶ庭。<br>闇のかたまりが星の結晶に集まってきた。<br><b>ちゅんちゅん丸を振って、3つのウェーブを突破しよう。</b><br><br>移動：WASD / 矢印キー<br>斬る：Space / クリック / 斬るボタン<br>ダッシュ：Shift / DASHボタン</p><button class="action" id="start">冒険をはじめる</button><div class="hint">スマホは画面下の操作ボタンを使ってね</div></div>
 </div>
@@ -32,7 +33,8 @@ const sun=new THREE.DirectionalLight(0xfff1d6,3.2);sun.position.set(-6,12,7);sun
 const fill=new THREE.DirectionalLight(0xb8e5f3,1.15);fill.position.set(7,5,-8);scene.add(fill);
 const mats={
  grass:new THREE.MeshStandardMaterial({color:0x9fbd9d,roughness:1}),edge:new THREE.MeshStandardMaterial({color:0x718d7e,roughness:1}),stone:new THREE.MeshStandardMaterial({color:0x9eaaa0,roughness:.95}),gold:new THREE.MeshStandardMaterial({color:0xe2bd70,metalness:.5,roughness:.32}),blue:new THREE.MeshStandardMaterial({color:0x45a9c7,metalness:.35,roughness:.25,emissive:0x123d55,emissiveIntensity:.4}),blueLight:new THREE.MeshStandardMaterial({color:0xb8f4ff,emissive:0x58d5f2,emissiveIntensity:1.3}),dark:new THREE.MeshStandardMaterial({color:0x394b49,roughness:.7}),cloth:new THREE.MeshStandardMaterial({color:0x6f9384,roughness:.85}),skin:new THREE.MeshStandardMaterial({color:0xf0d9bd,roughness:.9}),white:new THREE.MeshStandardMaterial({color:0xf4f4e8,roughness:.45}),enemy:new THREE.MeshStandardMaterial({color:0x655d83,roughness:.55,emissive:0x241a43,emissiveIntensity:.5}),enemyGlow:new THREE.MeshStandardMaterial({color:0xc1a7ff,emissive:0x9475ff,emissiveIntensity:1.8}),crystal:new THREE.MeshStandardMaterial({color:0x8de3df,emissive:0x4bbfc3,emissiveIntensity:1.1,metalness:.2,roughness:.18})};
-const sharedMaterials=new Set(Object.values(mats));\nconst mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const sharedMaterials=new Set(Object.values(mats));
+const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function sphere(parent,r,material,x,y,z,scale){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);m.position.set(x,y,z);if(scale)m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 const arena=new THREE.Group();scene.add(arena);
@@ -99,7 +101,8 @@ function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMa
 addEventListener('resize',resize);
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.code==='Space'&&!e.repeat)slash();if(e.key==='Shift'&&!e.repeat)dash()},{passive:false});
 addEventListener('keyup',e=>{keys[e.key]=false});
-addEventListener('blur',()=>{keys={};if(typeof padPointers!=='undefined'){padPointers.clear();updatePad()}moveVector.set(0,0)});\ndocument.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};if(typeof padPointers!=='undefined'){padPointers.clear();updatePad()}moveVector.set(0,0)}});
+addEventListener('blur',()=>{keys={};if(typeof padPointers!=='undefined'){padPointers.clear();updatePad()}moveVector.set(0,0)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};if(typeof padPointers!=='undefined'){padPointers.clear();updatePad()}moveVector.set(0,0)}});
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)slash()});
 $('attack').addEventListener('pointerdown',e=>{e.preventDefault();slash()});
 $('dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});
