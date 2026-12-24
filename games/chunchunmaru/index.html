@@ -2,191 +2,111 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f3f1eb">
-<meta name="description" content="ちゅんちゅん丸と一緒に、3つの星の庭を冒険する小さなアクションパズル。">
-<title>ちゅんちゅん丸と星の庭 | Tagebuch.</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#e9eee8">
+<meta name="description" content="ちゅんちゅん丸を手に、3Dの星庭アリーナを駆けめぐるアクションゲーム。">
+<title>ちゅんちゅん丸 — 星庭アリーナ | Tagebuch.</title>
 <style>
-:root{color-scheme:light;--paper:#f3f1eb;--panel:#fffdf8;--ink:#383a34;--muted:#85847b;--line:#dedbd1;--sage:#71836e;--sage-dark:#596b55;--gold:#c89b4d}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Yu Gothic",Meiryo,sans-serif}body{padding:0 0 30px}.page{width:min(100% - 28px,900px);margin:auto}.top{height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font:24px Georgia,serif;letter-spacing:-.04em;text-decoration:none;color:inherit}.back{font-size:11px;color:var(--muted);text-decoration:none}.intro{padding:25px 2px 17px}.eyebrow{font-size:9px;letter-spacing:.2em;color:var(--muted);margin:0 0 8px}.intro h1{font:400 clamp(26px,5vw,38px) Georgia,"Yu Mincho",serif;margin:0 0 8px}.intro p{font-size:11px;color:var(--muted);line-height:1.9;margin:0}.game{padding:10px;background:#deddd4;border:1px solid #d0cec3;border-radius:5px;box-shadow:0 12px 32px #34332812}.screen{position:relative;overflow:hidden;border:1px solid #c5c4b9;border-radius:3px;background:#d8e1d5}.screen canvas{display:block;width:100%;height:auto;aspect-ratio:16/11;touch-action:none}.hud{position:absolute;inset:10px 11px auto;display:flex;justify-content:space-between;gap:6px;pointer-events:none;flex-wrap:wrap}.pill{background:#fffdf0e8;border:1px solid #ffffffb0;border-radius:4px;padding:7px 9px;font-size:9px;color:#50564b;box-shadow:0 2px 8px #33402a12;white-space:nowrap}.pill strong{font-size:12px;color:#30382e}.message{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(84%,410px);padding:21px 19px;text-align:center;background:#fffdf0ed;border:1px solid #fff;border-radius:5px;box-shadow:0 12px 35px #26301e25;display:none}.message.show{display:block}.message h2{font:400 23px Georgia,"Yu Mincho",serif;margin:0 0 9px}.message p{font-size:11px;line-height:1.95;color:#77776d;margin:0 0 15px}.action{border:0;background:var(--sage);color:white;border-radius:3px;padding:11px 22px;font-size:11px;letter-spacing:.08em;cursor:pointer}.action:active{background:var(--sage-dark)}.under{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 2px 0}.objective{font-size:10px;color:var(--muted);line-height:1.8}.objective strong{display:block;color:var(--ink);font-size:12px;font-weight:600}.utility{display:flex;gap:6px}.reset,.sound{border:1px solid var(--line);background:#fffdf8;color:#66685f;border-radius:3px;padding:9px 11px;font-size:10px;cursor:pointer}.sound[aria-pressed=true]{background:#edf1e9;color:#53664f;border-color:#c7d3c2}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.pad{display:grid;grid-template-columns:repeat(3,43px);grid-template-rows:repeat(2,43px);gap:5px;justify-content:center;align-content:center}.pad button,.swing{border:1px solid #d4d1c5;background:#fffdf8;color:#53594e;border-radius:4px;font-size:17px;box-shadow:0 2px 0 #d4d1c5;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}.pad button:active,.swing:active{transform:translateY(2px);box-shadow:none;background:#eeece3}.pad .up{grid-column:2;grid-row:1}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}.swing-wrap{display:flex;align-items:center;justify-content:center}.swing{width:min(100%,190px);height:91px;background:#78896f;color:#fffdf8;border-color:#66775e;box-shadow:0 3px 0 #5e6c56;font-size:12px;letter-spacing:.08em}.swing span{display:block;font-size:25px;margin-bottom:5px}.help{margin:12px 2px 0;font-size:10px;line-height:1.9;color:var(--muted)}footer{border-top:1px solid var(--line);margin-top:25px;padding:20px 0;display:flex;justify-content:space-between;color:#99978f;font-size:9px;letter-spacing:.12em}
-@media(min-width:700px){.controls{max-width:430px;margin:14px auto 0}.under{padding-left:8px;padding-right:8px}}@media(max-width:420px){.pill{padding:6px 7px;font-size:8px}.pill strong{font-size:11px}.game{padding:7px}.message{padding:16px 13px}.message h2{font-size:20px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{color-scheme:light;--paper:#edf0e9;--ink:#303a35;--muted:#78847b;--line:#d7ded5;--gold:#d8b66e}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Yu Gothic",Meiryo,sans-serif}button{font:inherit}.game{position:fixed;inset:0;background:linear-gradient(#dfe9e6,#c7d8ce)}#world{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.top{position:absolute;z-index:3;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 18px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.brand{font:20px Georgia,serif;letter-spacing:-.04em;color:#34443b;text-decoration:none;pointer-events:auto;text-shadow:0 1px 12px #fff9}.topright{display:flex;gap:8px;align-items:center}.hud{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.chip{padding:8px 11px;background:#f8faf1d9;border:1px solid #ffffffb8;border-radius:4px;box-shadow:0 4px 16px #344b3a12;font-size:10px;color:#637066;backdrop-filter:blur(8px)}.chip b{font-size:13px;color:#35443a;margin-left:5px}.sound{pointer-events:auto;border:1px solid #ffffffb8;background:#f8faf1d9;color:#536258;border-radius:4px;padding:8px 10px;font-size:10px}.intro{position:absolute;z-index:2;top:82px;left:18px;max-width:340px;pointer-events:none;text-shadow:0 1px 10px #fff9}.eyebrow{font-size:9px;letter-spacing:.2em;color:#74857a;margin:0 0 7px}.intro h1{font:400 clamp(24px,4vw,36px) Georgia,"Yu Mincho",serif;margin:0 0 6px;color:#34463b}.intro p{font-size:10px;line-height:1.8;color:#65776b;margin:0}.bottom{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:0 18px max(15px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}.objective{padding:10px 13px;background:#f8faf0d9;border:1px solid #ffffffb8;border-radius:4px;backdrop-filter:blur(8px);box-shadow:0 5px 20px #344b3a12;max-width:min(55%,380px);font-size:10px;line-height:1.7;color:#738075}.objective strong{display:block;color:#394a3e;font-size:12px;font-weight:600}.controls{display:flex;align-items:flex-end;gap:15px;pointer-events:auto}.pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:5px}.pad button,.attack,.dash{border:1px solid #ffffffb8;background:#f8faf0df;color:#53675a;border-radius:5px;box-shadow:0 3px 0 #b8c6b8,0 6px 18px #344b3a18;touch-action:none;user-select:none;-webkit-user-select:none}.pad button{font-size:17px}.pad button:active,.attack:active,.dash:active{transform:translateY(2px);box-shadow:0 1px 0 #b8c6b8}.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}.actions{display:flex;align-items:flex-end;gap:8px}.attack{width:82px;height:82px;border-radius:50%;background:#4f8793;color:#f5ffff;border:2px solid #d9f3f0;box-shadow:0 4px 0 #356b76,0 7px 20px #284c5033;font-size:11px;letter-spacing:.06em}.attack span{display:block;font-size:27px;line-height:1.2}.dash{width:55px;height:55px;border-radius:50%;font-size:10px}.message{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,440px);padding:25px 24px;text-align:center;background:#f8faf1ed;border:1px solid #fff;border-radius:7px;box-shadow:0 20px 70px #293d3340;backdrop-filter:blur(14px);display:none}.message.show{display:block}.message .eyebrow{margin-bottom:10px}.message h2{font:400 clamp(24px,5vw,32px) Georgia,"Yu Mincho",serif;margin:0 0 10px;color:#35473c}.message p{font-size:11px;line-height:2;color:#758177;margin:0 0 18px}.action{border:0;border-radius:4px;background:#4f7e70;color:white;padding:12px 25px;font-size:11px;letter-spacing:.08em;cursor:pointer}.action:active{background:#3d685c}.hint{font-size:9px;color:#88958a;margin-top:13px;line-height:1.8}.mobile-note{display:none}@media(max-width:650px){.top{padding-left:12px;padding-right:12px}.brand{font-size:18px}.chip{padding:7px 8px;font-size:9px}.chip b{font-size:11px}.intro{top:70px;left:13px;max-width:245px}.intro p{max-width:230px}.bottom{padding-left:12px;padding-right:12px;gap:6px}.objective{max-width:45%;font-size:9px;padding:8px}.objective strong{font-size:10px}.controls{gap:8px}.pad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(2,34px);gap:4px}.pad button{font-size:14px}.attack{width:69px;height:69px;font-size:9px}.attack span{font-size:22px}.dash{width:46px;height:46px;font-size:9px}.actions{gap:5px}.mobile-note{display:block}}@media(max-width:390px){.intro p{display:none}.bottom{align-items:flex-end}.objective{max-width:38%}.controls{gap:5px}.pad{grid-template-columns:repeat(3,30px);grid-template-rows:repeat(2,30px)}.attack{width:62px;height:62px}.dash{width:42px;height:42px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="page">
-<header class="top"><a class="brand" href="/">Tagebuch.</a><a class="back" href="/">作品一覧へ ↗</a></header>
-<main>
-<section class="intro"><p class="eyebrow">A LITTLE ADVENTURE</p><h1>ちゅんちゅん丸と星の庭</h1><p>ちゅんちゅん丸を手に、3つの庭をめぐる小さな冒険。<br>星を集め、結晶を目覚めさせて、閉ざされた庭に光を取り戻そう。</p></section>
-<section class="game" aria-label="ゲーム画面">
-<div class="screen"><canvas id="game" width="960" height="660" aria-label="星の庭のゲーム画面"></canvas>
-<div class="hud"><div class="pill">庭 <strong id="stage">1 / 3</strong></div><div class="pill">結晶 <strong id="crystals">0 / 2</strong></div><div class="pill">星 <strong id="stars">0 / 5</strong></div><div class="pill">ハート <strong id="hearts">♥ ♥ ♥</strong></div></div>
-<div class="message show" id="message"><h2 id="msgTitle">星の庭へようこそ</h2><p id="msgText">ちゅんちゅん丸で光の結晶を目覚めさせ、2つの結晶を目覚めさせて、5つの星を集めよう。<br>3つの庭をめぐると、物語の結末が待っているよ。</p><button class="action" id="start">冒険をはじめる</button></div>
+<div class="game">
+<canvas id="world" aria-label="3Dちゅんちゅん丸アクションゲーム"></canvas>
+<header class="top"><a class="brand" href="/">Tagebuch.</a><div class="topright"><div class="hud"><div class="chip">WAVE <b id="wave">準備中</b></div><div class="chip">ENERGY <b id="energy">0</b></div><div class="chip">LIFE <b id="life">♥ ♥ ♥ ♥ ♥</b></div></div><button class="sound" id="sound">音 OFF</button></div></header>
+<section class="intro"><p class="eyebrow">3D SWORD ACTION</p><h1>ちゅんちゅん丸<br>星庭アリーナ</h1><p>剣を振って、星のかけらを守ろう。<br>ちゅんちゅん丸の一撃で、闇のかたまりを星に変えよう。</p></section>
+<div class="bottom"><div class="objective"><strong id="objective">星庭の門が開くのを待っている</strong><span id="hint">開始すると、ちゅんちゅん丸を手にアリーナへ！</span></div><div class="controls"><div class="pad"><button class="up" data-dir="up" aria-label="前へ">↑</button><button class="left" data-dir="left" aria-label="左へ">←</button><button class="down" data-dir="down" aria-label="後ろへ">↓</button><button class="right" data-dir="right" aria-label="右へ">→</button></div><div class="actions"><button class="dash" id="dash">DASH</button><button class="attack" id="attack"><span>✦</span>斬る</button></div></div></div>
+<div class="message show" id="message"><p class="eyebrow">A LITTLE 3D ADVENTURE</p><h2 id="msgTitle">ちゅんちゅん丸、出番だ！</h2><p id="msgText">ここは星の力が眠る、空に浮かぶ庭。<br>闇のかたまりが星の結晶に集まってきた。<br><b>ちゅんちゅん丸を振って、3つのウェーブを突破しよう。</b><br><br>移動：WASD / 矢印キー<br>斬る：Space / クリック / 斬るボタン<br>ダッシュ：Shift / DASHボタン</p><button class="action" id="start">冒険をはじめる</button><div class="hint">スマホは画面下の操作ボタンを使ってね</div></div>
 </div>
-<div class="under"><div class="objective"><strong id="objective">5つの星を集めよう</strong><span id="hint">結晶の前でちゅんちゅん丸を振ってみよう。</span></div><div class="utility"><button class="sound" id="sound" aria-pressed="false">音 OFF</button><button class="reset" id="restart">最初から</button></div></div>
-</section>
-<section class="controls" aria-label="操作">
-<div class="pad"><button class="up" data-dir="up" aria-label="上へ">↑</button><button class="left" data-dir="left" aria-label="左へ">←</button><button class="down" data-dir="down" aria-label="下へ">↓</button><button class="right" data-dir="right" aria-label="右へ">→</button></div>
-<div class="swing-wrap"><button class="swing" id="swing"><span>✦</span>ちゅんちゅん丸を振る</button></div>
-</section>
-<p class="help">移動：矢印ボタンを押し続ける / PCでは矢印キー・WASD<br>剣を振る：右のボタン / PCではスペースキー。結晶やツタの正面で使おう。<br>光のタネを集めると出口が開く。ふわふわ飛ぶ庭の精は、剣のひと振りで追い払えるよ。</p>
-</main>
-<footer><span>TAGEBUCH.</span><span>CHUNCHUNMARU ADVENTURE</span></footer>
-</div>
-<script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 (()=>{
 'use strict';
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const W=16,H=11,S=60,TAU=Math.PI*2;
-const levels=[
-{name:'芽吹きの庭',sky:'#dce8d9',grass1:'#d4e2d0',grass2:'#ccddc8',path:'#c4d4bd',wall:'#81947b',accent:'#b9d5bd',walls:[[3,2],[12,2],[7,3],[1,5],[2,5],[3,5],[4,5],[6,5],[7,5],[8,5],[9,5],[11,5],[12,5],[13,5],[14,5]],gates:[[5,5],[10,5]],crystals:[[4,3],[11,3]],stars:[[2,2],[13,2],[8,3],[2,8],[13,8]],moths:[[8,2],[8,8]]},
-{name:'水鏡の庭',sky:'#d9e5e7',grass1:'#d0e0df',grass2:'#c7d9d9',path:'#bdd2d1',wall:'#789195',accent:'#b6d9d8',walls:[[6,2],[9,2],[1,5],[2,5],[3,5],[5,5],[6,5],[7,5],[8,5],[9,5],[11,5],[12,5],[13,5],[14,5],[3,8],[12,8]],gates:[[4,5],[10,5]],crystals:[[3,3],[12,3]],stars:[[2,2],[13,2],[8,3],[2,8],[13,8]],moths:[[8,2],[8,8],[13,7]]},
-{name:'星見の庭',sky:'#e5dfeb',grass1:'#ded8e7',grass2:'#d5cfe1',path:'#cbc4d9',wall:'#89819a',accent:'#d3c0df',walls:[[3,2],[12,2],[1,5],[2,5],[3,5],[4,5],[6,5],[7,5],[8,5],[9,5],[11,5],[12,5],[13,5],[14,5],[7,7],[8,7]],gates:[[5,5],[10,5]],crystals:[[4,3],[11,3]],stars:[[2,2],[13,2],[8,3],[2,8],[13,8]],moths:[[8,2],[8,8],[3,7],[13,7]]}
-];
-let levelIndex=0,level=null,walls=[],gates=[],crystals=[],stars=[],moths=[],flowers=[],player=null,door={x:14,y:9};
-let started=false,won=false,stageCleared=false,hearts=3,invulnerableUntil=0,swingUntil=0,lastMove=0,lastMothMove=0,particles=[],ambient=0,moveTimer=null,heldDirection=null,soundOn=false,audioCtx=null;
-const el=id=>document.getElementById(id);
-function pos(x,y){return{x:(x+.5)*S,y:(y+.5)*S}}
-function playTone(freq,duration=.12,wave='sine',delay=0){if(!soundOn)return;try{const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return;audioCtx=audioCtx||new AudioCtor();if(audioCtx.state==='suspended')audioCtx.resume();const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),t=audioCtx.currentTime+delay;osc.type=wave;osc.frequency.setValueAtTime(freq,t);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.045,t+.015);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+duration+.02)}catch(_){}}
-function playJingle(kind){if(kind==='star'){playTone(880,.11,'sine');playTone(1175,.16,'sine',.09)}else if(kind==='crystal'){playTone(523,.16,'triangle');playTone(784,.18,'triangle',.12);playTone(1046,.24,'sine',.24)}else if(kind==='hit'){playTone(190,.16,'sawtooth')}else if(kind==='clear'){playTone(523,.18,'sine');playTone(659,.18,'sine',.15);playTone(784,.3,'sine',.3)}}
-function makeLevel(index){
- levelIndex=index;level=levels[index];walls=level.walls.map(([x,y])=>({x,y}));gates=level.gates.map(([x,y])=>({x,y,open:false}));crystals=level.crystals.map(([x,y],i)=>({x,y,lit:false,id:i}));stars=level.stars.map(([x,y])=>({x,y,taken:false}));moths=level.moths.map(([x,y],i)=>({x,y,homeX:x,homeY:y,stun:0,phase:i*1.8}));flowers=[];
- for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if((x*13+y*7+index*5)%17===0&&!walls.some(a=>a.x===x&&a.y===y))flowers.push({x,y,kind:(x+y)%3});
- player={x:1,y:1,drawX:1,drawY:1,dir:'down',step:0};hearts=3;invulnerableUntil=0;swingUntil=0;particles=[];started=false;won=false;stageCleared=false;lastMove=0;lastMothMove=0;updateHUD();draw(0);
- showMessage(level.name,'まずは2つの光の結晶を目覚めさせよう。<br>ツタの道が開いたら、5つの星を集めて庭の奥へ！',index===0?'冒険をはじめる':'次の庭へ');
+const canvas=document.getElementById('world');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xdce9e4);scene.fog=new THREE.Fog(0xdce9e4,18,42);
+const camera=new THREE.PerspectiveCamera(53,innerWidth/innerHeight,.1,100);camera.position.set(0,4.1,7.2);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+const hemi=new THREE.HemisphereLight(0xf5fff5,0x81948b,2.1);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1d6,3.2);sun.position.set(-6,12,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;scene.add(sun);
+const fill=new THREE.DirectionalLight(0xb8e5f3,1.15);fill.position.set(7,5,-8);scene.add(fill);
+const mats={
+ grass:new THREE.MeshStandardMaterial({color:0x9fbd9d,roughness:1}),edge:new THREE.MeshStandardMaterial({color:0x718d7e,roughness:1}),stone:new THREE.MeshStandardMaterial({color:0x9eaaa0,roughness:.95}),gold:new THREE.MeshStandardMaterial({color:0xe2bd70,metalness:.5,roughness:.32}),blue:new THREE.MeshStandardMaterial({color:0x45a9c7,metalness:.35,roughness:.25,emissive:0x123d55,emissiveIntensity:.4}),blueLight:new THREE.MeshStandardMaterial({color:0xb8f4ff,emissive:0x58d5f2,emissiveIntensity:1.3}),dark:new THREE.MeshStandardMaterial({color:0x394b49,roughness:.7}),cloth:new THREE.MeshStandardMaterial({color:0x6f9384,roughness:.85}),skin:new THREE.MeshStandardMaterial({color:0xf0d9bd,roughness:.9}),white:new THREE.MeshStandardMaterial({color:0xf4f4e8,roughness:.45}),enemy:new THREE.MeshStandardMaterial({color:0x655d83,roughness:.55,emissive:0x241a43,emissiveIntensity:.5}),enemyGlow:new THREE.MeshStandardMaterial({color:0xc1a7ff,emissive:0x9475ff,emissiveIntensity:1.8}),crystal:new THREE.MeshStandardMaterial({color:0x8de3df,emissive:0x4bbfc3,emissiveIntensity:1.1,metalness:.2,roughness:.18})};
+const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function sphere(parent,r,material,x,y,z,scale){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);m.position.set(x,y,z);if(scale)m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+const arena=new THREE.Group();scene.add(arena);
+const base=new THREE.Mesh(new THREE.CylinderGeometry(12,13,1.25,64),mats.edge);base.position.y=-.78;base.receiveShadow=true;base.castShadow=true;arena.add(base);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(12,64),mats.grass);floor.rotation.x=-Math.PI/2;floor.position.y=-.13;floor.receiveShadow=true;arena.add(floor);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(11.7,.09,8,96),mats.gold);ring.rotation.x=Math.PI/2;ring.position.y=-.05;arena.add(ring);
+const centerDisk=new THREE.Mesh(new THREE.CircleGeometry(3.2,48),mat(0xb8cdb0));centerDisk.rotation.x=-Math.PI/2;centerDisk.position.y=-.115;arena.add(centerDisk);
+for(let i=0;i<12;i++){const a=i*Math.PI/6;const p=new THREE.Group();p.position.set(Math.cos(a)*11.2,0,Math.sin(a)*11.2);p.rotation.y=-a;const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,1.25,7),mats.stone);pillar.position.y=.48;p.add(pillar);const cap=new THREE.Mesh(new THREE.IcosahedronGeometry(.31,0),mats.gold);cap.position.y=1.18;p.add(cap);arena.add(p)}
+for(let i=0;i<24;i++){const a=i*2.399;const r=4.1+(i%5)*1.35;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.18+(i%3)*.1,0),i%4===0?mats.gold:mats.stone);rock.position.set(Math.cos(a)*r,.03,Math.sin(a)*r);rock.rotation.set(a,a*.7,a*.3);rock.castShadow=true;arena.add(rock)}
+const core=new THREE.Group();core.position.set(0,1.05,-2.1);scene.add(core);
+const coreBase=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.15,.45,8),mats.gold);coreBase.position.y=-.8;core.add(coreBase);
+const coreGem=new THREE.Mesh(new THREE.OctahedronGeometry(.72,0),mats.crystal);coreGem.position.y=.05;coreGem.castShadow=true;core.add(coreGem);
+const coreHalo=new THREE.Mesh(new THREE.TorusGeometry(1.08,.035,8,64),mats.blueLight);coreHalo.position.y=.05;coreHalo.rotation.x=Math.PI/2;core.add(coreHalo);
+const islandDecor=new THREE.Group();scene.add(islandDecor);
+for(let i=0;i<7;i++){const a=i*2.4;const g=new THREE.Group();g.position.set(Math.cos(a)*15,1+Math.sin(i*3)*.7,Math.sin(a)*15);const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1.1+(i%3)*.4,0),mats.edge);rock.scale.y=.65;g.add(rock);const grassTuft=new THREE.Mesh(new THREE.ConeGeometry(.4,1.4,5),mat(0x8eae91));grassTuft.position.y=1;g.add(grassTuft);islandDecor.add(g)}
+const hero=new THREE.Group();scene.add(hero);
+const body=new THREE.Group();hero.add(body);
+const torso=sphere(body,.42,mats.cloth,0,.95,0,[.82,1.12,.68]);
+const tunic= new THREE.Mesh(new THREE.ConeGeometry(.48,.7,7),mats.cloth);tunic.position.set(0,.72,0);tunic.rotation.x=Math.PI;body.add(tunic);
+const head=sphere(body,.32,mats.skin,0,1.62,0,[.95,1.02,.9]);
+const hair=sphere(body,.34,mats.dark,0,1.82,-.035,[1,.56,.95]);
+for(const side of [-1,1]){const ear=sphere(body,.12,mats.skin,side*.29,1.6,0,[.55,1,.6]);const eye=sphere(body,.035,mat(0x263b39),side*.115,1.66,.285);const boot=box(body,.25,.2,.38,mats.dark,side*.2,.16,.03);boot.rotation.x=-.06}
+const scarf=box(body,.72,.12,.16,mat(0xd5a36d),0,1.3,-.15);scarf.rotation.z=-.15;
+const arm=new THREE.Group();arm.position.set(.37,1.18,0);body.add(arm);
+const upper=sphere(arm,.13,mats.skin,0,-.12,.02,[.8,1.7,.8]);const fore=sphere(arm,.12,mats.skin,.02,-.38,.08,[.8,1.5,.8]);const hand=sphere(arm,.13,mats.skin,.03,-.57,.15);
+const sword=new THREE.Group();sword.position.set(.04,-.59,.18);arm.add(sword);sword.rotation.x=-.18;
+const bladeShape=new THREE.Shape();bladeShape.moveTo(-.12,0);bladeShape.lineTo(-.1,.95);bladeShape.lineTo(0,1.42);bladeShape.lineTo(.1,.95);bladeShape.lineTo(.12,0);bladeShape.close();
+const blade=new THREE.Mesh(new THREE.ExtrudeGeometry(bladeShape,{depth:.075,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.025,bevelThickness:.025}),mats.blue);blade.position.set(0,.12,0);blade.castShadow=true;sword.add(blade);
+const bladeLine=box(sword,.025,.9,.012,mats.blueLight,0,.67,.095);
+const guard=box(sword,.48,.1,.16,mats.gold,0,.13,.02);guard.rotation.z=-.08;
+const grip=box(sword,.13,.46,.13,mat(0x866849),0,-.16,.01);grip.rotation.z=-.08;
+for(let i=0;i<3;i++)box(sword,.15,.035,.145,mats.gold,0,-.12-i*.1,.015);
+const pommel=new THREE.Mesh(new THREE.OctahedronGeometry(.12),mats.gold);pommel.position.y=-.43;sword.add(pommel);
+const swordGlow=new THREE.PointLight(0x65dff6,1.1,3);swordGlow.position.set(0,.7,.2);sword.add(swordGlow);
+const slashArc=new THREE.Mesh(new THREE.TorusGeometry(1.6,.055,8,48,Math.PI*1.25),new THREE.MeshBasicMaterial({color:0x9ff5ff,transparent:true,opacity:0,depthWrite:false}));slashArc.rotation.x=Math.PI/2;slashArc.position.set(0,1.05,-.3);hero.add(slashArc);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.58,24),new THREE.MeshBasicMaterial({color:0x314a3d,transparent:true,opacity:.18}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-.11;hero.add(shadow);
+const clock=new THREE.Clock();let active=false,ended=false,wave=0,energy=0,lives=5,combo=0,comboUntil=0,attackUntil=0,attackCooldown=0,dashUntil=0,dashCooldown=0,invulnUntil=0,lastDamage=0,spawnQueue=[],enemies=[],particles=[],floaters=[],keys={},moveVector=new THREE.Vector2(),lastTime=0,soundOn=false,audio=null,screenShake=0;
+const $=id=>document.getElementById(id);
+function hud(){ $('wave').textContent=wave?wave+' / 3':'準備中';$('energy').textContent=String(energy);$('life').textContent='♥ '.repeat(lives).trim()||'—';$('objective').textContent=ended?'星庭の門が開いた！':active?'闇のかたまりをすべて星に変えよう':'星庭の門が開くのを待っている';$('hint').textContent=active?'剣の間合いに入って斬る。敵が集まる前に動き続けよう。':'ちゅんちゅん丸を構えて、準備完了。'}
+function tone(f=520,d=.09,type='sine'){if(!soundOn)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audio=audio||new C();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+function show(title,html,button){$('msgTitle').textContent=title;$('msgText').innerHTML=html;$('start').textContent=button;$('message').classList.add('show')}
+function hide(){ $('message').classList.remove('show')}
+function makeEnemy(x,z,boss=false){const g=new THREE.Group();g.position.set(x,0,z);const size=boss?1.2:.58;const shell=new THREE.Mesh(new THREE.IcosahedronGeometry(size,1),boss?mat(0x5a486f,.35):mats.enemy);shell.position.y=size*.72;shell.scale.set(1,1.05,.92);shell.castShadow=true;g.add(shell);const belly=sphere(g,size*.54,mat(boss?0xa88acb:0x9583b7),0,size*.42,.15,[1,.75,.75]);const eyeMat=new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffb94e,emissiveIntensity:2});for(const s of [-1,1])sphere(g,size*.105,eyeMat,s*size*.25,size*.8,size*.72);const horn=new THREE.Mesh(new THREE.ConeGeometry(size*.16,size*.42,5),mats.enemyGlow);horn.position.set(0,size*1.55,0);g.add(horn);const aura=new THREE.Mesh(new THREE.TorusGeometry(size*.8,.035,6,24),new THREE.MeshBasicMaterial({color:boss?0xffc77a:0xb9a5ff,transparent:true,opacity:.65}));aura.rotation.x=Math.PI/2;aura.position.y=.08;g.add(aura);scene.add(g);return{group:g,hp:boss?7:1,maxHp:boss?7:1,speed:boss?1.05:1.35,boss,phase:Math.random()*6,hitFlash:0}}
+function startWave(n){wave=n;const count=[4,6,1][n-1];spawnQueue=[];for(let i=0;i<count;i++){const a=(i/count)*Math.PI*2+.35;const r=8.2;spawnQueue.push({x:Math.cos(a)*r,z:Math.sin(a)*r,boss:n===3})}if(n===3){spawnQueue=[{x:0,z:-8.5,boss:true}]};for(const p of spawnQueue.splice(0)){setTimeout(()=>{if(!active||wave!==n)return;enemies.push(makeEnemy(p.x,p.z,p.boss));tone(p.boss?170:260,.12,'triangle')},350+enemies.length*320)}hud()}
+function startGame(){active=true;ended=false;wave=0;energy=0;lives=5;combo=0;for(const e of enemies)scene.remove(e.group);enemies=[];for(const p of particles)scene.remove(p.mesh);particles=[];hero.position.set(0,0,5);hero.rotation.y=Math.PI;arm.rotation.set(0,0,0);hide();startWave(1);hud()}
+function puff(position,color=0x9beaf2,count=12){for(let i=0;i<count;i++){const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(.07+Math.random()*.07,0),new THREE.MeshBasicMaterial({color,transparent:true,opacity:1}));mesh.position.copy(position);scene.add(mesh);const a=Math.random()*Math.PI*2,v=1+Math.random()*3;particles.push({mesh,vel:new THREE.Vector3(Math.cos(a)*v,Math.random()*3,Math.sin(a)*v),life:.55+Math.random()*.35,max:.9})}}
+function floatingText(position,text){const c=document.createElement('canvas');c.width=256;c.height=80;const x=c.getContext('2d');x.font='bold 42px sans-serif';x.textAlign='center';x.fillStyle='#fff6c8';x.strokeStyle='#536b62';x.lineWidth=5;x.strokeText(text,128,52);x.fillText(text,128,52);const tex=new THREE.CanvasTexture(c);const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));m.position.copy(position);m.scale.set(1.5,.48,1);scene.add(m);floaters.push({mesh:m,life:.9})}
+function slash(){if(!active||ended||performance.now()<attackCooldown)return;const now=performance.now();attackCooldown=now+390;attackUntil=now+300;arm.rotation.x=-1.05;slashArc.material.opacity=.9;slashArc.scale.setScalar(1);tone(610,.08,'triangle');const forward=new THREE.Vector3(0,0,-1).applyQuaternion(hero.quaternion);let hit=0;for(const e of enemies){const delta=e.group.position.clone().sub(hero.position);const dist=delta.length();delta.normalize();const dot=forward.dot(delta);if(dist<3.35&&dot>.05){e.hp--;e.hitFlash=now+150;hit++;puff(e.group.position.clone().add(new THREE.Vector3(0,.9,0)),e.boss?0xffd58b:0x9beaf2,e.boss?10:16);e.group.position.add(forward.clone().multiplyScalar(e.boss?.35:.65));if(e.hp<=0){energy+=e.boss?5:1;combo=now<comboUntil?combo+1:1;comboUntil=now+1800;floatingText(e.group.position.clone().add(new THREE.Vector3(0,1.8,0)),combo>1?'+'+combo+' COMBO':'+'+(e.boss?5:1));puff(e.group.position.clone().add(new THREE.Vector3(0,.6,0)),e.boss?0xffd17c:0xb6a2ff,e.boss?42:22);scene.remove(e.group);e.dead=true;tone(e.boss?880:760,.11,'sine')}}}enemies=enemies.filter(e=>!e.dead);if(hit){screenShake=Math.min(.18,screenShake+.08);tone(850,.07,'sine');hud()}if(enemies.length===0&&spawnQueue.length===0){if(wave<3){active=false;setTimeout(()=>{if(ended)return;active=true;startWave(wave+1)},950)}else{active=false;ended=true;hud();show('星庭に、光が戻った！','ちゅんちゅん丸の大活躍で、3つのウェーブを突破！<br>集めたエネルギー：'+energy+'<br><br>星庭の空に、また星が輝きはじめた。','もう一度あそぶ')}}}
+function dash(){if(!active||performance.now()<dashCooldown)return;dashCooldown=performance.now()+1050;dashUntil=performance.now()+170;invulnUntil=performance.now()+260;tone(330,.08,'sawtooth')}
+function moveInput(){let x=0,z=0;if(keys.ArrowLeft||keys.a||keys.A)x-=1;if(keys.ArrowRight||keys.d||keys.D)x+=1;if(keys.ArrowUp||keys.w||keys.W)z-=1;if(keys.ArrowDown||keys.s||keys.S)z+=1;x+=moveVector.x;z+=moveVector.y;const v=new THREE.Vector3(x,0,z);if(v.lengthSq()>1)v.normalize();return v}
+function update(dt,now){const input=moveInput();if(active){const speed=performance.now()<dashUntil?15:6.2;if(input.lengthSq()>.01){hero.position.addScaledVector(input,speed*dt);hero.rotation.y=Math.atan2(input.x,input.z)+Math.PI;body.position.y=Math.sin(now*.012)*.035}else body.position.y=Math.sin(now*.003)*.018;hero.position.x=THREE.MathUtils.clamp(hero.position.x,-9.8,9.8);hero.position.z=THREE.MathUtils.clamp(hero.position.z,-9.8,9.8);
+if(now>attackUntil){arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,0,12,dt);slashArc.material.opacity=THREE.MathUtils.damp(slashArc.material.opacity,0,10,dt)}else{const t=1-(attackUntil-now)/300;arm.rotation.x=-1.05+Math.sin(t*Math.PI)*1.9;slashArc.rotation.z=-.9+t*1.8;slashArc.material.opacity=Math.sin(t*Math.PI)*.85}
+for(const e of enemies){const ep=e.group.position;const dir=hero.position.clone().sub(ep);const d=dir.length();if(d>1.25){dir.normalize();ep.addScaledVector(dir,e.speed*dt*(e.boss?1:1));e.group.rotation.y=Math.atan2(dir.x,dir.z)}e.group.position.y=Math.sin(now*.004+e.phase)*.1;e.group.rotation.z=Math.sin(now*.003+e.phase)*.06;if(e.hitFlash>now)e.group.scale.setScalar(1.12);else e.group.scale.setScalar(1);if(d<1.45&&now>lastDamage&&now>invulnUntil){lives--;lastDamage=now+850;invulnUntil=now+900;screenShake=.2;puff(hero.position.clone().add(new THREE.Vector3(0,1,0)),0xffc5a8,14);tone(140,.18,'sawtooth');hud();if(lives<=0){active=false;show('ちょっと休憩！','闇のかたまりに押し切られちゃった。<br>ちゅんちゅん丸の振り方と、ダッシュのタイミングを変えて再挑戦！','もう一度挑戦')}}}
 }
-function showMessage(title,html,button){el('msgTitle').textContent=title;el('msgText').innerHTML=html;el('start').textContent=button;el('message').classList.add('show')}
-function hideMessage(){el('message').classList.remove('show')}
-function updateHUD(){
- const n=stars.filter(s=>s.taken).length;
- el('stage').textContent=(levelIndex+1)+' / '+levels.length;
- el('stars').textContent=n+' / '+stars.length;
- el('crystals').textContent=crystals.filter(c=>c.lit).length+' / '+crystals.length;
- el('hearts').textContent='♥ '.repeat(hearts).trim()||'—';
- el('objective').textContent=!crystals.every(c=>c.lit)?'結晶を目覚めさせよう　'+crystals.filter(c=>c.lit).length+' / '+crystals.length:n===stars.length?'扉が開いた！庭の奥へ進もう':n+' / '+stars.length+'　星を集めよう';
- el('hint').textContent=!crystals.every(c=>c.lit)?'結晶の正面に立ち、ちゅんちゅん丸を振ろう。':n<stars.length?'星を集めて、奥の扉を目指そう。':'扉が開いた！庭の一番奥へ。';
+for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.mesh.position.addScaledVector(p.vel,dt);p.vel.y-=5*dt;p.life-=dt;p.mesh.material.opacity=Math.max(0,p.life/p.max);p.mesh.scale.setScalar(Math.max(.01,p.life/p.max));if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();particles.splice(i,1)}}
+for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.mesh.position.y+=dt*.55;f.life-=dt;f.mesh.material.opacity=Math.max(0,f.life);if(f.life<=0){scene.remove(f.mesh);f.mesh.material.map.dispose();f.mesh.material.dispose();floaters.splice(i,1)}}
+coreGem.rotation.y+=dt*.6;coreGem.rotation.x+=dt*.35;coreHalo.rotation.z+=dt*.55;core.position.y=1.05+Math.sin(now*.0015)*.12;
+const target=new THREE.Vector3(hero.position.x*.55,2.25,hero.position.z+5.6);camera.position.lerp(target,.085);camera.lookAt(hero.position.x*.25,1.05,hero.position.z-1.4);
+if(screenShake>0){camera.position.x+=(Math.random()-.5)*screenShake;camera.position.y+=(Math.random()-.5)*screenShake;screenShake=Math.max(0,screenShake-dt*.7)}
 }
-function gateAt(x,y){return gates.find(g=>g.x===x&&g.y===y&&!g.open)}
-function blocked(x,y){return x<=0||y<=0||x>=W-1||y>=H-1||walls.some(a=>a.x===x&&a.y===y)||!!gateAt(x,y)||crystals.some(c=>!c.lit&&c.x===x&&c.y===y)}
-function burst(x,y,color,count=14){for(let i=0;i<count;i++){const a=Math.random()*TAU,v=.7+Math.random()*2.8;particles.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,life:25+Math.random()*24,max:49,color,size:1.5+Math.random()*3})}}
-function collect(){if(!crystals.every(c=>c.lit))return;for(const s of stars)if(!s.taken&&s.x===player.x&&s.y===player.y){s.taken=true;const p=pos(s.x,s.y);burst(p.x,p.y,'#e9bb62',22);playJingle('star');updateHUD();if(stars.every(a=>a.taken)){el('hint').textContent='全部集まった！出口の扉が光り始めた。'}}}
-function move(dir){
- if(!started||won||stageCleared||performance.now()-lastMove<105)return;
- lastMove=performance.now();const v={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];player.dir=dir;
- const nx=player.x+v[0],ny=player.y+v[1];
- if(!blocked(nx,ny)){player.x=nx;player.y=ny;player.step++;collect();checkDoor()}
-}
-function checkDoor(){if(player.x===door.x&&player.y===door.y&&stars.every(s=>s.taken)){stageCleared=true;burst(pos(door.x,door.y).x,pos(door.x,door.y).y,'#fff0b0',45);playJingle('clear');if(levelIndex===levels.length-1){won=true;showMessage('星の庭に光が戻った！','3つの庭をめぐる冒険、これにて大成功。<br>ちゅんちゅん丸の伝説は、まだまだ続く……かも。','もう一度冒険する')}else showMessage('この庭をクリア！','集めた星が次の庭への道を照らしている。<br>ちゅんちゅん丸と一緒に、もう少し先へ。','次の庭へ')}}
-function attack(){
- if(!started||won||stageCleared||performance.now()<swingUntil-90)return;
- const v={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[player.dir],tx=player.x+v[0],ty=player.y+v[1];swingUntil=performance.now()+330;
- let changed=false;
- const crystalIndex=crystals.findIndex(c=>!c.lit&&c.x===tx&&c.y===ty);
- if(crystalIndex>=0){const crystal=crystals[crystalIndex];crystal.lit=true;changed=true;const p=pos(crystal.x,crystal.y);burst(p.x,p.y,'#b7e8d2',32);playJingle('crystal');const gate=gates[crystalIndex];if(gate&&!gate.open){gate.open=true;const q=pos(gate.x,gate.y);burst(q.x,q.y,'#a7c995',24)}if(crystals.every(c=>c.lit)){el('hint').textContent='すべての結晶が目覚めた！星を集めに行こう。';collect()}}
- for(const m of moths){if(m.stun<=performance.now()&&Math.abs(m.x-tx)+Math.abs(m.y-ty)<=1){m.stun=performance.now()+1900;changed=true;const p=pos(m.x,m.y);burst(p.x,p.y,'#e7d8f2',20);playTone(660,.09,'triangle')}}
- if(changed){updateHUD();el('hint').textContent=crystals.every(c=>c.lit)?'すべての結晶が目覚めた！星を集めに行こう。':'ちゅんちゅん丸の力で、ツタの道が開いた！'}
-}
-function enemyUpdate(now){
- if(now-lastMothMove<760)return;lastMothMove=now;
- for(const m of moths){
-  if(m.stun>now){continue}
-  const dx=player.x-m.x,dy=player.y-m.y;
-  const choices=Math.abs(dx)>Math.abs(dy)?[[Math.sign(dx),0],[0,Math.sign(dy)]]:[[0,Math.sign(dy)],[Math.sign(dx),0]];
-  for(const [sx,sy] of choices){if(!sx&&!sy)continue;const nx=m.x+sx,ny=m.y+sy;if(!blocked(nx,ny)&&!moths.some(o=>o!==m&&o.x===nx&&o.y===ny)&&!(player.x===nx&&player.y===ny)){m.x=nx;m.y=ny;break}}
- }
-}
-function hitPlayer(now){if(now<invulnerableUntil||!started)return;const m=moths.find(o=>o.stun<=now&&o.x===player.x&&o.y===player.y);if(!m)return;hearts--;invulnerableUntil=now+1350;const p=pos(player.x,player.y);burst(p.x,p.y,'#e5c4bc',18);playJingle('hit');player.x=1;player.y=1;player.drawX=1;player.drawY=1;updateHUD();if(hearts<=0){started=false;showMessage('ひと休みしよう','庭の精にびっくりさせられちゃった。<br>ハートが戻ったら、もう一度挑戦！','この庭から再挑戦')}}
-function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
-function tile(x,y,now){
- const px=x*S,py=y*S;
- ctx.fillStyle=(x+y)%2?level.grass1:level.grass2;ctx.fillRect(px,py,S,S);
- ctx.strokeStyle='#ffffff20';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,S-1,S-1);
- const seed=(x*17+y*31+levelIndex*19)%23;
- if(seed<3){ctx.strokeStyle='#9fb99a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(px+17,py+38);ctx.lineTo(px+13,py+28);ctx.moveTo(px+17,py+38);ctx.lineTo(px+22,py+26);ctx.stroke()}
-}
-function drawWall(w){
- const x=w.x*S,y=w.y*S;ctx.fillStyle='#00000012';roundRect(x+4,y+8,S-8,S-10,8);ctx.fillStyle=level.wall;roundRect(x+3,y+3,S-6,S-9,8);ctx.fillStyle='#ffffff28';roundRect(x+8,y+7,S-16,8,4);ctx.fillStyle='#596d58';ctx.fillRect(x+9,y+S-13,S-18,4);
- for(let i=0;i<3;i++){ctx.fillStyle=i%2?'#9caf91':'#a8b99c';ctx.beginPath();ctx.arc(x+14+i*15,y+24+(i%2)*5,9,0,TAU);ctx.fill()}
-}
-function drawGate(g,now){
- const x=g.x*S,y=g.y*S;if(g.open){ctx.fillStyle='#a9c59c55';ctx.fillRect(x+4,y+4,S-8,S-8);for(let i=0;i<4;i++){ctx.strokeStyle='#8ba981aa';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+12+i*11,y+30+Math.sin(now/260+i)*4,5,0,TAU);ctx.stroke()}return}
- ctx.save();ctx.strokeStyle='#557d55';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+9,y+51);ctx.bezierCurveTo(x+1,y+32,x+57,y+34,x+49,y+7);ctx.stroke();
- for(let i=0;i<5;i++){const lx=x+10+i*9,ly=y+37-Math.sin(i*.9)*18;ctx.fillStyle=i%2?'#86a873':'#739b69';ctx.beginPath();ctx.ellipse(lx,ly,8,4,-.65,0,TAU);ctx.fill()}
- ctx.fillStyle='#e6d6a4';ctx.beginPath();ctx.arc(x+30,y+28,3+Math.sin(now/150)*1.2,0,TAU);ctx.fill();ctx.restore()
-}
-function drawFlower(f,now){
- const x=(f.x+.5)*S,y=(f.y+.5)*S;ctx.save();ctx.translate(x,y);ctx.fillStyle='#9bb78e';ctx.beginPath();ctx.ellipse(0,8,11,5,-.4,0,TAU);ctx.fill();const petal=f.kind===0?'#f4e7d5':f.kind===1?'#e9d9e9':'#f1dfb4';for(let i=0;i<5;i++){const a=i*TAU/5;ctx.fillStyle=petal;ctx.beginPath();ctx.arc(Math.cos(a)*6,Math.sin(a)*6,4,0,TAU);ctx.fill()}ctx.fillStyle='#c9a45d';ctx.beginPath();ctx.arc(0,0,3,0,TAU);ctx.fill();ctx.restore()
-}
-function drawCrystal(c,now){
- const p=pos(c.x,c.y);ctx.save();ctx.translate(p.x,p.y);const pulse=1+Math.sin(now/240+c.id)*.08;ctx.scale(pulse,pulse);ctx.shadowColor='#a8e1d0';ctx.shadowBlur=c.lit?4:24;ctx.fillStyle=c.lit?'#b7d0be':'#aee2d2';ctx.beginPath();ctx.moveTo(0,-21);ctx.lineTo(14,-4);ctx.lineTo(8,17);ctx.lineTo(-8,17);ctx.lineTo(-14,-4);ctx.closePath();ctx.fill();ctx.strokeStyle='#f8fff5';ctx.lineWidth=2;ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#ffffff88';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(4,-2);ctx.lineTo(0,8);ctx.closePath();ctx.fill();if(c.lit){ctx.globalAlpha=.4;ctx.strokeStyle='#e9fff2';ctx.beginPath();ctx.arc(0,0,26,0,TAU);ctx.stroke()}ctx.restore()
-}
-function drawStar(s,now){
- if(s.taken)return;const p=pos(s.x,s.y);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(now/1700);ctx.shadowColor='#e7bd5b';ctx.shadowBlur=18;ctx.fillStyle='#f4ce78';ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?7:17;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.strokeStyle='#fff5d5';ctx.lineWidth=1.5;ctx.stroke();ctx.restore()
-}
-function drawDoor(now){
- const p=pos(door.x,door.y),open=stars.every(s=>s.taken);ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='#00000018';roundRect(-24,19,48,9,4);ctx.fillStyle='#8b816c';roundRect(-22,-26,44,53,6);ctx.fillStyle=open?'#e7d8ae':'#b8b7a7';roundRect(-17,-21,34,47,4);ctx.fillStyle='#827c69';roundRect(-12,-16,24,42,3);ctx.fillStyle=open?'#fff0b0':'#8d9585';roundRect(-9,-13,18,36,2);ctx.fillStyle='#d2ae67';ctx.beginPath();ctx.arc(6,3,3,0,TAU);ctx.fill();if(open){ctx.shadowColor='#fff0ad';ctx.shadowBlur=25;ctx.strokeStyle='#fff4c7';ctx.lineWidth=2;ctx.strokeRect(-25,-29,50,59);ctx.globalAlpha=.4+Math.sin(now/170)*.25;ctx.fillStyle='#fff5c7';ctx.beginPath();ctx.arc(0,-22,3,0,TAU);ctx.fill()}ctx.restore()
-}
-function drawMoth(m,now){
- if(m.stun>now)return;const p=pos(m.x,m.y),flap=Math.sin(now/65+m.phase)*5;ctx.save();ctx.translate(p.x,p.y-3);ctx.fillStyle='#0000001b';ctx.beginPath();ctx.ellipse(0,18,15,5,0,0,TAU);ctx.fill();ctx.fillStyle='#c9b9d9';ctx.beginPath();ctx.ellipse(-8,-2,9,13,-.45,0,TAU);ctx.ellipse(8,-2,9,13,.45,0,TAU);ctx.fill();ctx.fillStyle='#eee5f0';ctx.beginPath();ctx.ellipse(-8,-2,5,9,-.45,0,TAU);ctx.ellipse(8,-2,5,9,.45,0,TAU);ctx.fill();ctx.fillStyle='#75677f';ctx.beginPath();ctx.ellipse(0,1,5,10,0,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-2,-2,1.5,0,TAU);ctx.arc(2,-2,1.5,0,TAU);ctx.fill();ctx.strokeStyle='#75677f';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-2,-8);ctx.quadraticCurveTo(-8,-16-flap, -10,-14-flap);ctx.moveTo(2,-8);ctx.quadraticCurveTo(8,-16-flap,10,-14-flap);ctx.stroke();ctx.restore()
-}
-function drawPlayer(now){
- const p=player; p.drawX+=(p.x-p.drawX)*.32;p.drawY+=(p.y-p.drawY)*.32;const px=(p.drawX+.5)*S,py=(p.drawY+.5)*S;
- ctx.save();ctx.translate(px,py);ctx.fillStyle='#00000020';ctx.beginPath();ctx.ellipse(0,19,17,7,0,0,TAU);ctx.fill();
- if(now<invulnerableUntil&&Math.floor(now/90)%2===0)ctx.globalAlpha=.35;
- // small adventurer
- ctx.fillStyle='#657c68';roundRect(-13,-17,26,31,9);ctx.fillStyle='#879d80';roundRect(-10,-13,20,17,7);
- ctx.fillStyle='#f1e4ce';ctx.beginPath();ctx.arc(0,-22,14,0,TAU);ctx.fill();
- ctx.fillStyle='#d5b89b';ctx.beginPath();ctx.moveTo(-9,-31);ctx.lineTo(-15,-43);ctx.lineTo(-3,-36);ctx.fill();ctx.beginPath();ctx.moveTo(9,-31);ctx.lineTo(15,-43);ctx.lineTo(3,-36);ctx.fill();
- ctx.fillStyle='#383d34';ctx.beginPath();ctx.arc(-5,-23,2,0,TAU);ctx.arc(5,-23,2,0,TAU);ctx.fill();
- ctx.strokeStyle='#a97864';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,-17,4,.2,Math.PI-.2);ctx.stroke();
- // Chunchunmaru: blue toy blade, gold guard and wrapped grip
- const angles={up:-Math.PI/2,down:Math.PI/2,left:Math.PI,right:0};let a=angles[p.dir],swing=now<swingUntil;
- ctx.save();ctx.translate(8,0);ctx.rotate(a+(swing?Math.sin((swingUntil-now)/330*Math.PI)*.95:0));
- if(swing){ctx.strokeStyle='#9edce5aa';ctx.lineWidth=4;ctx.beginPath();ctx.arc(8,0,39,-.85,.85);ctx.stroke()}
- ctx.lineCap='round';ctx.strokeStyle='#6c9eaf';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(18,0);ctx.stroke();
- ctx.strokeStyle='#e2bd70';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(17,-7);ctx.lineTo(17,7);ctx.stroke();
- ctx.strokeStyle='#a8e2ee';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(19,0);ctx.lineTo(39,0);ctx.stroke();
- ctx.strokeStyle='#e8fbff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(22,-1);ctx.lineTo(36,-1);ctx.stroke();
- ctx.fillStyle='#d6ad69';ctx.beginPath();ctx.arc(7,0,3,0,TAU);ctx.fill();ctx.restore();ctx.restore()
-}
-function draw(now){
- ambient=now;ctx.clearRect(0,0,960,660);const grad=ctx.createLinearGradient(0,0,960,660);grad.addColorStop(0,level.sky);grad.addColorStop(1,level.grass2);ctx.fillStyle=grad;ctx.fillRect(0,0,960,660);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++)tile(x,y,now);
- // winding pale garden paths
- ctx.fillStyle=level.path+'55';for(const [x,y,w,h] of [[1,1,4,1],[4,1,1,3],[4,3,5,1],[8,3,1,3],[8,5,5,1],[12,5,1,4],[12,9,3,1]])ctx.fillRect(x*S,y*S,w*S,h*S);
- for(const f of flowers)drawFlower(f,now);
- for(const w of walls)drawWall(w);
- for(const g of gates)drawGate(g,now);
- for(const c of crystals)drawCrystal(c,now);
- for(const s of stars)drawStar(s,now);
- drawDoor(now);
- for(const m of moths)drawMoth(m,now);
- drawPlayer(now);
- for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.dx;p.y+=p.dy;p.dx*=.975;p.dy=p.dy*.975+.025;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,TAU);ctx.fill();if(p.life<=0)particles.splice(i,1)}ctx.globalAlpha=1;
-}
-function loop(now){if(started&&!won&&!stageCleared){enemyUpdate(now);hitPlayer(now)}draw(now);requestAnimationFrame(loop)}
-function stopMove(){if(moveTimer){clearInterval(moveTimer);moveTimer=null}heldDirection=null}
-function beginMove(dir){stopMove();heldDirection=dir;move(dir);moveTimer=setInterval(()=>{if(heldDirection)move(heldDirection)},125)}
-document.querySelectorAll('[data-dir]').forEach(b=>{
- b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);beginMove(b.dataset.dir)});
- b.addEventListener('pointerup',stopMove);b.addEventListener('pointercancel',stopMove);b.addEventListener('lostpointercapture',stopMove);
-});
-el('swing').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
-window.addEventListener('keydown',e=>{
- const d={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'}[e.key];
- if(d){e.preventDefault();if(!heldDirection)beginMove(d)}
- if(e.code==='Space'){e.preventDefault();if(!e.repeat)attack()}
-});
-window.addEventListener('keyup',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','W','a','A','s','S','d','D'].includes(e.key))stopMove()});
-window.addEventListener('blur',stopMove);
-el('start').addEventListener('click',()=>{
- if(won){makeLevel(0);started=true;hideMessage();return}
- if(stageCleared){if(levelIndex<levels.length-1){makeLevel(levelIndex+1);started=true;hideMessage()}else{makeLevel(0);started=true;hideMessage()}return}
- if(hearts<=0){makeLevel(levelIndex);started=true;hideMessage();return}
- started=true;hideMessage();
-});
-el('restart').addEventListener('click',()=>{makeLevel(levelIndex);started=true;hideMessage()});
-el('sound').addEventListener('click',()=>{soundOn=!soundOn;el('sound').textContent=soundOn?'音 ON':'音 OFF';el('sound').setAttribute('aria-pressed',String(soundOn));if(soundOn)playTone(660,.12,'sine')});
-makeLevel(0);requestAnimationFrame(loop);
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.035),now=performance.now();update(dt,now);renderer.render(scene,camera)}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight)}
+addEventListener('resize',resize);
+addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.code==='Space'&&!e.repeat)slash();if(e.key==='Shift'&&!e.repeat)dash()},{passive:false});
+addEventListener('keyup',e=>{keys[e.key]=false});
+addEventListener('blur',()=>{keys={};moveVector.set(0,0)});
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)slash()});
+$('attack').addEventListener('pointerdown',e=>{e.preventDefault();slash()});
+$('dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});
+let padPointers=new Map();document.querySelectorAll('[data-dir]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);padPointers.set(e.pointerId,b.dataset.dir);updatePad()});const end=e=>{padPointers.delete(e.pointerId);updatePad()};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end)});
+function updatePad(){let x=0,y=0;for(const d of padPointers.values()){if(d==='left')x-=1;if(d==='right')x+=1;if(d==='up')y-=1;if(d==='down')y+=1}moveVector.set(x,y);if(moveVector.lengthSq()>1)moveVector.normalize()}
+$('start').addEventListener('click',startGame);
+$('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'音 ON':'音 OFF';if(soundOn)tone(660,.1)});
+hero.position.set(0,0,5);hero.rotation.y=Math.PI;hud();frame();
 })();
 </script>
 </body>
