@@ -106,18 +106,81 @@ function hud(){ $('wave').textContent=wave?wave+' / 3':'準備中';$('energy').t
 function tone(f=520,d=.09,type='sine'){if(!soundOn)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audio=audio||new C();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
 function show(title,html,button){$('msgTitle').textContent=title;$('msgText').innerHTML=html;$('start').textContent=button;$('message').classList.add('show')}
 function hide(){ $('message').classList.remove('show')}
-function makeEnemy(x,z,boss=false){const g=new THREE.Group();g.position.set(x,0,z);const size=boss?1.2:.58;const shell=new THREE.Mesh(new THREE.IcosahedronGeometry(size,1),boss?mat(0x5a486f,.35):mats.enemy);shell.position.y=size*.72;shell.scale.set(1,1.05,.92);shell.castShadow=true;g.add(shell);const belly=sphere(g,size*.54,mat(boss?0xa88acb:0x9583b7),0,size*.42,.15,[1,.75,.75]);const eyeMat=new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffb94e,emissiveIntensity:2});for(const s of [-1,1])sphere(g,size*.105,eyeMat,s*size*.25,size*.8,size*.72);const horn=new THREE.Mesh(new THREE.ConeGeometry(size*.16,size*.42,5),mats.enemyGlow);horn.position.set(0,size*1.55,0);g.add(horn);const aura=new THREE.Mesh(new THREE.TorusGeometry(size*.8,.035,6,24),new THREE.MeshBasicMaterial({color:boss?0xffc77a:0xb9a5ff,transparent:true,opacity:.65}));aura.rotation.x=Math.PI/2;aura.position.y=.08;g.add(aura);scene.add(g);return{group:g,hp:boss?7:1,maxHp:boss?7:1,speed:boss?1.05:1.35,boss,phase:Math.random()*6,hitFlash:0}}
-function startWave(n){wave=n;const token=runId;const count=[4,6,1][n-1];spawnQueue=[];for(let i=0;i<count;i++){const a=(i/count)*Math.PI*2+.35;const r=8.2;spawnQueue.push({x:Math.cos(a)*r,z:Math.sin(a)*r,boss:n===3})}if(n===3)spawnQueue=[{x:0,z:-8.5,boss:true}];const next=()=>{if(!active||wave!==n||runId!==token||!spawnQueue.length)return;const p=spawnQueue.shift();enemies.push(makeEnemy(p.x,p.z,p.boss));tone(p.boss?170:260,.12,'triangle');if(spawnQueue.length)spawnTimer=setTimeout(next,650)};next();hud()}
+function makeEnemy(x,z,boss=false){
+ const g=new THREE.Group();g.position.set(x,0,z);
+ const k=boss?1.62:1;
+ const shellMat=mat(boss?0x3d344f:0x514866,.38,.18);
+ const plateMat=mat(boss?0x716080:0x786b91,.3,.32);
+ const darkMat=mat(0x292536,.58,.12);
+ const glowMat=new THREE.MeshStandardMaterial({color:boss?0xffc0a0:0xffd7a0,emissive:boss?0xff542f:0xffa13b,emissiveIntensity:boss?3.2:2.1});
+ const coreMat=new THREE.MeshStandardMaterial({color:boss?0xffb17a:0xc5a5ff,emissive:boss?0xff542f:0x9772ff,emissiveIntensity:boss?2.7:1.7,metalness:.25,roughness:.2});
+ const visual=new THREE.Group();visual.scale.setScalar(k);g.add(visual);
+ // ひとつの種族「宵喰い」。丸い胴体に仮面、角、装甲、爪を重ねた造形。
+ sphere(visual,.48,shellMat,0,.83,0,[.88,1.05,.78]);
+ sphere(visual,.37,plateMat,0,1.22,-.015,[.9,.72,.78]);
+ sphere(visual,.25,darkMat,0,1.39,.115,[1,.72,.55]);
+ // 額の結晶と顔の発光眼
+ const brow=box(visual,.52,.12,.12,plateMat,0,1.55,.22);brow.rotation.z=.08;
+ for(const side of [-1,1]){
+  sphere(visual,.085,glowMat,side*.145,1.39,.315,[1,.82,.48]);
+  sphere(visual,.026,mats.white,side*.145,1.4,.35);
+  const cheek=sphere(visual,.18,plateMat,side*.34,1.16,.13,[.72,.55,.5]);cheek.rotation.z=side*-.22;
+  const shoulder=sphere(visual,.23,shellMat,side*.48,.94,0,[.85,.8,.8]);shoulder.rotation.z=side*.22;
+  const arm=new THREE.Group();arm.position.set(side*.48,.9,0);visual.add(arm);
+  sphere(arm,.13,plateMat,side*.06,-.19,.02,[.8,1.5,.8]);
+  sphere(arm,.12,darkMat,side*.1,-.39,.1,[.8,1.2,.7]);
+  for(let claw=0;claw<3;claw++){const c=new THREE.Mesh(new THREE.ConeGeometry(.045,.22,5),darkMat);c.position.set(side*(.06+claw*.055),-.56,.17);c.rotation.x=-.35;c.rotation.z=side*-.2;arm.add(c)}
+  const leg=sphere(visual,.17,darkMat,side*.22,.24,.02,[.8,1.1,1]);leg.rotation.z=side*-.12;
+  const foot=sphere(visual,.2,plateMat,side*.25,.1,.12,[1,.48,1.25]);
+  // 肩の外側に小さな棘を三枚
+  for(let j=0;j<3;j++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.09-j*.012,.28-j*.035,5),plateMat);spike.position.set(side*(.49+j*.045),1.12-j*.16,-.02-j*.09);spike.rotation.z=side*-.58;visual.add(spike)}
+ }
+ // 背中の棘と頭部の二本角
+ for(let j=0;j<4;j++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.11-j*.012,.42-j*.045,6),plateMat);spike.position.set((j-1.5)*.18,1.22-j*.07,-.34);spike.rotation.x=-.55;spike.rotation.z=(j-1.5)*.13;visual.add(spike)}
+ for(const side of [-1,1]){const horn=new THREE.Mesh(new THREE.ConeGeometry(.12,.48,7),boss?mats.gold:plateMat);horn.position.set(side*.23,1.72,.02);horn.rotation.z=side*-.34;visual.add(horn)}
+ // 胸の割れた装甲の奥に光る核
+ sphere(visual,.18,darkMat,0,.91,.385,[1,1,.35]);
+ const core=sphere(visual,.105,coreMat,0,.93,.43,[.78,1.2,.55]);
+ const bellyPlate=new THREE.Mesh(new THREE.ConeGeometry(.3,.38,6),plateMat);bellyPlate.position.set(0,.58,.22);bellyPlate.rotation.x=Math.PI;visual.add(bellyPlate);
+ // 足元を回る薄い魔力環
+ const aura=new THREE.Mesh(new THREE.TorusGeometry(boss?1.02:.72,.026,8,48),new THREE.MeshBasicMaterial({color:boss?0xff946f:0xb9a5ff,transparent:true,opacity:.58}));
+ aura.rotation.x=Math.PI/2;aura.position.y=.06;g.add(aura);
+ const warning=new THREE.Mesh(new THREE.TorusGeometry(boss?1.65:1,.055,8,48),new THREE.MeshBasicMaterial({color:0xff765f,transparent:true,opacity:0,depthWrite:false}));
+ warning.rotation.x=Math.PI/2;warning.position.y=.035;g.add(warning);
+ // ボスだけは背後に大きな三日月状の冠と浮遊結晶を持つ
+ const shards=[];
+ if(boss){
+  const crown=new THREE.Group();crown.position.set(0,2.18,-.08);visual.add(crown);
+  for(let j=0;j<7;j++){const a=-Math.PI*.82+j*(Math.PI*1.64/6);const h=.42+Math.sin(j/6*Math.PI)*.28;const spike=new THREE.Mesh(new THREE.ConeGeometry(.105,h,6),mats.gold);spike.position.set(Math.sin(a)*.48,h*.35,0);spike.rotation.z=-a; crown.add(spike)}
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(.68,.045,8,48),new THREE.MeshStandardMaterial({color:0xe2bd70,metalness:.65,roughness:.25,emissive:0x6e3b27,emissiveIntensity:.8}));halo.rotation.x=Math.PI/2;halo.position.y=.12;crown.add(halo);
+  for(let j=0;j<4;j++){const shard=new THREE.Mesh(new THREE.OctahedronGeometry(.17,1),coreMat);const a=j*Math.PI/2+.4;shard.position.set(Math.cos(a)*1.12,1.1+Math.sin(a*2)*.18,Math.sin(a)*.8);g.add(shard);shards.push(shard)}
+ }
+ scene.add(g);
+ return{group:g,visual,core,aura,warning,shards,hp:boss?14:2,maxHp:boss?14:2,speed:boss?.82:1.12,boss,phase:Math.random()*6,hitFlash:0,nextAttack:performance.now()+2600,windupUntil:0,chargeUntil:0,chargeTarget:null};
+}
+function startWave(n){wave=n;const token=runId;const count=[3,2,1][n-1];spawnQueue=[];for(let i=0;i<count;i++){const a=(i/count)*Math.PI*2+.35;const r=8.2;spawnQueue.push({x:Math.cos(a)*r,z:Math.sin(a)*r,boss:n===3})}if(n===3)spawnQueue=[{x:0,z:-8.5,boss:true}];const next=()=>{if(!active||wave!==n||runId!==token||!spawnQueue.length)return;const p=spawnQueue.shift();enemies.push(makeEnemy(p.x,p.z,p.boss));tone(p.boss?150:260,.16,'triangle');hud();if(spawnQueue.length)spawnTimer=setTimeout(next,950)};next();hud()}
 function disposeGroupGeometry(group){group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])if(!sharedMaterials.has(m))m.dispose()}});scene.remove(group)}
 function startGame(){document.querySelector('.game').classList.add('playing');runId++;if(spawnTimer)clearTimeout(spawnTimer);if(waveTimer)clearTimeout(waveTimer);spawnTimer=waveTimer=null;spawnQueue=[];active=true;ended=false;wave=0;energy=0;lives=5;combo=0;comboUntil=0;attackUntil=0;attackCooldown=0;dashUntil=0;dashCooldown=0;invulnUntil=0;lastDamage=0;screenShake=0;slashArc.material.opacity=0;keys={};moveVector.set(0,0);for(const e of enemies)disposeGroupGeometry(e.group);enemies=[];for(const p of particles){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose()}particles=[];for(const f of floaters){scene.remove(f.mesh);if(f.mesh.material.map)f.mesh.material.map.dispose();f.mesh.material.dispose()}floaters=[];hero.position.set(0,0,5);hero.rotation.y=Math.PI;arm.rotation.set(0,0,0);hide();startWave(1);hud()}
 function puff(position,color=0x9beaf2,count=12){for(let i=0;i<count;i++){const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(.07+Math.random()*.07,0),new THREE.MeshBasicMaterial({color,transparent:true,opacity:1}));mesh.position.copy(position);scene.add(mesh);const a=Math.random()*Math.PI*2,v=1+Math.random()*3;particles.push({mesh,vel:new THREE.Vector3(Math.cos(a)*v,Math.random()*3,Math.sin(a)*v),life:.55+Math.random()*.35,max:.9})}}
 function floatingText(position,text){const c=document.createElement('canvas');c.width=256;c.height=80;const x=c.getContext('2d');x.font='bold 42px sans-serif';x.textAlign='center';x.fillStyle='#fff6c8';x.strokeStyle='#536b62';x.lineWidth=5;x.strokeText(text,128,52);x.fillText(text,128,52);const tex=new THREE.CanvasTexture(c);const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));m.position.copy(position);m.scale.set(1.5,.48,1);scene.add(m);floaters.push({mesh:m,life:.9})}
-function slash(){if(!active||ended||performance.now()<attackCooldown)return;const now=performance.now();attackCooldown=now+390;attackUntil=now+300;arm.rotation.y=-1.15;slashArc.material.opacity=.9;slashArc.scale.setScalar(1);tone(610,.08,'triangle');const forward=new THREE.Vector3(0,0,-1).applyQuaternion(hero.quaternion);let hit=0;for(const e of enemies){const delta=e.group.position.clone().sub(hero.position);const dist=delta.length();delta.normalize();const dot=forward.dot(delta);if(dist<3.25&&dot>.22){e.hp--;e.hitFlash=now+150;hit++;puff(e.group.position.clone().add(new THREE.Vector3(0,.9,0)),e.boss?0xffd58b:0x9beaf2,e.boss?10:16);e.group.position.add(forward.clone().multiplyScalar(e.boss?.35:.65));if(e.hp<=0){energy+=e.boss?5:1;combo=now<comboUntil?combo+1:1;comboUntil=now+1800;floatingText(e.group.position.clone().add(new THREE.Vector3(0,1.8,0)),combo>1?'+'+combo+' COMBO':'+'+(e.boss?5:1));puff(e.group.position.clone().add(new THREE.Vector3(0,.6,0)),e.boss?0xffd17c:0xb6a2ff,e.boss?42:22);disposeGroupGeometry(e.group);e.dead=true;tone(e.boss?880:760,.11,'sine')}}}enemies=enemies.filter(e=>!e.dead);if(hit){screenShake=Math.min(.18,screenShake+.08);tone(850,.07,'sine');hud()}if(enemies.length===0&&spawnQueue.length===0){if(wave<3){active=false;const token=runId;waveTimer=setTimeout(()=>{if(ended||runId!==token)return;active=true;startWave(wave+1)},950)}else{active=false;ended=true;if(spawnTimer)clearTimeout(spawnTimer);hud();show('星庭に、光が戻った！','ちゅんちゅん丸の大活躍で、3つのウェーブを突破！<br>集めたエネルギー：'+energy+'<br><br>星庭の空に、また星が輝きはじめた。','もう一度あそぶ')}}}
+function slash(){if(!active||ended||performance.now()<attackCooldown)return;const now=performance.now();attackCooldown=now+390;attackUntil=now+300;arm.rotation.y=-1.15;slashArc.material.opacity=.9;slashArc.scale.setScalar(1);tone(610,.08,'triangle');const forward=new THREE.Vector3(0,0,-1).applyQuaternion(hero.quaternion);let hit=0;for(const e of enemies){const delta=e.group.position.clone().sub(hero.position);const dist=delta.length();delta.normalize();const dot=forward.dot(delta);if(dist<3.25&&dot>.22){e.hp--;e.hitFlash=now+150;hit++;puff(e.group.position.clone().add(new THREE.Vector3(0,.9,0)),e.boss?0xff946f:0x9beaf2,e.boss?18:12);e.group.position.add(forward.clone().multiplyScalar(e.boss?.18:.65));if(e.hp<=0){energy+=e.boss?8:2;combo=now<comboUntil?combo+1:1;comboUntil=now+1800;floatingText(e.group.position.clone().add(new THREE.Vector3(0,1.8,0)),combo>1?'+'+combo+' COMBO':'+'+(e.boss?8:2));puff(e.group.position.clone().add(new THREE.Vector3(0,.6,0)),e.boss?0xffd17c:0xb6a2ff,e.boss?42:22);disposeGroupGeometry(e.group);e.dead=true;tone(e.boss?880:760,.11,'sine')}}}enemies=enemies.filter(e=>!e.dead);if(hit){screenShake=Math.min(.18,screenShake+.08);tone(850,.07,'sine');hud()}if(enemies.length===0&&spawnQueue.length===0){if(wave<3){active=false;const token=runId;waveTimer=setTimeout(()=>{if(ended||runId!==token)return;active=true;startWave(wave+1)},950)}else{active=false;ended=true;if(spawnTimer)clearTimeout(spawnTimer);hud();show('星庭に、光が戻った！','ちゅんちゅん丸の大活躍で、二体の宵喰いと、宵喰いの王を撃破！<br>集めたエネルギー：'+energy+'<br><br>星庭の空に、また星が輝きはじめた。','もう一度あそぶ')}}}
 function dash(){if(!active||performance.now()<dashCooldown)return;dashCooldown=performance.now()+1050;dashUntil=performance.now()+170;invulnUntil=performance.now()+260;tone(330,.08,'sawtooth')}
 function moveInput(){let x=0,z=0;if(keys.ArrowLeft||keys.a||keys.A)x-=1;if(keys.ArrowRight||keys.d||keys.D)x+=1;if(keys.ArrowUp||keys.w||keys.W)z-=1;if(keys.ArrowDown||keys.s||keys.S)z+=1;x+=moveVector.x;z+=moveVector.y;const c=Math.cos(cameraYaw),sn=Math.sin(cameraYaw);const v=new THREE.Vector3(x*c-z*sn,0,-x*sn+z*c);if(v.lengthSq()>1)v.normalize();return v}
 function update(dt,now){const input=moveInput();if(active){const speed=performance.now()<dashUntil?15:6.2;if(input.lengthSq()>.01){hero.position.addScaledVector(input,speed*dt);hero.rotation.y=Math.atan2(input.x,input.z)+Math.PI;body.position.y=Math.sin(now*.012)*.035}else body.position.y=Math.sin(now*.003)*.018;const arenaRadius=Math.hypot(hero.position.x,hero.position.z);if(arenaRadius>9.7){hero.position.x*=9.7/arenaRadius;hero.position.z*=9.7/arenaRadius;}
 if(now>attackUntil){arm.rotation.y=THREE.MathUtils.damp(arm.rotation.y,0,12,dt);slashArc.material.opacity=THREE.MathUtils.damp(slashArc.material.opacity,0,10,dt)}else{const t=1-(attackUntil-now)/300;arm.rotation.y=-1.15+Math.sin(t*Math.PI)*2.3;slashArc.rotation.z=-.9+t*1.8;slashArc.material.opacity=Math.sin(t*Math.PI)*.85}
-for(const e of enemies){const ep=e.group.position;const dir=hero.position.clone().sub(ep);const d=dir.length();if(d>1.25){dir.normalize();ep.addScaledVector(dir,e.speed*dt*(e.boss?1:1));e.group.rotation.y=Math.atan2(dir.x,dir.z)}e.group.position.y=Math.sin(now*.004+e.phase)*.1;e.group.rotation.z=Math.sin(now*.003+e.phase)*.06;if(e.hitFlash>now)e.group.scale.setScalar(1.12);else e.group.scale.setScalar(1);if(d<1.45&&now>lastDamage&&now>invulnUntil){lives--;lastDamage=now+850;invulnUntil=now+900;screenShake=.2;puff(hero.position.clone().add(new THREE.Vector3(0,1,0)),0xffc5a8,14);tone(140,.18,'sawtooth');hud();if(lives<=0){active=false;runId++;if(spawnTimer)clearTimeout(spawnTimer);if(waveTimer)clearTimeout(waveTimer);spawnTimer=waveTimer=null;spawnQueue=[];hud();show('ちょっと休憩！','闇のかたまりに押し切られちゃった。<br>ちゅんちゅん丸の振り方と、ダッシュのタイミングを変えて再挑戦！','もう一度挑戦')}}}
+for(const e of enemies){const ep=e.group.position;let dir=hero.position.clone().sub(ep);let d=dir.length();let moveSpeed=e.speed;
+ if(e.boss){
+  if(!e.windupUntil&&now>e.nextAttack){e.windupUntil=now+850;e.nextAttack=now+4400;e.chargeTarget=hero.position.clone();e.warning.material.opacity=.9;tone(115,.28,'sawtooth')}
+  if(e.windupUntil){e.warning.material.opacity=.45+.4*Math.sin(now*.025);e.warning.scale.setScalar(1+.12*Math.sin(now*.025));if(now>=e.windupUntil){e.windupUntil=0;e.chargeUntil=now+680;e.warning.material.opacity=0;tone(75,.22,'triangle')}}
+  if(e.chargeUntil>now&&e.chargeTarget){dir=e.chargeTarget.clone().sub(ep);d=dir.length();moveSpeed=6.8}else if(e.chargeUntil&&now>=e.chargeUntil){e.chargeUntil=0}
+ }
+ if(d>1.15){dir.normalize();ep.addScaledVector(dir,moveSpeed*dt);e.group.rotation.y=Math.atan2(dir.x,dir.z)}
+ e.group.position.y=Math.sin(now*(e.boss?.003:.004)+e.phase)*(e.boss?.055:.085);
+ e.visual.rotation.z=Math.sin(now*.0025+e.phase)*(e.boss?.025:.055);
+ e.aura.rotation.z+=dt*(e.boss?1.25:1.8);e.core.scale.setScalar(1+.12*Math.sin(now*.012+e.phase));
+ if(e.shards)for(let j=0;j<e.shards.length;j++){const sh=e.shards[j];sh.rotation.x+=dt*1.3;sh.rotation.y+=dt*1.8;sh.position.y=1.1+Math.sin(now*.003+j)*.16}
+ e.group.scale.setScalar(e.hitFlash>now?1.08:1);
+ if(d<(e.boss?1.85:1.35)&&now>lastDamage&&now>invulnUntil){lives--;lastDamage=now+850;invulnUntil=now+900;screenShake=.2;puff(hero.position.clone().add(new THREE.Vector3(0,1,0)),0xffc5a8,14);tone(140,.18,'sawtooth');hud();if(lives<=0){active=false;runId++;if(spawnTimer)clearTimeout(spawnTimer);if(waveTimer)clearTimeout(waveTimer);spawnTimer=waveTimer=null;spawnQueue=[];hud();show('ちょっと休憩！','闇のかたまりに押し切られちゃった。<br>ちゅんちゅん丸の振り方と、ダッシュのタイミングを変えて再挑戦！','もう一度挑戦')}}}
 }
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.mesh.position.addScaledVector(p.vel,dt);p.vel.y-=5*dt;p.life-=dt;p.mesh.material.opacity=Math.max(0,p.life/p.max);p.mesh.scale.setScalar(Math.max(.01,p.life/p.max));if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();particles.splice(i,1)}}
 for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.mesh.position.y+=dt*.55;f.life-=dt;f.mesh.material.opacity=Math.max(0,f.life);if(f.life<=0){scene.remove(f.mesh);f.mesh.material.map.dispose();f.mesh.material.dispose();floaters.splice(i,1)}}
