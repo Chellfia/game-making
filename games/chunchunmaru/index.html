@@ -96,7 +96,7 @@ swordSphere(.071,swordGold,0,1.33,0,1,.75,1);
 for(const gy of [.99,1.06,1.13,1.20]){const band=new THREE.Mesh(new THREE.TorusGeometry(.062,.007,6,18),swordGold);band.rotation.x=Math.PI/2;band.position.set(0,gy-1.12,0);sword.add(band)}
 const collar=new THREE.Mesh(new THREE.TorusGeometry(.083,.009,6,20),swordGold);collar.rotation.x=Math.PI/2;collar.position.set(0,.76-1.12,0);sword.add(collar);
 // 手元を柄に合わせ、青い刀身がキャラクターの前方へ伸びる向きに構える。
-sword.position.set(.03,-.57,.15);sword.scale.setScalar(1.12);sword.rotation.set(Math.PI/2,0,0);
+sword.position.set(.03,-.57,.15);sword.scale.setScalar(1.12);sword.rotation.set(-Math.PI/2,0,0);
 const swordGlow=new THREE.PointLight(0x65dff6,1.1,3);swordGlow.position.set(0,.7,.2);sword.add(swordGlow);
 const slashArc=new THREE.Mesh(new THREE.TorusGeometry(1.6,.055,8,48,Math.PI*1.25),new THREE.MeshBasicMaterial({color:0x9ff5ff,transparent:true,opacity:0,depthWrite:false}));slashArc.rotation.x=0;slashArc.position.set(0,1.12,-.32);hero.add(slashArc);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.58,24),new THREE.MeshBasicMaterial({color:0x314a3d,transparent:true,opacity:.18}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-.11;hero.add(shadow);
