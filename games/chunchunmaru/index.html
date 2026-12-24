@@ -93,7 +93,7 @@ for(const e of enemies){const ep=e.group.position;const dir=hero.position.clone(
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.mesh.position.addScaledVector(p.vel,dt);p.vel.y-=5*dt;p.life-=dt;p.mesh.material.opacity=Math.max(0,p.life/p.max);p.mesh.scale.setScalar(Math.max(.01,p.life/p.max));if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();particles.splice(i,1)}}
 for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.mesh.position.y+=dt*.55;f.life-=dt;f.mesh.material.opacity=Math.max(0,f.life);if(f.life<=0){scene.remove(f.mesh);f.mesh.material.map.dispose();f.mesh.material.dispose();floaters.splice(i,1)}}
 coreGem.rotation.y+=dt*.6;coreGem.rotation.x+=dt*.35;coreHalo.rotation.z+=dt*.55;core.position.y=1.05+Math.sin(now*.0015)*.12;
-const target=new THREE.Vector3(hero.position.x*.55,2.25,hero.position.z+5.6);camera.position.lerp(target,.085);camera.lookAt(hero.position.x*.25,1.05,hero.position.z-1.4);
+const target=new THREE.Vector3(hero.position.x*.55,4.1,hero.position.z+6.2);camera.position.lerp(target,1-Math.exp(-5*dt));camera.lookAt(hero.position.x*.25,1.0,hero.position.z-1.2);
 if(screenShake>0){camera.position.x+=(Math.random()-.5)*screenShake;camera.position.y+=(Math.random()-.5)*screenShake;screenShake=Math.max(0,screenShake-dt*.7)}
 }
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.035),now=performance.now();update(dt,now);renderer.render(scene,camera)}
