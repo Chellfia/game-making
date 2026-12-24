@@ -22,12 +22,12 @@
 </div>
 <script type="module">
 const startButton=document.getElementById('start');
-let gameReady=false,startRequested=false;
+let gameReady=false,startRequested=false,launchGame=()=>{};
 startButton.disabled=false;
 startButton.textContent='3Dを読み込み中…';
 startButton.addEventListener('click',()=>{
   if(!gameReady){startRequested=true;startButton.textContent='準備中…';return;}
-  startGame();
+  launchGame();
 });
 function loadThree(url){
   return Promise.race([
@@ -124,7 +124,7 @@ $('attack').addEventListener('pointerdown',e=>{e.preventDefault();slash()});
 $('dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});
 let padPointers=new Map();document.querySelectorAll('[data-dir]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);padPointers.set(e.pointerId,b.dataset.dir);updatePad()});const end=e=>{padPointers.delete(e.pointerId);updatePad()};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end)});
 function updatePad(){let x=0,y=0;for(const d of padPointers.values()){if(d==='left')x-=1;if(d==='right')x+=1;if(d==='up')y-=1;if(d==='down')y+=1}moveVector.set(x,y);if(moveVector.lengthSq()>1)moveVector.normalize()}
-gameReady=true;startButton.disabled=false;startButton.textContent='冒険をはじめる';if(startRequested){startRequested=false;startGame();}
+launchGame=startGame;gameReady=true;startButton.disabled=false;startButton.textContent='冒険をはじめる';if(startRequested){startRequested=false;launchGame();}
 $('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'音 ON':'音 OFF';if(soundOn)tone(660,.1)});
 hero.position.set(0,0,5);hero.rotation.y=Math.PI;hud();frame();
 })();
