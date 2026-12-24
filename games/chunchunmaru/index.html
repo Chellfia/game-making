@@ -22,7 +22,7 @@
 </div>
 <script type="module">
 const startButton=document.getElementById('start');
-let gameReady=false,startRequested=false,launchGame=()=>{};
+let gameReady=false,startRequested=false,launchGame=()=>{},startupStage='3Dエンジン読み込み';
 startButton.disabled=false;
 startButton.textContent='3Dを読み込み中…';
 startButton.addEventListener('click',()=>{
@@ -38,12 +38,13 @@ function loadThree(url){
 loadThree('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js')
   .catch(()=>loadThree('https://unpkg.com/three@0.170.0/build/three.module.js'))
   .then(THREE=>{
+    startupStage='3Dシーン初期化';
 (()=>{
 'use strict';
 const canvas=document.getElementById('world');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xdce9e4);scene.fog=new THREE.Fog(0xdce9e4,18,42);
 const camera=new THREE.PerspectiveCamera(53,innerWidth/innerHeight,.1,100);camera.position.set(0,4.1,7.2);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+startupStage='WebGL初期化';const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const hemi=new THREE.HemisphereLight(0xf5fff5,0x81948b,2.1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1d6,3.2);sun.position.set(-6,12,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;scene.add(sun);
 const fill=new THREE.DirectionalLight(0xb8e5f3,1.15);fill.position.set(7,5,-8);scene.add(fill);
@@ -126,7 +127,7 @@ let padPointers=new Map();document.querySelectorAll('[data-dir]').forEach(b=>{b.
 function updatePad(){let x=0,y=0;for(const d of padPointers.values()){if(d==='left')x-=1;if(d==='right')x+=1;if(d==='up')y-=1;if(d==='down')y+=1}moveVector.set(x,y);if(moveVector.lengthSq()>1)moveVector.normalize()}
 launchGame=startGame;gameReady=true;startButton.disabled=false;startButton.textContent='冒険をはじめる';if(startRequested){startRequested=false;launchGame();}
 $('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'音 ON':'音 OFF';if(soundOn)tone(660,.1)});
-hero.position.set(0,0,5);hero.rotation.y=Math.PI;hud();frame();
+hero.position.set(0,0,5);hero.rotation.y=Math.PI;hud();startupStage='3D描画開始';frame();
 })();
   }).catch(error=>{
     console.error('3D game startup failed:',error);
@@ -135,7 +136,7 @@ hero.position.set(0,0,5);hero.rotation.y=Math.PI;hud();frame();
     const text=document.getElementById('msgText');
     const start=document.getElementById('start');
     if(title)title.textContent='3Dの準備ができなかった';
-    if(text)text.textContent='ゲームエンジンの読み込み、または3D表示の開始に失敗しました。通信状態を確認して、もう一度読み込んでみてください。';
+    if(text)text.textContent='失敗した段階：'+startupStage+'\n原因：'+String(error&&error.message||error).slice(0,260)+'\n\nこの表示をスクリーンショットで送ってね。';
     if(start){const retry=start.cloneNode(true);retry.disabled=false;retry.textContent='再読み込み';retry.addEventListener('click',()=>location.reload());start.replaceWith(retry);}
     if(message)message.classList.add('show');
   });
