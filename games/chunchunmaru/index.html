@@ -78,7 +78,7 @@ const scarf=box(body,.72,.12,.16,mat(0xd5a36d),0,1.3,-.15);scarf.rotation.z=-.15
 const arm=new THREE.Group();arm.position.set(.37,1.18,0);body.add(arm);
 const upper=sphere(arm,.13,mats.skin,0,-.12,.02,[.8,1.7,.8]);const fore=sphere(arm,.12,mats.skin,.02,-.38,.08,[.8,1.5,.8]);const hand=sphere(arm,.13,mats.skin,.03,-.57,.15);
 const sword=new THREE.Group();sword.position.set(.06,-.57,.18);sword.scale.setScalar(1.12);arm.add(sword);sword.rotation.x=-.18;
-const bladeShape=new THREE.Shape();bladeShape.moveTo(-.12,0);bladeShape.lineTo(-.1,.95);bladeShape.lineTo(0,1.42);bladeShape.lineTo(.1,.95);bladeShape.lineTo(.12,0);bladeShape.close();
+const bladeShape=new THREE.Shape();bladeShape.moveTo(-.12,0);bladeShape.lineTo(-.1,.95);bladeShape.lineTo(0,1.42);bladeShape.lineTo(.1,.95);bladeShape.lineTo(.12,0);bladeShape.closePath();
 const blade=new THREE.Mesh(new THREE.ExtrudeGeometry(bladeShape,{depth:.075,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.025,bevelThickness:.025}),mats.blue);blade.position.set(0,.12,0);blade.castShadow=true;sword.add(blade);
 const bladeLine=box(sword,.025,.9,.012,mats.blueLight,0,.67,.095);
 const guard=box(sword,.48,.1,.16,mats.gold,0,.13,.02);guard.rotation.z=-.08;
