@@ -79,13 +79,24 @@ const scarf=box(body,.72,.12,.16,mat(0xd5a36d),0,1.3,-.15);scarf.rotation.z=-.15
 const arm=new THREE.Group();arm.position.set(.37,1.18,0);body.add(arm);
 const upper=sphere(arm,.13,mats.skin,0,-.12,.02,[.8,1.7,.8]);const fore=sphere(arm,.12,mats.skin,.02,-.38,.08,[.8,1.5,.8]);const hand=sphere(arm,.13,mats.skin,.03,-.57,.15);
 const sword=new THREE.Group();sword.position.set(.06,-.57,.18);sword.scale.setScalar(1.12);arm.add(sword);sword.rotation.x=-.18;
-const bladeShape=new THREE.Shape();bladeShape.moveTo(-.12,0);bladeShape.lineTo(-.1,.95);bladeShape.lineTo(0,1.42);bladeShape.lineTo(.1,.95);bladeShape.lineTo(.12,0);bladeShape.closePath();
-const blade=new THREE.Mesh(new THREE.ExtrudeGeometry(bladeShape,{depth:.075,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.025,bevelThickness:.025}),mats.blue);blade.position.set(0,.12,0);blade.castShadow=true;sword.add(blade);
-const bladeLine=box(sword,.025,.9,.012,mats.blueLight,0,.67,.095);
-const guard=box(sword,.48,.1,.16,mats.gold,0,.13,.02);guard.rotation.z=-.08;
-const grip=box(sword,.13,.46,.13,mat(0x866849),0,-.16,.01);grip.rotation.z=-.08;
-for(let i=0;i<3;i++)box(sword,.15,.035,.145,mats.gold,0,-.12-i*.1,.015);
-const pommel=new THREE.Mesh(new THREE.OctahedronGeometry(.12),mats.gold);pommel.position.y=-.43;sword.add(pommel);
+// 射的ゲームの景品「ちゅんちゅん丸」と同じ形状・寸法・配色を使用。
+// 握り部分が手に来るよう、景品モデルのY座標をグリップ中心基準に移す。
+const swordBlue=mat(0x1766d8,.34,.08),swordWhite=mat(0xf0eee5,.68),swordGold=mat(0xd9b65f,.34,.25),swordDark=mat(0x292c2b,.58);
+function swordCylinder(rt,rb,length,material,x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,length,18),material);m.position.set(x,y-1.12,z);m.castShadow=true;m.receiveShadow=true;sword.add(m);return m}
+function swordSphere(radius,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(new THREE.SphereGeometry(radius,20,16),material);m.position.set(x,y-1.12,z);m.scale.set(sx,sy,sz);m.castShadow=true;sword.add(m);return m}
+// 青い刀身（鞘）、丸みのある鍔、白い柄、金色の装飾まで射的版と同じ構成。
+swordCylinder(.075,.092,.78,swordBlue,0,.43,0);
+swordSphere(.078,swordBlue,0,.045,0,1,.72,1);
+swordCylinder(.085,.085,.055,swordGold,0,.82,0);
+swordCylinder(.19,.19,.055,swordGold,0,.87,0);
+swordCylinder(.072,.072,.07,swordDark,0,.94,0);
+swordCylinder(.061,.061,.30,swordWhite,0,1.12,0);
+swordCylinder(.067,.067,.045,swordGold,0,1.29,0);
+swordSphere(.071,swordGold,0,1.33,0,1,.75,1);
+for(const gy of [.99,1.06,1.13,1.20]){const band=new THREE.Mesh(new THREE.TorusGeometry(.062,.007,6,18),swordGold);band.rotation.x=Math.PI/2;band.position.set(0,gy-1.12,0);sword.add(band)}
+const collar=new THREE.Mesh(new THREE.TorusGeometry(.083,.009,6,20),swordGold);collar.rotation.x=Math.PI/2;collar.position.set(0,.76-1.12,0);sword.add(collar);
+// 手元を柄に合わせ、青い刀身がキャラクターの前方へ伸びる向きに構える。
+sword.position.set(.03,-.57,.15);sword.scale.setScalar(1.12);sword.rotation.set(Math.PI/2,0,0);
 const swordGlow=new THREE.PointLight(0x65dff6,1.1,3);swordGlow.position.set(0,.7,.2);sword.add(swordGlow);
 const slashArc=new THREE.Mesh(new THREE.TorusGeometry(1.6,.055,8,48,Math.PI*1.25),new THREE.MeshBasicMaterial({color:0x9ff5ff,transparent:true,opacity:0,depthWrite:false}));slashArc.rotation.x=0;slashArc.position.set(0,1.12,-.32);hero.add(slashArc);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.58,24),new THREE.MeshBasicMaterial({color:0x314a3d,transparent:true,opacity:.18}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-.11;hero.add(shadow);
