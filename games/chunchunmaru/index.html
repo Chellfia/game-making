@@ -19,7 +19,7 @@
 <section class="intro"><p class="eyebrow">3D SWORD ACTION</p><h1>ちゅんちゅん丸<br>星庭アリーナ</h1><p>剣を振って、星のかけらを守ろう。<br>ちゅんちゅん丸の一撃で、闇のかたまりを星に変えよう。</p></section>
 <div class="bottom"><div class="objective"><strong id="objective">星庭の門が開くのを待っている</strong><span id="hint">開始すると、ちゅんちゅん丸を手にアリーナへ！</span></div><div class="controls"><div class="actions"><button class="dash" id="dash">DASH</button><button class="attack" id="attack"><span>✦</span>斬る</button></div></div></div>
 <div class="stick" id="stick" aria-label="移動スティック"><div class="stick-ring"></div><div class="stick-knob" id="stickKnob"></div></div>
- <div class="message show" id="message"><p class="eyebrow">A LITTLE 3D ADVENTURE</p><h2 id="msgTitle">ちゅんちゅん丸、出番だ！</h2><p id="msgText">ここは星の力が眠る、空に浮かぶ庭。<br>闇のかたまりが星の結晶に集まってきた。<br><b>ちゅんちゅん丸を振って、3つのウェーブを突破しよう。</b><br><br>移動：画面左下のスティック / WASD<br>視点：画面をドラッグ<br>斬る：Space / 斬るボタン<br>ダッシュ：Shift / DASHボタン</p><button class="action" id="start" disabled>3Dを読み込み中…</button><div class="hint">スマホは画面下の操作ボタンを使ってね</div></div>
+ <div class="message show" id="message"><p class="eyebrow">A LITTLE 3D ADVENTURE</p><h2 id="msgTitle">ちゅんちゅん丸、出番だ！</h2><p id="msgText">ここは星の力が眠る、空に浮かぶ庭。<br>闇のかたまりが星の結晶に集まってきた。<br><b>ちゅんちゅん丸を振って、3つのウェーブを突破しよう。</b><br><br>移動：画面左下のスティック / WASD<br>キャラクターは移動方向を向く<br>斬る：Space / 斬るボタン<br>ダッシュ：Shift / DASHボタン</p><button class="action" id="start" disabled>3Dを読み込み中…</button><div class="hint">スマホは画面下の操作ボタンを使ってね</div></div>
 </div>
 <script type="module">
 const startButton=document.getElementById('start');
@@ -44,7 +44,7 @@ loadThree('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js')
 'use strict';
 const canvas=document.getElementById('world');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xdce9e4);scene.fog=new THREE.Fog(0xdce9e4,18,42);
-const camera=new THREE.PerspectiveCamera(53,innerWidth/innerHeight,.1,100);camera.position.set(0,4.1,7.2);
+const camera=new THREE.PerspectiveCamera(53,innerWidth/innerHeight,.1,120);camera.up.set(0,0,-1);camera.position.set(0,26,6);
 startupStage='WebGL初期化';const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const hemi=new THREE.HemisphereLight(0xf5fff5,0x81948b,2.1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1d6,3.2);sun.position.set(-6,12,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;scene.add(sun);
@@ -111,7 +111,7 @@ for(const e of enemies){const ep=e.group.position;const dir=hero.position.clone(
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.mesh.position.addScaledVector(p.vel,dt);p.vel.y-=5*dt;p.life-=dt;p.mesh.material.opacity=Math.max(0,p.life/p.max);p.mesh.scale.setScalar(Math.max(.01,p.life/p.max));if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();particles.splice(i,1)}}
 for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.mesh.position.y+=dt*.55;f.life-=dt;f.mesh.material.opacity=Math.max(0,f.life);if(f.life<=0){scene.remove(f.mesh);f.mesh.material.map.dispose();f.mesh.material.dispose();floaters.splice(i,1)}}
 coreGem.rotation.y+=dt*.6;coreGem.rotation.x+=dt*.35;coreHalo.rotation.z+=dt*.55;core.position.y=1.05+Math.sin(now*.0015)*.12;
-const lookAt=new THREE.Vector3(hero.position.x,1.05,hero.position.z);const distance=7.4,horizontal=Math.cos(cameraPitch)*distance;const target=new THREE.Vector3(hero.position.x+Math.sin(cameraYaw)*horizontal,1.05+Math.sin(cameraPitch)*distance,hero.position.z+Math.cos(cameraYaw)*horizontal);camera.position.lerp(target,1-Math.exp(-7*dt));camera.lookAt(lookAt);
+const lookAt=new THREE.Vector3(hero.position.x,0,hero.position.z);const target=new THREE.Vector3(hero.position.x,26,hero.position.z+6);camera.position.lerp(target,1-Math.exp(-5*dt));camera.lookAt(lookAt);
 if(screenShake>0){camera.position.x+=(Math.random()-.5)*screenShake;camera.position.y+=(Math.random()-.5)*screenShake;screenShake=Math.max(0,screenShake-dt*.7)}
 }
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.035),now=performance.now();update(dt,now);renderer.render(scene,camera)}
@@ -121,7 +121,7 @@ addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight
 addEventListener('keyup',e=>{keys[e.key]=false});
 addEventListener('blur',()=>{keys={};moveVector.set(0,0);resetStick()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};moveVector.set(0,0);resetStick()}});
-let lookPointer=null,lastLookX=0,lastLookY=0;canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){if(e.button===0)slash();return}lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY;cameraYaw-=dx*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.004,.16,1.05)});const endLook=e=>{if(e.pointerId===lookPointer)lookPointer=null};canvas.addEventListener('pointerup',endLook);canvas.addEventListener('pointercancel',endLook);
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)slash()});
 $('attack').addEventListener('pointerdown',e=>{e.preventDefault();slash()});
 $('dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});
 const stick=$('stick'),stickKnob=$('stickKnob');let stickPointer=null;function resetStick(){stickPointer=null;moveVector.set(0,0);if(stickKnob)stickKnob.style.transform='translate(0px,0px)'}function updateStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,limit=r.width*.34,len=Math.hypot(dx,dy),scale=len>limit?limit/len:1,x=dx*scale,y=dy*scale;moveVector.set(x/limit,y/limit);if(moveVector.lengthSq()>1)moveVector.normalize();stickKnob.style.transform=`translate(${x}px,${y}px)`}stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);updateStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer){e.preventDefault();updateStick(e)}});const endStick=e=>{if(e.pointerId===stickPointer)resetStick()};stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);stick.addEventListener('lostpointercapture',endStick);
