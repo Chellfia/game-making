@@ -83,7 +83,7 @@ function attack(){
  const crystalIndex=crystals.findIndex(c=>!c.lit&&c.x===tx&&c.y===ty);
  if(crystalIndex>=0){const crystal=crystals[crystalIndex];crystal.lit=true;changed=true;const p=pos(crystal.x,crystal.y);burst(p.x,p.y,'#b7e8d2',32);playJingle('crystal');const gate=gates[crystalIndex];if(gate&&!gate.open){gate.open=true;const q=pos(gate.x,gate.y);burst(q.x,q.y,'#a7c995',24)}if(crystals.every(c=>c.lit)){el('hint').textContent='すべての結晶が目覚めた！星を集めに行こう。';collect()}}
  for(const m of moths){if(m.stun<=performance.now()&&Math.abs(m.x-tx)+Math.abs(m.y-ty)<=1){m.stun=performance.now()+1900;changed=true;const p=pos(m.x,m.y);burst(p.x,p.y,'#e7d8f2',20);playTone(660,.09,'triangle')}}
- if(changed){updateHUD();el('hint').textContent='ちゅんちゅん丸の力で、庭に変化が起きた！'}
+ if(changed){updateHUD();el('hint').textContent=crystals.every(c=>c.lit)?'すべての結晶が目覚めた！星を集めに行こう。':'ちゅんちゅん丸の力で、ツタの道が開いた！'}
 }
 function enemyUpdate(now){
  if(now-lastMothMove<760)return;lastMothMove=now;
