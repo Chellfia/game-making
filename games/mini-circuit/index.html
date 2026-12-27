@@ -590,7 +590,7 @@ function setPanel(markup,mode=''){
   updateSoundButtons();
 }
 function showTitleScreen(){
-  setPanel('<p class="title-kicker">TAGEBUCH. PRESENTS</p><h2>Mini<br>Circuit</h2><div class="title-rule"></div><p class="panel-copy">A LITTLE WORLD, A BIG CIRCUIT<br>部屋の中に広がる、ちいさな世界のレース。</p><button type="button" class="primary" data-action="title-start">START</button><button type="button" class="primary secondary-action" class="primary secondary-action sound-toggle" data-action="sound">'+soundLabel()+'</button><p class="smallnote">3 LAPS　/　3 CARS</p>','title-panel');
+  setPanel('<p class="title-kicker">TAGEBUCH. PRESENTS</p><h2>Mini<br>Circuit</h2><div class="title-rule"></div><p class="panel-copy">A LITTLE WORLD, A BIG CIRCUIT<br>部屋の中に広がる、ちいさな世界のレース。</p><button type="button" class="primary" data-action="title-start">START</button><button type="button" class="primary secondary-action sound-toggle" data-action="sound">'+soundLabel()+'</button><p class="smallnote">3 LAPS　/　3 CARS</p>','title-panel');
 }
 function showCourseSelect(){showTitleScreen();}
 function showLevelSelect(){
@@ -601,7 +601,7 @@ function showRaceReady(){
   const levelLine='<br>LEVEL '+levelId+' / MAX '+playerMaxSpeed+' m/s';
   const best=bestTime(),lapBest=bestLapTime();
   const records=(best||lapBest)?'<p class="record-line">BEST　'+(best?formatTime(best):'--:--.--')+'　/　LAP　'+(lapBest?formatTime(lapBest):'--:--.--')+'</p>':'';
-  setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>'+courseName+'</h2><p class="panel-copy">準備ができたらスタート。</p><p class="panel-copy">'+levelLine+'</p>'+records+'<button type="button" class="primary" data-action="start">START ENGINE</button><button type="button" class="primary secondary-action" data-action="sound">'+soundLabel()+'</button><button type="button" class="primary secondary-action" data-action="select">LEVEL SELECT</button>');
+  setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>'+courseName+'</h2><p class="panel-copy">準備ができたらスタート。</p><p class="panel-copy">'+levelLine+'</p>'+records+'<button type="button" class="primary" data-action="start">START ENGINE</button><button type="button" class="primary secondary-action sound-toggle" data-action="sound">'+soundLabel()+'</button><button type="button" class="primary secondary-action" data-action="select">LEVEL SELECT</button>');
 }
 function showOverlay(title,description,buttonText,action,note='',showSelect=false){
   const select=showSelect?'<button type="button" class="primary secondary-action" data-action="select">戻る</button>':'';
