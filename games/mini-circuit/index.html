@@ -68,14 +68,14 @@ const curve=new THREE.CatmullRomCurve3(pts,true,'catmullrom',.18);
 const trackWidth=15,segments=360,verts=[],indices=[],uv=[];
 for(let i=0;i<=segments;i++){const t=i/segments,p=curve.getPointAt(t),tan=curve.getTangentAt(t).normalize(),side=new THREE.Vector3(-tan.z,0,tan.x);for(const s of [-1,1]){const v=p.clone().addScaledVector(side,s*trackWidth/2);verts.push(v.x,.015,v.z);uv.push(i/segments,s===-1?0:1)}}
 for(let i=0;i<segments;i++){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}
-const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();const road=new THREE.Mesh(geo,roadMat);road.receiveShadow=true;scene.add(road);
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();roadMat.side=THREE.DoubleSide;const road=new THREE.Mesh(geo,roadMat);road.receiveShadow=true;scene.add(road);
 // Road edge stripes
 function edgeRibbon(offset,color){const vs=[],ix=[];for(let i=0;i<=segments;i++){const p=curve.getPointAt(i/segments),t=curve.getTangentAt(i/segments).normalize(),s=new THREE.Vector3(-t.z,0,t.x);const q=p.addScaledVector(s,offset);vs.push(q.x,.045,q.z,q.x,.047,q.z);if(i<segments){let a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));g.setIndex(ix);g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide}));scene.add(m)}
 edgeRibbon(-trackWidth/2+.25,0xd8c9a6);edgeRibbon(trackWidth/2-.25,0xd8c9a6);
 // Dashed center line markers
 for(let i=0;i<90;i++){const t=i/90,p=curve.getPointAt(t),tan=curve.getTangentAt(t).normalize();const dash=box(scene,.18,.035,1.15,lineMat,p.x,.055,p.z,false);dash.rotation.y=Math.atan2(tan.x,tan.z)}
 // Soft crash barriers around track edges
-for(let i=0;i<180;i+=2){const t=i/180,p=curve.getPointAt(t),tan=curve.getTangentAt(t).normalize(),side=new THREE.Vector3(-tan.z,0,tan.x);for(const s of [-1,1]){const q=p.clone().addScaledVector(side,s*(trackWidth/2+.65));const b=box(scene,2.05,.72,.65,i%8===0?red:cream,q.x,.42,q.z,false);b.rotation.y=Math.atan2(tan.x,tan.z)}}
+for(let i=0;i<180;i+=2){const t=i/180,p=curve.getPointAt(t),tan=curve.getTangentAt(t).normalize(),side=new THREE.Vector3(-tan.z,0,tan.x);for(const s of [-1,1]){const q=p.clone().addScaledVector(side,s*(trackWidth/2+.65));const b=box(scene,.65,.72,2.05,i%8===0?red:cream,q.x,.42,q.z,false);b.rotation.y=Math.atan2(tan.x,tan.z)}}
 // Furniture and toy-scale landmarks, all deliberately oversized
 function table(x,z,w=20,d=13,h=9){const g=new THREE.Group();scene.add(g);box(g,w,.65,d,wood,x,h,z);for(const dx of [-w/2+1,w/2-1])for(const dz of [-d/2+1,d/2-1])box(g,.9,h,dz? .9:.9,darkWood,x+dx,h/2-.35,z+dz);return g}
 function bookStack(x,z,count=5){for(let i=0;i<count;i++){const b=box(scene,3.5,.48,5,[red,blue,cream,fabric,yellow][i%5],x+(i%2)*.22,.25+i*.5,z+(i%2)*.1);b.rotation.y=(i%2)*.04}}
