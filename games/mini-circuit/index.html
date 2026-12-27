@@ -16,9 +16,14 @@ a{color:inherit;text-decoration:none}
 .mapbox{position:absolute;z-index:3;right:16px;top:76px;width:128px;padding:4px;background:#f8f7f0dc;border:1px solid #fff9;border-radius:3px;box-shadow:0 4px 15px #3332;pointer-events:none}.mapbox canvas{width:100%;height:auto;display:block}.intro{position:absolute;z-index:3;left:18px;top:84px;max-width:340px;pointer-events:none;text-shadow:0 1px 10px #fff}
 .eyebrow{font-size:9px;letter-spacing:.22em;color:#8b8073;margin:0 0 8px}.intro h1{font:400 clamp(28px,5vw,46px) Georgia,serif;margin:0 0 7px;letter-spacing:-.035em}.intro p{font-size:10px;line-height:1.8;color:#77766e;margin:0}
 .overlay{position:absolute;z-index:5;inset:0;display:grid;place-items:center;padding:24px;background:#eceae2a8;backdrop-filter:blur(7px);transition:opacity .3s}.panel{width:min(430px,100%);padding:30px 28px;background:#f8f7f1f2;border:1px solid #fff;box-shadow:0 20px 70px #39372c20;text-align:center}.panel .eyebrow{margin-bottom:14px}.panel h2{font:400 34px Georgia,serif;margin:0 0 12px}.panel p{font-size:11px;line-height:2;color:#77766e;margin:0 0 22px}.panel .panel-copy{font-size:11px;line-height:2;color:#77766e;margin:0 0 22px}.primary{border:0;background:#3e443d;color:#fff;padding:14px 24px;min-width:180px;font-size:11px;letter-spacing:.12em;border-radius:2px}.smallnote{font-size:9px!important;color:#999!important;margin:14px 0 0!important}
-.bottom{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:0 16px max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}.controls{order:-1}.hint{order:1;margin-left:auto}
-.hint{padding:9px 12px;background:#f8f7f0dc;border:1px solid #fff9;backdrop-filter:blur(8px);font-size:9px;line-height:1.7;color:#73736a;border-radius:3px}
-.controls{display:flex;align-items:flex-end;gap:10px;pointer-events:auto}.steer{display:flex;gap:6px}.control{width:54px;height:54px;border:1px solid #ffffffc9;background:#f8f7f0dc;color:#41433c;border-radius:50%;font-size:19px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 5px 18px #29271e20}.pedals{display:flex;gap:6px}.pedal{width:58px;height:66px;border:1px solid #ffffffc9;background:#f8f7f0e8;color:#41433c;border-radius:5px;font-size:9px;letter-spacing:.08em;touch-action:none;user-select:none}.pedal b{display:block;font:20px Georgia,serif;margin-bottom:3px}.pedal.go{background:#41483f;color:white}
+.bottom{position:absolute;z-index:4;inset:0;pointer-events:none}
+.steer{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:10px;pointer-events:auto}
+.control{width:62px;height:62px;border:1px solid #ffffffd9;background:#f8f7f0e8;color:#41433c;border-radius:50%;font-size:23px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 5px 18px #29271e28}
+.pedals{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:10px;pointer-events:auto}
+.pedal{width:68px;height:78px;border:1px solid #ffffffd9;background:#f8f7f0ed;color:#41433c;border-radius:7px;font-size:10px;letter-spacing:.08em;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 5px 18px #29271e28}
+.pedal b{display:block;font:22px Georgia,serif;margin-bottom:4px}.pedal.go{background:#41483f;color:white}
+@media(min-width:800px){.control{width:70px;height:70px}.pedal{width:78px;height:88px}}
+@media(max-width:520px){.hud{gap:4px}.chip{min-width:54px;padding:7px 8px}.pause{width:31px;height:31px}.mapbox{top:75px;right:10px;width:104px}.intro{top:78px;max-width:220px}.controls{gap:6px}.control{width:58px;height:58px}.pedal{width:62px;height:72px}.steer{left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));gap:8px}.pedals{right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));gap:8px}}
 #toast{position:absolute;z-index:4;top:46%;left:50%;transform:translate(-50%,-50%);font:400 clamp(32px,7vw,58px) Georgia,serif;letter-spacing:.08em;color:#fff;text-shadow:0 3px 18px #27282099;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
 @media(min-width:800px){.bottom{padding:0 28px 24px}.control{width:62px;height:62px}.pedal{width:72px;height:78px}.intro{left:28px;top:100px}}
 @media(max-width:520px){.hud{gap:4px}.chip{min-width:48px}.pause{width:31px;height:31px}.mapbox{top:75px;right:10px;width:104px}.intro{top:78px;max-width:220px}.intro p{max-width:205px}.hint{max-width:135px}.chip{min-width:54px;padding:7px 8px}.controls{gap:6px}.control{width:48px;height:48px}.pedal{width:51px;height:61px}}
@@ -28,7 +33,7 @@ a{color:inherit;text-decoration:none}
 <div id="game"></div>
 <div class="top"><a class="brand" href="/" aria-label="Tagebuch home">Tagebuch.</a><div class="hud"><div class="chip">LAP<b id="lap">1 / 3</b></div><div class="chip">TIME<b id="time">00:00.00</b></div><div class="chip">SPEED<b id="speed">000</b></div><div class="chip">POS<b id="position">1 / 3</b></div><button class="pause" id="pauseBtn" aria-label="一時停止">Ⅱ</button></div></div><div class="mapbox"><canvas id="map" width="160" height="112"></canvas></div>
 <div class="intro"><p class="eyebrow">A LITTLE WORLD, A BIG CIRCUIT</p><h1>Mini Circuit</h1><p>部屋の中に広がる、ちいさな世界の巨大レース。</p></div>
-<div class="bottom"><div class="hint">左側：ステアリング・アクセル・ブレーキ<br>WASD / 矢印キーにも対応</div><div class="controls"><div class="steer"><button class="control" data-control="left" aria-label="左">&#8592;</button><button class="control" data-control="right" aria-label="右">&#8594;</button></div><div class="pedals"><button class="pedal" data-control="brake"><b>Ⅱ</b>BRAKE</button><button class="pedal go" data-control="gas"><b>↑</b>DRIVE</button></div></div></div>
+<div class="bottom"><div class="steer"><button class="control" data-control="left" aria-label="左">&#8592;</button><button class="control" data-control="right" aria-label="右">&#8594;</button></div><div class="pedals"><button class="pedal" data-control="brake"><b>Ⅱ</b>BRAKE</button><button class="pedal go" data-control="gas"><b>↑</b>DRIVE</button></div></div>
 <div id="toast">3</div>
 <div class="overlay" id="start"><div class="panel"><p class="eyebrow">TAGEBUCH. / GAME 04</p><h2>Mini Circuit</h2><p class="panel-copy"></p><button class="primary" id="startBtn">START ENGINE</button><p class="smallnote">横向き画面がおすすめです</p></div></div>
 <script type="module">
@@ -606,7 +611,7 @@ function collideWithRoomObjects(){
   player.position.z=THREE.MathUtils.clamp(player.position.z,-65,65);
 }
 function updatePlayer(dt){
-  const steer=(input.left?1:0)-(input.right?1:0);
+  const steer=(input.right?1:0)-(input.left?1:0);
   const gas=input.gas?1:0,brake=input.brake?1:0;
   forward.set(Math.sin(state.heading),0,Math.cos(state.heading));
   right.set(Math.cos(state.heading),0,-Math.sin(state.heading));
@@ -732,9 +737,7 @@ function resize(){
 }
 addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.started)pauseRace();});
-showOverlay('Mini Circuit',
-  '部屋の中に広がる、ちいさな世界の巨大レース。<br>テーブルの脚や積み木を横目に、赤いスポーツカーで3周を駆け抜けよう。<br><br>アクセルで加速、ブレーキで減速。コーナーでは早めに向きを変えてね。',
-  'START ENGINE',beginRace,'横向き画面がおすすめ / WASD・矢印キー対応');
+showOverlay('Mini Circuit','', 'START ENGINE',beginRace,'');
 animate();
 
 </script>
