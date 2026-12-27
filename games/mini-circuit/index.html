@@ -672,8 +672,7 @@ function updatePlayer(dt){
   if(Math.abs(delta)<.08)state.progress=Math.max(-.1,state.progress+delta);
   state.previousT=t;
   state.lap=Math.min(3,Math.floor(Math.max(0,state.progress))+1);
-  state.rank=1+ai.filter(a=>a.progress>state.progress).length;
-  if(state.progress>=3)finishRace();
+
 }
 function collideWithRivals(){
   // The player has priority in contact: rival cars cannot bounce, slow, or yaw
@@ -814,6 +813,21 @@ function resolveAICollisions(){
   }
 }
 
+function updateRacePositions(){
+  const scoreAtFront=(car,heading,reference)=>{
+    const forward=new THREE.Vector3(Math.sin(heading),0,Math.cos(heading));
+    const front=car.position.clone().addScaledVector(forward,2.34);
+    const nearest=nearestTrack(front,null);
+    let score=Math.floor(reference)+nearest.t;
+    while(score-reference>.5)score-=1;
+    while(score-reference<-.5)score+=1;
+    return score;
+  };
+  const standings=[{id:'player',score:scoreAtFront(player,state.heading,state.progress)}];
+  ai.forEach((a,i)=>standings.push({id:'ai'+i,score:scoreAtFront(a.car,a.car.rotation.y,a.progress)}));
+  standings.sort((a,b)=>b.score-a.score);
+  state.rank=standings.findIndex(x=>x.id==='player')+1;
+}
 function finishRace(){
   state.finished=true;state.started=false;muteAudio(true);
   const old=bestTime();saveBest(state.elapsed);const best=bestTime();
@@ -842,7 +856,8 @@ const clock=new THREE.Clock();
 function animate(){
   const dt=Math.min(clock.getDelta(),.04);
   if(state.started&&!state.paused&&!state.finished){
-    state.elapsed+=dt;updatePlayer(dt);updateAI(dt);collideWithRivals();
+    state.elapsed+=dt;updatePlayer(dt);updateAI(dt);collideWithRivals();updateRacePositions();
+    if(state.progress>=3)finishRace();
   }
   updateParticles(dt);updateCamera(dt);updateHUD();drawMap();updateAudio();
   renderer.render(scene,camera);
