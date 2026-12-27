@@ -205,16 +205,14 @@ for (const x of wallFrames) {
     cyl(scene,.09,.09,4,M.wood,x,2.4,z,8);
   }
 }
-// Figure-eight circuit with a raised bridge, a lower underpass crossing, and two independent loops.
-// A true figure-eight: two distinct loops cross at different heights.
-const coastPoints=[
-  [-62,3,38],[-40,3,43],[-12,3,44],[16,3,42],[39,3,34],
-  [55,3,18],[58,3,-2],[48,3,-17],[28,3,-21],[9,5,-13],
-  [-5,10,-24],[-7,10,-43],[9,10,-55],[31,9,-54],[49,7,-40],
-  [59,3,-22],[52,3,-4],[34,3,9],[10,3,13],[-14,3,9],
-  [-36,3,1],[-55,3,-8],[-65,3,-26],[-51,3,-43],
-  [-27,3,-46],[-8,3,-31],[-5,3,-24],[-15,3,-12],[-39,3,-8],[-59,3,7]
-];
+// Stage 1 keeps its original room circuit; Stage 2 uses one continuous, non-crossing coastal route.
+// A single winding coastal loop: a broad irregular oval with repeated S-bends.
+// The radial curve stays simple, so the road never crosses or reuses another section.
+const coastPoints=Array.from({length:56},(_,i)=>{
+  const t=i/56*Math.PI*2;
+  const r=1+0.12*Math.sin(5*t+0.3)+0.055*Math.sin(8*t+0.4)+0.025*Math.cos(11*t-0.7);
+  return [61*r*Math.cos(t),3,52*r*Math.sin(t)];
+});
 const controlPoints=courseId===1
   ? Array.from({length:64},(_,i)=>{
       const t=i/64*Math.PI*2;
@@ -297,7 +295,7 @@ for(let i=0;i<90;i++){
   }
 }
 barriers.instanceMatrix.needsUpdate=true;if(barriers.instanceColor)barriers.instanceColor.needsUpdate=true;scene.add(barriers);
-// Supports only the raised bridge sections; the lower route stays clear beneath it.
+// Stage 2 has no crossing bridge: every section of the coastal road has its own ground position.
 const bridgeSupportMaterial=mat(0x827d70,.62,.12);
 for(let i=0;i<64;i++){
   const t=(i+.5)/64,p=track.getPointAt(t);
