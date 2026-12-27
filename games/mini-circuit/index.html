@@ -512,9 +512,10 @@ const state={
 const velocity=new THREE.Vector3();
 const forward=new THREE.Vector3(),right=new THREE.Vector3();
 const input={left:false,right:false,gas:false,brake:false};
+let countdownActive=false;
 const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'brake'};
 addEventListener('keydown',e=>{
-  if(keyMap[e.code]&&!e.repeat&&state.started&&!state.paused&&!state.finished){input[keyMap[e.code]]=true;e.preventDefault();}
+  if(keyMap[e.code]&&!e.repeat&&(state.started||countdownActive)&&!state.paused&&!state.finished){input[keyMap[e.code]]=true;e.preventDefault();}
   if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat)togglePause();
 });
 addEventListener('keyup',e=>{if(keyMap[e.code])input[keyMap[e.code]]=false;});
@@ -523,7 +524,7 @@ document.querySelectorAll('[data-control]').forEach(el=>{
   const name=el.dataset.control;
   el.addEventListener('pointerdown',e=>{
     if(e.cancelable)e.preventDefault();
-    if(!state.started||state.paused||state.finished)return;
+    if((!state.started&&!countdownActive)||state.paused||state.finished)return;
     input[name]=true;
     try{el.setPointerCapture(e.pointerId);}catch(_){}
   });
@@ -622,7 +623,7 @@ panelActions.addEventListener('click',e=>{
 });
 let countdownTimer=null;
 function beginRace(){
-  clearInput();
+  clearInput();countdownActive=true;
   $('#start').style.display='none';state.paused=false;state.finished=false;
   state.started=false;state.elapsed=0;state.progress=0;state.previousT=.986;state.lap=1;
   lapStartTime=0;lapTimes=[];
@@ -636,7 +637,7 @@ function beginRace(){
   countdownTimer=setInterval(()=>{
     n--;
     if(n>0)toast(String(n));
-    else{clearInterval(countdownTimer);toast('GO!');state.started=true;}
+    else{clearInterval(countdownTimer);toast('GO!');countdownActive=false;state.started=true;}
   },850);
 }
 function pauseRace(){
