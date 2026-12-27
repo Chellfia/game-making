@@ -465,8 +465,8 @@ function nearestTrack(position, previousIndex){
 }
 let playerTrackIndex=null;
 const ai=[
-  {progress:-.022,speed:25.4,lane:-2.25,car:rivals[0]},
-  {progress:-.048,speed:27.0,lane:2.25,car:rivals[1]}
+  {progress:-.022,speed:25.4,lane:-2.25,car:rivals[0],velocity:new THREE.Vector3()},
+  {progress:-.048,speed:27.0,lane:2.25,car:rivals[1],velocity:new THREE.Vector3()}
 ];
 function placeCarOnTrack(car,t,lane=0){
   const p=track.getPointAt((t+1)%1),tan=track.getTangentAt((t+1)%1).normalize();
@@ -676,17 +676,57 @@ function updatePlayer(dt){
   if(state.progress>=3)finishRace();
 }
 function collideWithRivals(){
+  // Cars are oriented rectangles, not circles. SAT checks both cars' side
+  // and forward axes so nose-to-door and corner impacts resolve differently.
+  const playerHalfWidth=1.08,playerHalfLength=2.34;
+  const rivalHalfWidth=1.08,rivalHalfLength=2.34;
+  const playerForward=new THREE.Vector3(Math.sin(state.heading),0,Math.cos(state.heading));
+  const playerSide=new THREE.Vector3(Math.cos(state.heading),0,-Math.sin(state.heading));
   for(const a of ai){
+    // The cars on different decks of the crossover must never collide.
+    if(Math.abs(player.position.y-a.car.position.y)>1.65)continue;
     const dx=player.position.x-a.car.position.x,dz=player.position.z-a.car.position.z;
-    const distance=Math.hypot(dx,dz),minimum=2.28;
-    if(distance<minimum&&distance>.001){
-      const nx=dx/distance,nz=dz/distance;
-      const push=(minimum-distance)+.015;
-      player.position.x+=nx*push;player.position.z+=nz*push;
-      const impact=velocity.x*nx+velocity.z*nz;
-      if(impact<0){velocity.x-=1.45*impact*nx;velocity.z-=1.45*impact*nz;}
-      velocity.multiplyScalar(.78);state.shake=Math.max(state.shake,.12);
+    const rivalForward=new THREE.Vector3(Math.sin(a.car.rotation.y),0,Math.cos(a.car.rotation.y));
+    const rivalSide=new THREE.Vector3(Math.cos(a.car.rotation.y),0,-Math.sin(a.car.rotation.y));
+    const axes=[playerForward,playerSide,rivalForward,rivalSide];
+    let minOverlap=Infinity,collisionAxis=null,separated=false;
+    for(const axis of axes){
+      const distance=dx*axis.x+dz*axis.z;
+      const playerRadius=playerHalfLength*Math.abs(playerForward.dot(axis))+playerHalfWidth*Math.abs(playerSide.dot(axis));
+      const rivalRadius=rivalHalfLength*Math.abs(rivalForward.dot(axis))+rivalHalfWidth*Math.abs(rivalSide.dot(axis));
+      const overlap=playerRadius+rivalRadius-Math.abs(distance);
+      if(overlap<=0){separated=true;break;}
+      if(overlap<minOverlap){
+        minOverlap=overlap;
+        collisionAxis=axis.clone().multiplyScalar(distance>=0?1:-1);
+      }
     }
+    if(separated||!collisionAxis)continue;
+    // Separate only by the actual penetration depth, with a little softness.
+    const correction=Math.max(0,minOverlap-.012)*.86;
+    player.position.x+=collisionAxis.x*correction;
+    player.position.z+=collisionAxis.z*correction;
+    // Resolve velocity relative to the moving AI car, not against a stationary target.
+    const rivalVelocity=a.velocity||new THREE.Vector3();
+    const relativeNormal=(velocity.x-rivalVelocity.x)*collisionAxis.x+
+                         (velocity.z-rivalVelocity.z)*collisionAxis.z;
+    if(relativeNormal<0){
+      const restitution=.18;
+      const impulse=-(1+restitution)*relativeNormal;
+      velocity.x+=collisionAxis.x*impulse;
+      velocity.z+=collisionAxis.z*impulse;
+      // Small tangential loss models tire/body scrub without killing all speed.
+      const tangentX=-collisionAxis.z,tangentZ=collisionAxis.x;
+      const relativeTangent=(velocity.x-rivalVelocity.x)*tangentX+
+                            (velocity.z-rivalVelocity.z)*tangentZ;
+      const scrub=THREE.MathUtils.clamp(relativeTangent*.12,-1.8,1.8);
+      velocity.x-=tangentX*scrub;
+      velocity.z-=tangentZ*scrub;
+      // Side hits rotate the car slightly; frontal impacts barely yaw it.
+      const sideImpact=Math.abs(collisionAxis.dot(playerSide));
+      state.heading+=Math.sign(collisionAxis.dot(playerSide))*sideImpact*Math.min(.075,impulse*.0035);
+    }
+    state.shake=Math.max(state.shake,Math.min(.22,.07+minOverlap*.035));
   }
 }
 function updateAI(dt){
@@ -696,6 +736,7 @@ function updateAI(dt){
     const side=new THREE.Vector3(-tan.z,0,tan.x);
     a.car.position.copy(p).addScaledVector(side,a.lane);a.car.position.y=p.y;
     a.car.rotation.y=Math.atan2(tan.x,tan.z);
+    a.velocity.copy(tan).multiplyScalar(a.speed);
     a.car.userData.wheels.forEach(w=>w.tire.rotation.x-=a.speed/0.44*dt);
   });
   // Gentle racing variation keeps the field from looking like train carriages.
