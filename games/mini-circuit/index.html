@@ -465,8 +465,8 @@ function nearestTrack(position, previousIndex){
 }
 let playerTrackIndex=null;
 const ai=[
-  {progress:-.022,speed:25.4,lane:-2.25,car:rivals[0],velocity:new THREE.Vector3()},
-  {progress:-.048,speed:27.0,lane:2.25,car:rivals[1],velocity:new THREE.Vector3()}
+  {progress:-.022,speed:28.2,baseSpeed:28.2,lane:-2.25,targetLane:-2.25,car:rivals[0],velocity:new THREE.Vector3(),style:'attacker',phase:.7},
+  {progress:-.048,speed:27.2,baseSpeed:27.2,lane:2.25,targetLane:2.25,car:rivals[1],velocity:new THREE.Vector3(),style:'tactician',phase:2.8}
 ];
 function placeCarOnTrack(car,t,lane=0){
   const p=track.getPointAt((t+1)%1),tan=track.getTangentAt((t+1)%1).normalize();
@@ -505,7 +505,7 @@ function beginRace(){
   state.speed=0;velocity.set(0,0,0);playerTrackIndex=null;
   placeCarOnTrack(player,.004,0);state.heading=player.rotation.y;
   ai[0].progress=-.022;ai[1].progress=-.048;
-  ai.forEach(a=>{a.speed=a.lane>0?27.0:25.4;placeCarOnTrack(a.car,a.progress,a.lane);});
+  ai.forEach(a=>{a.speed=a.baseSpeed;a.lane=a.targetLane=a.style==='attacker'?-2.25:2.25;a.velocity.set(0,0,0);placeCarOnTrack(a.car,a.progress,a.lane);});
   initAudio();
   let n=3;toast('3');
   clearInterval(countdownTimer);
@@ -730,18 +730,68 @@ function collideWithRivals(){
   }
 }
 function updateAI(dt){
+  const playerTrack=nearestTrack(player.position,playerTrackIndex);
+  const playerSide=new THREE.Vector3(-playerTrack.tangent.z,0,playerTrack.tangent.x);
+  const playerLane=player.position.clone().sub(playerTrack.p).dot(playerSide);
   ai.forEach((a,i)=>{
+    const t=((a.progress%1)+1)%1;
+    const aheadGap=state.progress-a.progress;
+    const closeBehind=aheadGap>.012&&aheadGap<.105;
+    const closeAhead=aheadGap<-.008&&aheadGap>-.075;
+    const curveBefore=track.getTangentAt((t+.012)%1).normalize();
+    const curveAfter=track.getTangentAt((t+.988)%1).normalize();
+    const bend=Math.acos(THREE.MathUtils.clamp(curveBefore.dot(curveAfter),-1,1));
+    const cornerPenalty=THREE.MathUtils.clamp(bend*19,0,3.2);
+    const rhythm=Math.sin(state.elapsed*(a.style==='attacker'?.72:.43)+a.phase);
+    let desiredLane=(a.style==='attacker'?-2.5:2.4)+rhythm*.55;
+    let desiredSpeed=a.baseSpeed+Math.sin(state.elapsed*.55+a.phase)*.65-cornerPenalty;
+
+    if(a.style==='attacker'){
+      // The aggressive driver looks for a passing lane when the player is ahead.
+      if(closeBehind){
+        const passSide=Math.abs(playerLane)<.65?(i===0?1:-1):-Math.sign(playerLane);
+        desiredLane=passSide*3.65;
+        desiredSpeed+=2.7;
+      }else if(closeAhead){
+        // Protect the inside line when the player is close behind.
+        desiredLane=THREE.MathUtils.clamp(playerLane*.72,-3.5,3.5);
+        desiredSpeed-=.25;
+      }
+      if(Math.abs(rhythm)>.82)desiredLane+=Math.sign(rhythm)*.65;
+    }else{
+      // The tactician follows the player's pace, then attacks on the straights.
+      if(closeBehind){
+        desiredLane=THREE.MathUtils.clamp(playerLane+(playerLane>=0?-2.8:2.8),-3.7,3.7);
+        desiredSpeed+=1.9;
+      }else if(closeAhead){
+        desiredLane=THREE.MathUtils.clamp(playerLane*.9,-3.45,3.45);
+        desiredSpeed+=.35;
+      }
+      const straightBoost=THREE.MathUtils.clamp(1.1-cornerPenalty*.55,0,1.1);
+      desiredSpeed+=straightBoost;
+    }
+    // Avoid the other CPU car instead of following it in a fixed train.
+    const other=ai[1-i];
+    const relativeGap=other.progress-a.progress;
+    if(Math.abs(relativeGap)<.035){
+      desiredLane+=(a.lane>=other.lane?-1:1)*1.25;
+      desiredSpeed+=.45;
+    }
+    a.targetLane=THREE.MathUtils.clamp(desiredLane,-3.85,3.85);
+    const laneBefore=a.lane;
+    a.lane=THREE.MathUtils.lerp(a.lane,a.targetLane,1-Math.exp(-dt*(a.style==='attacker'?2.8:1.9)));
+    a.speed=THREE.MathUtils.lerp(a.speed,THREE.MathUtils.clamp(desiredSpeed,24.5,32.2),1-Math.exp(-dt*1.35));
     a.progress+=(a.speed/trackLength)*dt;
-    const t=((a.progress%1)+1)%1,p=track.getPointAt(t),tan=track.getTangentAt(t).normalize();
+
+    const nextT=((a.progress%1)+1)%1;
+    const p=track.getPointAt(nextT),tan=track.getTangentAt(nextT).normalize();
     const side=new THREE.Vector3(-tan.z,0,tan.x);
     a.car.position.copy(p).addScaledVector(side,a.lane);a.car.position.y=p.y;
     a.car.rotation.y=Math.atan2(tan.x,tan.z);
-    a.velocity.copy(tan).multiplyScalar(a.speed);
+    const laneVelocity=(a.lane-laneBefore)/Math.max(dt,.001);
+    a.velocity.copy(tan).multiplyScalar(a.speed).addScaledVector(side,laneVelocity);
     a.car.userData.wheels.forEach(w=>w.tire.rotation.x-=a.speed/0.44*dt);
   });
-  // Gentle racing variation keeps the field from looking like train carriages.
-  ai[0].speed=25.2+Math.sin(state.elapsed*.48)*1.05;
-  ai[1].speed=27.0+Math.sin(state.elapsed*.37+1.4)*.95;
 }
 function finishRace(){
   state.finished=true;state.started=false;muteAudio(true);
