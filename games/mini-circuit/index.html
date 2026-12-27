@@ -772,7 +772,48 @@ function updateAI(dt){
     a.velocity.copy(tan).multiplyScalar(a.speed).addScaledVector(side,laneVelocity);
     a.car.userData.wheels.forEach(w=>w.tire.rotation.x-=a.speed/0.44*dt);
   });
+  resolveAICollisions();
 }
+
+function resolveAICollisions(){
+  if(ai.length<2)return;
+  const a=ai[0],b=ai[1];
+  const halfWidth=1.08,halfLength=2.34;
+  for(let pass=0;pass<2;pass++){
+    if(Math.abs(a.car.position.y-b.car.position.y)>1.65)continue;
+    const af=new THREE.Vector3(Math.sin(a.car.rotation.y),0,Math.cos(a.car.rotation.y));
+    const as=new THREE.Vector3(Math.cos(a.car.rotation.y),0,-Math.sin(a.car.rotation.y));
+    const bf=new THREE.Vector3(Math.sin(b.car.rotation.y),0,Math.cos(b.car.rotation.y));
+    const bs=new THREE.Vector3(Math.cos(b.car.rotation.y),0,-Math.sin(b.car.rotation.y));
+    const dx=a.car.position.x-b.car.position.x,dz=a.car.position.z-b.car.position.z;
+    const axes=[af,as,bf,bs];
+    let minOverlap=Infinity,normal=null,separated=false;
+    for(const axis of axes){
+      const distance=dx*axis.x+dz*axis.z;
+      const ar=halfLength*Math.abs(af.dot(axis))+halfWidth*Math.abs(as.dot(axis));
+      const br=halfLength*Math.abs(bf.dot(axis))+halfWidth*Math.abs(bs.dot(axis));
+      const overlap=ar+br+0.08-Math.abs(distance);
+      if(overlap<=0){separated=true;break;}
+      if(overlap<minOverlap){
+        minOverlap=overlap;
+        normal=axis.clone().multiplyScalar(distance>=0?1:-1);
+      }
+    }
+    if(separated||!normal)continue;
+    // Split the correction evenly and store it in track/lane coordinates,
+    // so the next AI update does not snap the cars back together.
+    const amount=minOverlap*.53;
+    const moveA=normal.clone().multiplyScalar(amount);
+    const moveB=normal.clone().multiplyScalar(-amount);
+    for(const [car,move,tangent,side] of [[a,moveA,af,as],[b,moveB,bf,bs]]){
+      car.progress+=move.dot(tangent)/trackLength;
+      car.lane=THREE.MathUtils.clamp(car.lane+move.dot(side),-4.1,4.1);
+      car.targetLane=THREE.MathUtils.clamp(car.targetLane+move.dot(side)*.7,-4.1,4.1);
+      car.car.position.add(move);
+    }
+  }
+}
+
 function finishRace(){
   state.finished=true;state.started=false;muteAudio(true);
   const old=bestTime();saveBest(state.elapsed);const best=bestTime();
