@@ -563,8 +563,9 @@ function updatePlayer(dt){
   const nearest=nearestTrack(player.position,playerTrackIndex);playerTrackIndex=nearest.index;
   const side=new THREE.Vector3(-nearest.tangent.z,0,nearest.tangent.x);
   const lateralOffset=player.position.clone().sub(nearest.p).dot(side);
-  const limit=TRACK_WIDTH/2-1.35;
+  const limit=TRACK_WIDTH/2-.6;
   state.offroad=Math.abs(lateralOffset)>TRACK_WIDTH/2-1.05;
+  if(state.offroad)velocity.multiplyScalar(Math.exp(-1.35*dt));
   if(Math.abs(lateralOffset)>limit){
     const sign=Math.sign(lateralOffset);
     player.position.addScaledVector(side,sign*limit-lateralOffset);
@@ -592,6 +593,20 @@ function updatePlayer(dt){
   state.lap=Math.min(3,Math.floor(Math.max(0,state.progress))+1);
   state.rank=1+ai.filter(a=>a.progress>state.progress).length;
   if(state.progress>=3)finishRace();
+}
+function collideWithRivals(){
+  for(const a of ai){
+    const dx=player.position.x-a.car.position.x,dz=player.position.z-a.car.position.z;
+    const distance=Math.hypot(dx,dz),minimum=2.28;
+    if(distance<minimum&&distance>.001){
+      const nx=dx/distance,nz=dz/distance;
+      const push=(minimum-distance)+.015;
+      player.position.x+=nx*push;player.position.z+=nz*push;
+      const impact=velocity.x*nx+velocity.z*nz;
+      if(impact<0){velocity.x-=1.45*impact*nx;velocity.z-=1.45*impact*nz;}
+      velocity.multiplyScalar(.78);state.shake=Math.max(state.shake,.12);
+    }
+  }
 }
 function updateAI(dt){
   ai.forEach((a,i)=>{
@@ -634,7 +649,7 @@ const clock=new THREE.Clock();
 function animate(){
   const dt=Math.min(clock.getDelta(),.04);
   if(state.started&&!state.paused&&!state.finished){
-    state.elapsed+=dt;updatePlayer(dt);updateAI(dt);
+    state.elapsed+=dt;updatePlayer(dt);updateAI(dt);collideWithRivals();
   }
   updateParticles(dt);updateCamera(dt);updateHUD();drawMap();updateAudio();
   renderer.render(scene,camera);
