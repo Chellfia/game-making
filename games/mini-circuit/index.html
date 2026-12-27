@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f5f4ef">
+<title>Mini Circuit — Tagebuch.</title>
+<style>
+:root{color-scheme:light;--paper:#f5f4ef;--ink:#343630;--muted:#85857c;--line:#dedcd3;--accent:#a35c48}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--paper);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Yu Gothic",sans-serif;color:var(--ink)}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+a{color:inherit;text-decoration:none}
+.top{position:absolute;z-index:4;top:0;left:0;right:0;padding:max(13px,env(safe-area-inset-top)) 16px 0;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.brand{font:21px Georgia,serif;letter-spacing:-.04em;pointer-events:auto;text-shadow:0 1px 8px #fff}
+.hud{display:flex;gap:7px}.chip{min-width:62px;padding:8px 10px;border:1px solid #fff9;background:#f8f7f0dc;backdrop-filter:blur(10px);border-radius:3px;text-align:center;font-size:9px;letter-spacing:.12em;color:#77776e;box-shadow:0 4px 15px #3332}.chip b{display:block;font:600 17px Georgia,serif;color:#33352f;letter-spacing:0;margin-top:2px}
+.intro{position:absolute;z-index:3;left:18px;top:84px;max-width:340px;pointer-events:none;text-shadow:0 1px 10px #fff}
+.eyebrow{font-size:9px;letter-spacing:.22em;color:#8b8073;margin:0 0 8px}.intro h1{font:400 clamp(28px,5vw,46px) Georgia,serif;margin:0 0 7px;letter-spacing:-.035em}.intro p{font-size:10px;line-height:1.8;color:#77766e;margin:0}
+.overlay{position:absolute;z-index:5;inset:0;display:grid;place-items:center;padding:24px;background:#eceae2a8;backdrop-filter:blur(7px);transition:opacity .3s}.panel{width:min(430px,100%);padding:30px 28px;background:#f8f7f1f2;border:1px solid #fff;box-shadow:0 20px 70px #39372c20;text-align:center}.panel .eyebrow{margin-bottom:14px}.panel h2{font:400 34px Georgia,serif;margin:0 0 12px}.panel p{font-size:11px;line-height:2;color:#77766e;margin:0 0 22px}.primary{border:0;background:#3e443d;color:#fff;padding:14px 24px;min-width:180px;font-size:11px;letter-spacing:.12em;border-radius:2px}.smallnote{font-size:9px!important;color:#999!important;margin:14px 0 0!important}
+.bottom{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:0 16px max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+.hint{padding:9px 12px;background:#f8f7f0dc;border:1px solid #fff9;backdrop-filter:blur(8px);font-size:9px;line-height:1.7;color:#73736a;border-radius:3px}
+.controls{display:flex;align-items:flex-end;gap:10px;pointer-events:auto}.steer{display:flex;gap:6px}.control{width:54px;height:54px;border:1px solid #ffffffc9;background:#f8f7f0dc;color:#41433c;border-radius:50%;font-size:19px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 5px 18px #29271e20}.pedals{display:flex;gap:6px}.pedal{width:58px;height:66px;border:1px solid #ffffffc9;background:#f8f7f0e8;color:#41433c;border-radius:5px;font-size:9px;letter-spacing:.08em;touch-action:none;user-select:none}.pedal b{display:block;font:20px Georgia,serif;margin-bottom:3px}.pedal.go{background:#41483f;color:white}
+#toast{position:absolute;z-index:4;top:46%;left:50%;transform:translate(-50%,-50%);font:400 clamp(32px,7vw,58px) Georgia,serif;letter-spacing:.08em;color:#fff;text-shadow:0 3px 18px #27282099;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
+@media(min-width:800px){.bottom{padding:0 28px 24px}.control{width:62px;height:62px}.pedal{width:72px;height:78px}.intro{left:28px;top:100px}}
+@media(max-width:520px){.intro{top:78px;max-width:220px}.intro p{max-width:205px}.hint{max-width:135px}.chip{min-width:54px;padding:7px 8px}.controls{gap:6px}.control{width:48px;height:48px}.pedal{width:51px;height:61px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div class="top"><a class="brand" href="/" aria-label="Tagebuch home">Tagebuch.</a><div class="hud"><div class="chip">LAP<b id="lap">1 / 3</b></div><div class="chip">TIME<b id="time">00:00.0</b></div><div class="chip">SPEED<b id="speed">000</b></div></div></div>
+<div class="intro"><p class="eyebrow">A LITTLE WORLD, A BIG CIRCUIT</p><h1>Mini Circuit</h1><p>部屋の中に広がる、ちいさな世界の巨大レース。</p></div>
+<div class="bottom"><div class="hint">WASD / 矢印キーで操作<br>画面ボタンでも走れます</div><div class="controls"><div class="steer"><button class="control" data-control="left" aria-label="左">&#8592;</button><button class="control" data-control="right" aria-label="右">&#8594;</button></div><div class="pedals"><button class="pedal" data-control="brake"><b>Ⅱ</b>BRAKE</button><button class="pedal go" data-control="gas"><b>↑</b>DRIVE</button></div></div></div>
+<div id="toast">3</div>
+<div class="overlay" id="start"><div class="panel"><p class="eyebrow">TAGEBUCH. / GAME 04</p><h2>Mini Circuit</h2><p>テーブルの脚をくぐり、積み木をよけ、部屋いっぱいのコースを3周しよう。<br>アクセルとステアリングで走行。ブレーキを使えば小さく曲がれます。</p><button class="primary" id="startBtn">START ENGINE</button><p class="smallnote">横向き画面がおすすめです</p></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xe7e5dc);
+scene.fog=new THREE.Fog(0xe7e5dc,105,190);
+const camera=new THREE.PerspectiveCamera( sixty(),innerWidth/innerHeight,.1,260);
+camera.position.set(0,8,15);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+mount.appendChild(renderer.domElement);
+function sixty(){return 62}
+scene.add(new THREE.HemisphereLight(0xffffff,0x928a78,2.1));
+const sun=new THREE.DirectionalLight(0xfff1d9,3.2);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
+const mat=(color,roughness=.78,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const floorMat=mat(0xc9bfae),wallMat=mat(0xe8e4d9),wood=mat(0x9c7957),darkWood=mat(0x684e3b),fabric=mat(0x788477),cream=mat(0xe8dfca),rubber=mat(0x17191a),roadMat=mat(0x45494b,.96),lineMat=mat(0xf2e9d1),red=mat(0xa84e3c),blue=mat(0x476f89),yellow=mat(0xc69b4e);
+function box(parent,w,h,d,material,x,y,z,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
+function cylinder(parent,r1,r2,h,material,x,y,z,seg=20){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+// Room shell
+box(scene,178,.7,138,floorMat,0,-.55,0,false);
+const wallBack=box(scene,178,24,1.2,wallMat,0,11.3,-69,false);const wallLeft=box(scene,1.2,24,138,wallMat,-89,11.3,0,false);const wallRight=box(scene,1.2,24,138,wallMat,89,11.3,0,false);
+box(scene,178,1,1.2,wallMat,0,11.3,69,false);
+// baseboards
+for(const [w,h,d,x,y,z] of [[178,.7,.4,0,.1,-68.2],[178,.7,.4,0,.1,68.2],[.4,.7,138,-88.2,.1,0],[.4,.7,138,88.2,.1,0]])box(scene,w,h,d,wood,x,y,z,false);
+// Window panels on far wall
+for(let i=0;i<5;i++){const x=-60+i*30;box(scene,22,10,.28,mat(0xb8c9c9,.35),x,14,-68.25,false);box(scene,22,.22,.4,wood,x,8.9,-68,false);box(scene,.22,10,.4,wood,x,14,-68,false);box(scene,.18,10,.5,cream,x,14,-67.8,false)}
+// ceiling lamps
+for(let x=-55;x<=55;x+=55)for(let z=-42;z<=42;z+=42){cylinder(scene,.45,.45,.3,cream,x,22,z);const light=new THREE.PointLight(0xffedce,80,45,2);light.position.set(x,20.5,z);scene.add(light)}
+// Track: rounded rectangle spline with a broad indoor circuit
+const pts=[new THREE.Vector3(-48,0,28),new THREE.Vector3(-48,0,-28),new THREE.Vector3(-43,0,-36),new THREE.Vector3(43,0,-36),new THREE.Vector3(48,0,-28),new THREE.Vector3(48,0,28),new THREE.Vector3(43,0,36),new THREE.Vector3(-43,0,36)];
+const curve=new THREE.CatmullRomCurve3(pts,true,'catmullrom',.18);
+const trackWidth=15,segments=360,verts=[],indices=[],uv=[];
+for(let i=0;i<=segments;i++){const t=i/segments,p=curve.getPointAt(t),tan=curve.getTangentAt(t).normalize(),side=new THREE.Vector3(-tan.z,0,tan.x);for(const s of [-1,1]){const v=p.clone().addScaledVector(side,s*trackWidth/2);verts.push(v.x,.015,v.z);uv.push(i/segments,s===-1?0:1)}}
+for(let i=0;i<segments;i++){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();const road=new THREE.Mesh(geo,roadMat);road.receiveShadow=true;scene.add(road);
+// Road edge stripes
+function edgeRibbon(offset,color){const vs=[],ix=[];for(let i=0;i<=segments;i++){const p=curve.getPointAt(i/segments),t=curve.getTangentAt(i/segments).normalize(),s=new THREE.Vector3(-t.z,0,t.x);const q=p.addScaledVector(s,offset);vs.push(q.x,.045,q.z,q.x,.047,q.z);if(i<segments){let a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));g.setIndex(ix);g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide}));scene.add(m)}
+edgeRibbon(-trackWidth/2+.25,0xd8c9a6);edgeRibbon(trackWidth/2-.25,0xd8c9a6);
+// Dashed center line markers
+for(let i=0;i<90;i++){const t=i/90,p=curve.getPointAt(t),tan=curve.getTangentAt(t).normalize();const dash=box(scene,.18,.035,1.15,lineMat,p.x,.055,p.z,false);dash.rotation.y=Math.atan2(tan.x,tan.z)}
+// Soft crash barriers around track edges
+for(let i=0;i<180;i+=2){const t=i/180,p=curve.getPointAt(t),tan=curve.getTangentAt(t).normalize(),side=new THREE.Vector3(-tan.z,0,tan.x);for(const s of [-1,1]){const q=p.clone().addScaledVector(side,s*(trackWidth/2+.65));const b=box(scene,2.05,.72,.65,i%8===0?red:cream,q.x,.42,q.z,false);b.rotation.y=Math.atan2(tan.x,tan.z)}}
+// Furniture and toy-scale landmarks, all deliberately oversized
+function table(x,z,w=20,d=13,h=9){const g=new THREE.Group();scene.add(g);box(g,w,.65,d,wood,x,h,z);for(const dx of [-w/2+1,w/2-1])for(const dz of [-d/2+1,d/2-1])box(g,.9,h,dz? .9:.9,darkWood,x+dx,h/2-.35,z+dz);return g}
+function bookStack(x,z,count=5){for(let i=0;i<count;i++){const b=box(scene,3.5,.48,5,[red,blue,cream,fabric,yellow][i%5],x+(i%2)*.22,.25+i*.5,z+(i%2)*.1);b.rotation.y=(i%2)*.04}}
+function chair(x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);box(g,5,.7,5,fabric,0,5,0);box(g,5,5,.7,wood,0,7.5,-2.2);for(const dx of [-2,2])for(const dz of [-2,2])box(g,.45,5,.45,darkWood,dx,2.5,dz)}
+// Giant writing desk inside the infield
+table(0,0,30,19,10);bookStack(-6,-2,5);bookStack(5,2,4);
+cylinder(scene,2.3,2.6,5,cream,11,2.5,-5,28);cylinder(scene,2.6,2.3,.5,wood,11,5,-5,28);
+chair(-27,-3,.2);chair(27,4,Math.PI-.2);
+table(-22,-17,14,9,8);bookStack(-22,-17,6);
+table(25,17,13,10,8);bookStack(25,17,4);
+// Sofa, cushions and floor lamp
+box(scene,16,4,6,fabric,-4,2,53);box(scene,16,5,2,wood,-4,4.5,55);for(let x=-10;x<=2;x+=6)box(scene,5,1.2,4,cream,x,4.5,52);
+cylinder(scene,.22,.3,14,darkWood,66,7,-48);cylinder(scene,3,1.3,2,cream,66,14,-48,28);
+// toy blocks scattered in inner field
+for(const [x,z,c] of [[-32,12,red],[-29,18,blue],[32,-10,yellow],[28,-16,red],[-10,-17,blue],[14,15,yellow]]){const b=box(scene,3,3,3,c,x,1.5,z);b.rotation.y=.35}
+// Shelves against one wall
+box(scene,2,15,35,wood,78,7.5,0);for(let y=3;y<16;y+=4)box(scene,3,.5,35,darkWood,77, y,0);
+for(let i=0;i<12;i++){const h=2+Math.random()*5;box(scene,2,h,2,[red,blue,cream,fabric,yellow][i%5],77,1+h/2,-15+i*2.5)}
+// car construction
+function makeCar(bodyColor=0x9b3028,accentColor=0xe8e5d9){const root=new THREE.Group();const shell=new THREE.Group();root.add(shell);const body=mat(bodyColor,.34,.42),glass=mat(0x25343a,.2,.25),trim=mat(0x171a1c,.5,.3),metal=mat(0xc4c8c5,.24,.78),lamp=mat(0xfff1cf,.22,.2),tail=mat(0xc52f27,.25,.2);
+box(shell,2.35,.62,4.55,body,0,.83,0);box(shell,2.18,.22,1.1,body,0,1.17,1.55);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.62,.82,2.05),glass);cabin.position.set(0,1.47,-.1);cabin.castShadow=true;shell.add(cabin);
+const roof=box(shell,1.55,.12,1.2,body,0,1.91,-.1);
+box(shell,2.28,.15,.28,trim,0,.65,2.16);box(shell,2.25,.16,.28,trim,0,.65,-2.15);
+for(const x of [-.79,.79]){box(shell,.12,.48,1.72,body,x,1.48,-.1);box(shell,.08,.06,1.7,metal,x*1.08,1.28,-.1)}
+// hood accents, lights, grille
+for(const x of [-.7,.7]){box(shell,.48,.12,.12,metal,x,1.17,1.7);box(shell,.42,.16,.1,lamp,x,1.08,2.25);box(shell,.42,.16,.1,tail,x,1.08,-2.27)}
+box(shell,1.0,.24,.12,trim,0,.82,2.3);box(shell,.72,.08,.08,metal,0,.84,2.38);
+const wheels=[];for(const x of [-1.18,1.18])for(const z of [-1.48,1.48]){const pivot=new THREE.Group();pivot.position.set(x,.55,z);shell.add(pivot);const tire=new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.34,24),rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.36,20),metal);hub.rotation.z=Math.PI/2;pivot.add(hub);for(let k=0;k<5;k++){const spoke=box(pivot,.045,.045,.38,trim,0,0,0,false);spoke.rotation.y=k*Math.PI/5}wheels.push({pivot,tire})}
+const spoiler=box(shell,2.1,.12,.32,trim,0,1.75,-2.05);for(const x of [-.78,.78])box(shell,.12,.45,.14,metal,x,1.55,-2.02);
+root.userData={shell,wheels};return root}
+const player=makeCar(0x9f352c);scene.add(player);player.position.set(-48,0,18);player.rotation.y=Math.PI;
+const rivals=[makeCar(0x315d82),makeCar(0xc39b42)];rivals.forEach((c,i)=>{scene.add(c);c.scale.setScalar(.94);c.userData.aiOffset=.035+i*.06});
+const state={speed:0,heading:Math.PI,steer:0,lap:1,lastProgress:0,started:false,finished:false,elapsed:0,offroad:0};
+const input={left:false,right:false,gas:false,brake:false};
+const keys={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'brake'};
+addEventListener('keydown',e=>{const k=keys[e.code];if(k){input[k]=true;e.preventDefault()}});addEventListener('keyup',e=>{const k=keys[e.code];if(k)input[k]=false});
+document.querySelectorAll('[data-control]').forEach(el=>{const k=el.dataset.control;const on=e=>{e.preventDefault();input[k]=true};const off=e=>{e.preventDefault();input[k]=false};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('pointerleave',off)});
+function nearestProgress(pos){let best=Infinity,bestT=0;for(let i=0;i<=240;i++){const t=i/240,p=curve.getPointAt(t),d=p.distanceToSquared(pos);if(d<best){best=d;bestT=t}}return {t:bestT,d:Math.sqrt(best)}}
+function toast(text){const el=document.querySelector('#toast');el.textContent=text;el.style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity='0',900)}
+function fmt(t){const m=Math.floor(t/60),s=t%60;return String(m).padStart(2,'0')+':'+s.toFixed(1).padStart(4,'0')}
+function startRace(){document.querySelector('#start').style.display='none';let n=3;toast('3');const count=setInterval(()=>{n--;if(n>0)toast(String(n));else{clearInterval(count);toast('GO!');state.started=true}},850)}
+document.querySelector('#startBtn').addEventListener('click',startRace);
+const clock=new THREE.Clock();
+function animate(){const dt=Math.min(clock.getDelta(),.04);if(state.started&&!state.finished){state.elapsed+=dt;
+const throttle=input.gas?1:0,brake=input.brake?1:0,steer=(input.right?1:0)-(input.left?1:0);
+const maxSpeed=31;state.speed+=throttle*23*dt;state.speed-=brake*34*dt;state.speed-=state.speed*(brake?1.9:.42)*dt;state.speed=THREE.MathUtils.clamp(state.speed,-5,maxSpeed);
+const steerFactor=THREE.MathUtils.clamp(Math.abs(state.speed)/8,0,1);state.heading+=steer*1.8*steerFactor*dt*(state.speed<0?-1:1);
+const forward=new THREE.Vector3(Math.sin(state.heading),0,Math.cos(state.heading));player.position.addScaledVector(forward,state.speed*dt);
+player.rotation.y=state.heading;
+const slip=steer*Math.min(Math.abs(state.speed)*.012,.28);player.position.x+=Math.cos(state.heading)*slip*dt*12;player.position.z-=Math.sin(state.heading)*slip*dt*12;
+const progress=nearestProgress(player.position);const outside=progress.d>trackWidth*.5-1.2;state.offroad=outside?1:0;
+if(outside){state.speed*=Math.max(.90,1-dt*1.4)}
+if(progress.d>trackWidth/2+3){state.speed*=.94}
+if(state.lastProgress>.82&&progress.t<.18&&state.speed>5){state.lap++;toast(state.lap>3?'FINISH!':'LAP '+state.lap);if(state.lap>3){state.finished=true;document.querySelector('#start').style.display='grid';document.querySelector('#start h2').textContent='FINISH';document.querySelector('#start p').innerHTML='TIME  '+fmt(state.elapsed)+'<br>もう一度走ってベストタイムを更新しよう。';document.querySelector('#startBtn').textContent='RACE AGAIN';document.querySelector('#startBtn').onclick=()=>location.reload()}}
+state.lastProgress=progress.t;
+}
+const now=state.elapsed;
+rivals.forEach((c,i)=>{if(state.started&&!state.finished){const t=(now*(.018+i*.003)+c.userData.aiOffset)%1,p=curve.getPointAt(t),tan=curve.getTangentAt(t);c.position.set(p.x,0,p.z);c.rotation.y=Math.atan2(tan.x,tan.z)}c.userData.wheels.forEach(w=>w.tire.rotation.x-=dt*5)});
+player.userData.wheels.forEach(w=>{w.tire.rotation.x-=state.speed*dt*1.8;w.pivot.rotation.y=THREE.MathUtils.lerp(w.pivot.rotation.y,(input.right?-.34:input.left?.34:0),dt*8)});
+const camOffset=new THREE.Vector3(-Math.sin(state.heading)*10,6.5,-Math.cos(state.heading)*10);const target=player.position.clone().add(camOffset);camera.position.lerp(target,1-Math.pow(.001,dt));const look=player.position.clone().add(new THREE.Vector3(Math.sin(state.heading)*5,1.6,Math.cos(state.heading)*5));camera.lookAt(look);
+document.querySelector('#speed').textContent=String(Math.round(Math.abs(state.speed)*4.2)).padStart(3,'0');document.querySelector('#time').textContent=fmt(state.elapsed);document.querySelector('#lap').textContent=Math.min(state.lap,3)+' / 3';
+renderer.render(scene,camera)}
+renderer.setAnimationLoop(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+</script>
+</body></html>
