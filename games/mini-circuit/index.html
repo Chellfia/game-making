@@ -602,7 +602,7 @@ function showRaceReady(){
   setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>'+courseName+'</h2><p class="panel-copy">準備ができたらスタート。</p><p class="panel-copy">'+levelLine+'</p>'+records+'<button type="button" class="primary" data-action="start">START ENGINE</button><button type="button" class="primary secondary-action" data-action="sound">'+soundLabel()+'</button><button type="button" class="primary secondary-action" data-action="select">LEVEL SELECT</button>');
 }
 function showOverlay(title,description,buttonText,action,note='',showSelect=false){
-  const select=showSelect?'<button type="button" class="primary secondary-action" data-action="select">LEVEL SELECT</button>':'';
+  const select=showSelect?'<button type="button" class="primary secondary-action" data-action="select">戻る</button>':'';
   setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>'+title+'</h2><p class="panel-copy">'+description+'</p><button type="button" class="primary" data-action="'+action+'">'+buttonText+'</button>'+select+(note?'<p class="smallnote">'+note+'</p>':''));
 }
 function showPauseScreen(){setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>PAUSED</h2><p class="panel-copy">レースを一時停止しています。</p><button type="button" class="primary" data-action="resume">RESUME</button><button type="button" class="primary secondary-action" data-action="restart">RESTART RACE</button><button type="button" class="primary secondary-action" data-action="sound">'+soundLabel()+'</button><button type="button" class="primary secondary-action" data-action="select">LEVEL SELECT</button>');}
@@ -960,7 +960,7 @@ function finishRace(){
   const best=bestTime(),fastestLap=bestLapTime();
   const splits=lapTimes.map((t,i)=>'LAP '+(i+1)+'　'+formatTime(t)).join('<br>');
   const result=state.rank===1?'1ST PLACE':'FINISH';
-  showOverlay(result,'TIME　'+formatTime(state.elapsed)+'<br>BEST　'+formatTime(best)+'<br>FASTEST LAP　'+formatTime(fastestLap)+'<br><br>'+splits+'<br><br>'+(state.rank===1?'見事な走り！':'次はライン取りを工夫してみよう。'),'RACE AGAIN','again','LEVEL '+levelId+' / 3周完走 / '+state.rank+'位',false);
+  showOverlay(result,'TIME　'+formatTime(state.elapsed)+'<br>BEST　'+formatTime(best)+'<br>FASTEST LAP　'+formatTime(fastestLap)+'<br><br>'+splits+'<br><br>'+(state.rank===1?'見事な走り！':'次はライン取りを工夫してみよう。'),'RACE AGAIN','again','LEVEL '+levelId+' / 3周完走 / '+state.rank+'位',true);
   toast('FINISH');
 }
 function updateCamera(dt){
