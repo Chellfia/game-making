@@ -93,17 +93,36 @@ footer{border-top:1px solid var(--line);padding:24px 0 30px;display:flex;justify
       </a>
       <a class="game-card" href="/games/mini-circuit/" aria-label="Mini Circuitを遊ぶ">
         <div class="thumb thumb-circuit" aria-hidden="true">
-          <svg class="circuit-car" viewBox="0 0 320 190" role="img" aria-label="赤いスポーツカー">
-            <ellipse cx="160" cy="151" rx="124" ry="17" fill="#49443c" opacity=".18"/>
-            <path d="M35 119 L54 91 Q68 81 105 78 L139 48 Q154 39 194 45 L234 78 Q270 82 285 101 L296 127 L282 145 L43 145 Z" fill="#9f3d31" stroke="#6d2b25" stroke-width="4"/>
-            <path d="M115 78 L145 51 Q157 45 190 50 L222 78 Z" fill="#29383c" stroke="#d7c6ad" stroke-width="3"/>
-            <path d="M157 52 L157 78 M195 53 L218 78" stroke="#9caeb0" stroke-width="2"/>
-            <path d="M53 104 Q90 91 121 92 L221 92 Q261 94 282 111 L280 122 L48 122 Z" fill="#b94e3c"/>
-            <path d="M39 121 L69 121 L66 135 L43 135 Z M264 119 L293 119 L291 135 L268 135 Z" fill="#e6d6b4"/>
-            <path d="M74 138 Q76 113 103 113 Q130 113 132 143 L112 153 L83 151 Z M219 140 Q222 113 248 113 Q276 113 278 143 L258 153 L229 151 Z" fill="#202324"/>
-            <circle cx="104" cy="139" r="14" fill="#aeb0aa"/><circle cx="249" cy="139" r="14" fill="#aeb0aa"/>
-            <path d="M127 93 L205 93" stroke="#e7b9a5" stroke-width="2" opacity=".8"/>
-          </svg>
+          <svg class="circuit-car" viewBox="0 0 420 250" role="img" aria-label="サーキットを走る赤いスポーツカー">
+  <defs>
+    <linearGradient id="raceRoad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#535650"/><stop offset="1" stop-color="#292d2b"/></linearGradient>
+    <linearGradient id="raceRed" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#f07861"/><stop offset=".38" stop-color="#bd4033"/><stop offset="1" stop-color="#76251f"/></linearGradient>
+    <linearGradient id="raceGlass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#718087"/><stop offset=".5" stop-color="#26343a"/><stop offset="1" stop-color="#111b20"/></linearGradient>
+    <linearGradient id="raceMetal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e6e0d2"/><stop offset="1" stop-color="#777a75"/></linearGradient>
+    <filter id="raceShadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+  </defs>
+  <path d="M18 180 C68 34 190 8 292 49 C354 74 384 127 403 184" fill="none" stroke="#d6d0c3" stroke-width="67" stroke-linecap="round"/>
+  <path d="M18 180 C68 34 190 8 292 49 C354 74 384 127 403 184" fill="none" stroke="url(#raceRoad)" stroke-width="58" stroke-linecap="round"/>
+  <path d="M18 180 C68 34 190 8 292 49 C354 74 384 127 403 184" fill="none" stroke="#f1e8d8" stroke-width="2" stroke-dasharray="13 15" opacity=".75"/>
+  <path d="M35 180 C82 58 190 31 285 67" fill="none" stroke="#b45b48" stroke-width="5" stroke-dasharray="9 8" opacity=".9"/>
+  <ellipse cx="214" cy="151" rx="113" ry="29" fill="#171a18" opacity=".3" filter="url(#raceShadow)"/>
+  <g transform="translate(214 130) rotate(-17)">
+    <path d="M-119 -7 L-103 -35 Q-91 -47 -59 -49 L-24 -72 Q-8 -80 31 -75 L76 -48 Q104 -43 119 -20 L127 15 L110 34 L-111 34 L-128 14 Z" fill="url(#raceRed)" stroke="#68251f" stroke-width="4"/>
+    <path d="M-54 -49 L-22 -70 Q-7 -75 28 -70 L67 -47 L49 -21 L-72 -21 Z" fill="url(#raceGlass)" stroke="#d8b6a5" stroke-width="3"/>
+    <path d="M-7 -72 L-2 -22 M30 -69 L47 -23" stroke="#aeb8b4" stroke-width="2" opacity=".7"/>
+    <path d="M-104 -28 Q-65 -39 -44 -35 L73 -35 Q99 -32 114 -12 L105 -2 L-112 -2 Z" fill="#e05a47" opacity=".7"/>
+    <path d="M-123 7 L-98 6 L-103 20 L-125 18 Z M99 5 L124 5 L126 18 L104 21 Z" fill="#f6e8c8"/>
+    <path d="M-103 22 L-77 22 L-78 32 L-107 32 Z M83 22 L111 21 L109 32 L81 32 Z" fill="#242827"/>
+    <path d="M-91 -48 L-75 -54 L-62 -50 L-76 -42 Z M73 -48 L88 -42 L103 -31 L86 -34 Z" fill="#171c1d" stroke="#727a77" stroke-width="2"/>
+    <path d="M-62 32 Q-60 4 -34 4 Q-7 4 -5 32 L-17 43 L-51 43 Z M50 32 Q52 4 78 4 Q105 4 107 32 L94 43 L61 43 Z" fill="#161a1b" stroke="#080a0a" stroke-width="3"/>
+    <ellipse cx="-35" cy="30" rx="12" ry="17" fill="url(#raceMetal)"/><ellipse cx="77" cy="30" rx="12" ry="17" fill="url(#raceMetal)"/>
+    <ellipse cx="-35" cy="30" rx="5" ry="9" fill="#3a403e"/><ellipse cx="77" cy="30" rx="5" ry="9" fill="#3a403e"/>
+    <path d="M-20 -15 L52 -15" stroke="#f7b6a3" stroke-width="2" opacity=".8"/>
+    <path d="M-118 12 L-96 12 M105 12 L124 12" stroke="#f8eee0" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-70 -3 L70 -3" stroke="#70271f" stroke-width="2" opacity=".55"/>
+    <path d="M-95 37 L-78 37 M88 37 L105 37" stroke="#242827" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>
         </div>
         <div class="card-info">
           <div><p class="card-title">Mini Circuit</p><p class="card-sub">部屋の中の巨大サーキット</p></div>
