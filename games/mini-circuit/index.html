@@ -528,7 +528,7 @@ function collideWithRoomObjects(){
       player.position.x=o.x+nx*min;player.position.z=o.z+nz*min;
       const vn=velocity.x*nx+velocity.z*nz;
       if(vn<0){velocity.x-=1.55*vn*nx;velocity.z-=1.55*vn*nz;}
-      state.speed*=.72;state.shake=.18;
+      velocity.multiplyScalar(.72);state.shake=.18;
     }
   }
   player.position.x=THREE.MathUtils.clamp(player.position.x,-85,85);
@@ -571,11 +571,11 @@ function updatePlayer(dt){
     player.position.addScaledVector(side,sign*limit-lateralOffset);
     const outward=velocity.dot(side)*sign;
     if(outward>0)velocity.addScaledVector(side,-sign*outward*1.35);
-    state.speed*=.985;
     state.shake=Math.max(state.shake,.08);
   }
   collideWithRoomObjects();
   player.rotation.y=state.heading;
+  player.userData.tail.emissiveIntensity=brake?2.2:.65;
   const drift=THREE.MathUtils.clamp(lateral*.035,-.22,.22);
   player.userData.bodyGroup.rotation.z=THREE.MathUtils.lerp(player.userData.bodyGroup.rotation.z,-steer*.055-drift,dt*7);
   player.userData.bodyGroup.rotation.x=THREE.MathUtils.lerp(player.userData.bodyGroup.rotation.x,input.gas?-.018:.012,dt*3);
