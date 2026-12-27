@@ -157,17 +157,17 @@ for (const x of wallFrames) {
   box(scene,3.7,5.7,.08,mat(0xb7c0b5),x,13,-68.58,false);
 }
 
-// Smooth rounded circuit with generated asphalt, edge paint and safety barriers.
-const controlPoints = [
-  [-48,0,30],[-48,0,8],[-46,0,-7],[-40,0,-22],[-29,0,-32],
-  [-13,0,-37],[5,0,-38],[24,0,-35],[39,0,-27],[46,0,-14],
-  [46,0,1],[43,0,15],[36,2.8,25],[26,5.8,29],[19,6.2,24],
-  [17,6.2,15],[22,6.2,9],[32,6.2,8],[41,5.8,13],[46,2.8,25],
-  [39,0,36],[24,0,40],[7,0,39],[-7,0,34],[-20,0,38],
-  [-35,0,38],[-46,0,34]
-].map(p => new THREE.Vector3(p[0],p[1],p[2]));
+// Figure-eight circuit with a raised bridge, a lower underpass crossing, and two independent loops.
+// A true figure-eight: two distinct loops cross at different heights.
+const controlPoints = Array.from({length:64},(_,i)=>{
+  const t=i/64*Math.PI*2;
+  const x=58*Math.sin(t)+2.5*Math.sin(3*t);
+  const z=34*Math.sin(2*t)+1.8*Math.sin(4*t);
+  const y=4+4*Math.cos(t);
+  return new THREE.Vector3(x,y,z);
+});
 const track = new THREE.CatmullRomCurve3(controlPoints,true,'catmullrom',0.16);
-const TRACK_WIDTH = 14.5;
+const TRACK_WIDTH = 13.2;
 const TRACK_SAMPLES = 720;
 const trackLength = track.getLength();
 const samples = [];
@@ -242,6 +242,18 @@ for(let i=0;i<90;i++){
   }
 }
 barriers.instanceMatrix.needsUpdate=true;if(barriers.instanceColor)barriers.instanceColor.needsUpdate=true;scene.add(barriers);
+// Elevated crossover supports, kept outside the lower crossing's driving line.
+const bridgeSupportMaterial=mat(0x827d70,.62,.12);
+for(let i=0;i<64;i++){
+  const t=(i+.5)/64,p=track.getPointAt(t);
+  if(p.y<1.8 || Math.hypot(p.x,p.z)<18) continue;
+  const tan=track.getTangentAt(t).normalize();
+  const side=new THREE.Vector3(-tan.z,0,tan.x);
+  for(const sign of [-1,1]){
+    const q=p.clone().addScaledVector(side,sign*(TRACK_WIDTH/2+1.45));
+    box(scene,1.15,p.y,1.15,bridgeSupportMaterial,q.x,p.y/2,q.z,false);
+  }
+}
 const dashGeometry=new THREE.BoxGeometry(.16,.025,1.05);
 const dashMaterial=new THREE.MeshStandardMaterial({color:0xe9dfca,roughness:.9});
 const dashes=new THREE.InstancedMesh(dashGeometry,dashMaterial,90);
@@ -260,14 +272,14 @@ for(let i=0;i<20;i++){
   const side=new THREE.Vector3(-tan.z,0,tan.x);
   for(const sign of [-1,1]){
     const q=p.clone().addScaledVector(side,sign*10.6);
-    const board=box(scene,2.9,1.45,.28,boardColors[(i+(sign>0?1:0))%boardColors.length],q.x,1.25,q.z,false);
+    const board=box(scene,2.9,1.45,.28,boardColors[(i+(sign>0?1:0))%boardColors.length],q.x,p.y+1.25,q.z,false);
     board.rotation.y=Math.atan2(tan.x,tan.z);
-    box(scene,.18,1.15,.18,M.woodDark,q.x,0.58,q.z,false);
+    box(scene,.18,1.15,.18,M.woodDark,q.x,p.y+.58,q.z,false);
   }
 }
 // A small overhead start gantry gives the start/finish straight a proper race feel.
 const gantry=new THREE.Group();
-gantry.position.set(startP.x,0,startP.z);
+gantry.position.set(startP.x,startP.y,startP.z);
 gantry.rotation.y=Math.atan2(startT.x,startT.z);
 scene.add(gantry);
 box(gantry,.72,6.2,.72,M.woodDark,-TRACK_WIDTH/2-1.35,3.1,0);
@@ -285,18 +297,20 @@ for(let i=0;i<8;i++){
   const sign=i%2?1:-1,q=p.clone().addScaledVector(side,12.4);
   for(let j=0;j<3;j++){
     const tire=new THREE.Mesh(new THREE.TorusGeometry(.58,.2,8,18),M.rubber);
-    tire.rotation.x=Math.PI/2;tire.position.set(q.x,.42+j*.32,q.z);tire.castShadow=true;scene.add(tire);
+    tire.rotation.x=Math.PI/2;tire.position.set(q.x,p.y+.42+j*.32,q.z);tire.castShadow=true;scene.add(tire);
   }
   if(i%2===0){
-    const hut=box(scene,2.7,2.2,2.4,M.cream,q.x+sign*2,1.1,q.z+sign*1.2);
-    box(scene,2.9,.22,2.6,M.red,q.x+sign*2,2.28,q.z+sign*1.2);
+    const hut=box(scene,2.7,2.2,2.4,M.cream,q.x+sign*2,p.y+1.1,q.z+sign*1.2);
+    box(scene,2.9,.22,2.6,M.red,q.x+sign*2,p.y+2.28,q.z+sign*1.2);
   }
 }
-const startLine=box(scene,TRACK_WIDTH,.045,.7,mat(0xf4ead3),startP.x,.07,startP.z,false,false);
+const startLine=box(scene,TRACK_WIDTH,.045,.7,mat(0xf4ead3),startP.x,startP.y+.07,startP.z,false,false);
 startLine.rotation.y=Math.atan2(startT.x,startT.z);
 for(let i=0;i<12;i++){
   const x=startP.x-5.5+i;
-  const block=box(scene,.9,.42,.7,i%2?M.black:M.cream,x,.42,startP.z-startT.z*1.8,false);
+  const localX=-5.5+i;
+  const block=box(scene,.9,.42,.7,i%2?M.black:M.cream,
+    startP.x+startT.z*localX,startP.y+.42,startP.z-startT.x*localX-startT.z*1.8,false);
   block.rotation.y=Math.atan2(startT.x,startT.z);
 }
 
@@ -321,32 +335,14 @@ function chair(x,z,rotation=0){
   for(const dx of [-2,2])for(const dz of [-2,2])box(g,.42,4.8,.42,M.woodDark,dx,2.4,dz);
   obstacle(x,z,3.2);
 }
-desk(0,0,22,14,8.4);
-bookStack(-5,-2,5,.9);bookStack(4,2,4,.8);
-cyl(scene,1.35,1.55,4.8,M.cream,9,2.4,-3,32);
-cyl(scene,1.65,1.65,.38,M.wood,9,4.85,-3,32);
-obstacle(9,-3,1.8);
-chair(-25,-2,.15);chair(25,2,Math.PI-.15);
-desk(-23,-17,12,8,7.4);bookStack(-23,-17,5,.75);
-desk(24,17,12,8,7.4);bookStack(24,17,4,.75);
-box(scene,18,4.4,6,M.fabric,-5,2.2,53);box(scene,18,5.4,1.8,M.wood,-5,5,55);
-for(let x=-12;x<=2;x+=7)box(scene,5,1.2,4,M.cream,x,4.8,52);
-obstacle(-5,53,10);
-cyl(scene,.22,.3,14,M.woodDark,65,7,-49);cyl(scene,3,1.2,2,M.cream,65,14,-49,32);
-box(scene,2,15,35,M.wood,78,7.5,0);
-for(let y=3;y<16;y+=4)box(scene,3,.5,35,M.woodDark,77,y,0);
-for(let i=0;i<14;i++){
-  const h=2+(i*7%5);
-  box(scene,2,h,2,[M.red,M.blue,M.cream,M.fabric,M.yellow][i%5],77,1+h/2,-16+i*2.3);
-}
-obstacle(78,0,3.2);
-for(const [x,z,color] of [[-31,13,M.red],[-28,18,M.blue],[31,-12,M.yellow],[27,-17,M.red],[-12,-17,M.blue],[14,15,M.yellow]]){
-  const b=box(scene,3,3,3,color,x,1.5,z);b.rotation.y=.32;obstacle(x,z,2.1);
-}
-// Oversized pencil and cup on a side table.
-desk(-67,42,10,8,5);
-const pencil=cyl(scene,.28,.12,9,M.yellow,-67,10,42,12);pencil.rotation.z=.13;
-cyl(scene,1.35,1.25,2.5,M.blue,-63,6.3,42,32);obstacle(-63,42,2.2);
+// Keep the infield open: oversized room objects live beyond the racing surface.
+desk(-73,-49,12,10,5);
+bookStack(-73,-49,5,.82);
+chair(73,-49,-.28);
+desk(72,49,14,10,5);
+bookStack(72,49,4,.76);
+const pencil=cyl(scene,.28,.12,9,M.yellow,-70,10,48,12);pencil.rotation.z=.13;
+cyl(scene,1.35,1.25,2.5,M.blue,-66,6.3,48,32);obstacle(-66,48,2.2);
 
 // Sports car: sculpted body proportions, glasshouse, aero parts and detailed wheels.
 function makeCar(color){
@@ -584,11 +580,19 @@ function drawMap(){
   const w=mapCanvas.width,h=mapCanvas.height;
   mapCtx.clearRect(0,0,w,h);
   mapCtx.fillStyle='rgba(248,247,241,.9)';mapCtx.fillRect(0,0,w,h);
-  const toXY=p=>({x:10+(p.x+55)/110*(w-20),y:8+(p.z+45)/90*(h-16)});
+  const toXY=p=>({x:10+(p.x+68)/136*(w-20),y:8+(p.z+42)/84*(h-16)});
   mapCtx.beginPath();
   samples.forEach((s,i)=>{const q=toXY(s.p);if(i===0)mapCtx.moveTo(q.x,q.y);else mapCtx.lineTo(q.x,q.y);});
   mapCtx.closePath();mapCtx.strokeStyle='#c4beb0';mapCtx.lineWidth=10;mapCtx.lineJoin='round';mapCtx.stroke();
   mapCtx.strokeStyle='#565a58';mapCtx.lineWidth=7;mapCtx.stroke();
+  mapCtx.lineWidth=3.2;mapCtx.strokeStyle='#a35c48';
+  for(let i=0;i<samples.length;i++){
+    const a=samples[i],b=samples[(i+1)%samples.length];
+    if(a.p.y>5.2||b.p.y>5.2){
+      const p1=toXY(a.p),p2=toXY(b.p);
+      mapCtx.beginPath();mapCtx.moveTo(p1.x,p1.y);mapCtx.lineTo(p2.x,p2.y);mapCtx.stroke();
+    }
+  }
   mapCtx.strokeStyle='#e8dfca';mapCtx.lineWidth=1;mapCtx.setLineDash([3,4]);mapCtx.stroke();mapCtx.setLineDash([]);
   const p=toXY(player.position);
   mapCtx.fillStyle='#a33e32';mapCtx.beginPath();mapCtx.arc(p.x,p.y,4.2,0,Math.PI*2);mapCtx.fill();
