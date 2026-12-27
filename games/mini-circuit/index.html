@@ -36,7 +36,7 @@ a{color:inherit;text-decoration:none}
 <div class="intro"><p class="eyebrow">A LITTLE WORLD, A BIG CIRCUIT</p><h1>Mini Circuit</h1><p>部屋の中に広がる、ちいさな世界の巨大レース。</p></div>
 <div class="bottom"><div class="steer"><button class="control" data-control="left" aria-label="左">&#8592;</button><button class="control" data-control="right" aria-label="右">&#8594;</button></div><div class="pedals"><button class="pedal" data-control="brake"><b>Ⅱ</b>BRAKE</button><button class="pedal go" data-control="gas"><b>↑</b>DRIVE</button></div></div>
 <div id="toast">3</div>
-<div class="overlay" id="start"><div class="panel"><p class="eyebrow">TAGEBUCH. / GAME 04</p><h2>Mini Circuit</h2><p class="panel-copy"></p><button class="primary" id="startBtn">START ENGINE</button><p class="smallnote">横向き画面がおすすめです</p></div></div>
+<div class="overlay" id="start"><div class="panel"><p class="eyebrow">TAGEBUCH. / GAME 04</p><h2>Mini Circuit</h2><p class="panel-copy"></p><p class="smallnote">コースを準備しています</p></div></div>
 <script type="module">
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -549,6 +549,7 @@ panelActions.addEventListener('click',e=>{
 });
 let countdownTimer=null;
 function beginRace(){
+  clearInput();
   $('#start').style.display='none';state.paused=false;state.finished=false;
   state.started=false;state.elapsed=0;state.progress=0;state.previousT=.986;state.lap=1;
   state.speed=0;velocity.set(0,0,0);playerTrackIndex=null;
