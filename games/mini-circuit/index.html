@@ -24,7 +24,7 @@ a{color:inherit;text-decoration:none}
 .pedal b{display:block;font:22px Georgia,serif;margin-bottom:4px}.pedal.go{background:#41483f;color:white}
 @media(min-width:800px){.control{width:70px;height:70px}.pedal{width:78px;height:88px}}
 @media(max-width:520px){.hud{gap:4px}.chip{min-width:54px;padding:7px 8px}.pause{width:31px;height:31px}.mapbox{top:75px;right:10px;width:104px}.intro{top:78px;max-width:220px}.controls{gap:6px}.control{width:58px;height:58px}.pedal{width:62px;height:72px}.steer{left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));gap:8px}.pedals{right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));gap:8px}}
-.course-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0}.course-option{border:1px solid #d8d4c9;background:#eeece4;padding:13px 10px;text-align:left;color:#343630;cursor:pointer;min-width:0}.course-option strong{display:block;font:400 18px Georgia,serif;margin-bottom:5px}.course-option span{display:block;font-size:10px;line-height:1.7;color:#858278}.course-option small{display:block;margin-top:9px;font-size:9px;letter-spacing:.12em;color:#a35c48}.course-option:active{background:#e3e0d6}
+.record-line{font-size:10px!important;letter-spacing:.04em;margin:0 0 18px!important;color:#77766e}.secondary-action{display:block;margin:9px auto 0;background:#e7e4db;color:#41433c;min-width:180px}.course-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0}.course-option{border:1px solid #d8d4c9;background:#eeece4;padding:13px 10px;text-align:left;color:#343630;cursor:pointer;min-width:0}.course-option strong{display:block;font:400 18px Georgia,serif;margin-bottom:5px}.course-option span{display:block;font-size:10px;line-height:1.7;color:#858278}.course-option small{display:block;margin-top:9px;font-size:9px;letter-spacing:.12em;color:#a35c48}.course-option:active{background:#e3e0d6}
 #toast{position:absolute;z-index:4;top:46%;left:50%;transform:translate(-50%,-50%);font:400 clamp(32px,7vw,58px) Georgia,serif;letter-spacing:.08em;color:#fff;text-shadow:0 3px 18px #27282099;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
 @media(min-width:800px){.bottom{padding:0 28px 24px}.control{width:62px;height:62px}.pedal{width:72px;height:78px}.intro{left:28px;top:100px}}
 @media(max-width:520px){.hud{gap:4px}.chip{min-width:48px}.pause{width:31px;height:31px}.mapbox{top:75px;right:10px;width:104px}.intro{top:78px;max-width:220px}.intro p{max-width:205px}.hint{max-width:135px}.chip{min-width:54px;padding:7px 8px}.controls{gap:6px}.control{width:48px;height:48px}.pedal{width:51px;height:61px}}
@@ -43,6 +43,11 @@ const params = new URLSearchParams(location.search);
 const courseId = params.get('course') === '2' ? 2 : 1;
 const levelId = params.get('level') === '2' ? 2 : 1;
 const playerMaxSpeed = courseId === 1 ? (levelId === 1 ? 33 : 30) : 30;
+const recordKey = 'miniCircuit_c'+courseId+'_l'+(courseId===1?levelId:1);
+let soundEnabled=true;
+try{soundEnabled=localStorage.getItem('miniCircuitSound')!=='off';}catch(e){}
+let lapStartTime=0;
+let lapTimes=[];
 const mount = $('#game');
 let THREE;
 try {
@@ -505,12 +510,12 @@ function formatTime(t){
   const m=Math.floor(t/60),s=t%60;
   return String(m).padStart(2,'0')+':'+s.toFixed(2).padStart(5,'0');
 }
-function bestTime(){
-  try{return Number(localStorage.getItem('miniCircuitBest')||0);}catch(e){return 0;}
-}
-function saveBest(t){
-  try{const b=bestTime();if(!b||t<b)localStorage.setItem('miniCircuitBest',String(t));}catch(e){}
-}
+function bestTime(){try{return Number(localStorage.getItem(recordKey+'_best')||0);}catch(e){return 0;}}
+function saveBest(t){try{const b=bestTime();if(!b||t<b)localStorage.setItem(recordKey+'_best',String(t));}catch(e){}}
+function bestLapTime(){try{return Number(localStorage.getItem(recordKey+'_lap')||0);}catch(e){return 0;}}
+function saveBestLap(t){if(!(t>0))return;try{const b=bestLapTime();if(!b||t<b)localStorage.setItem(recordKey+'_lap',String(t));}catch(e){}}
+function soundLabel(){return 'SOUND: '+(soundEnabled?'ON':'OFF');}
+function toggleSound(){soundEnabled=!soundEnabled;try{localStorage.setItem('miniCircuitSound',soundEnabled?'on':'off');}catch(e){}muteAudio(!soundEnabled||state.paused||!state.started);if(state.paused)showPauseScreen();}
 function setPanel(markup){
   const panel=$('#start .panel');
   panel.innerHTML=markup;
@@ -524,34 +529,34 @@ function showLevelSelect(){
 }
 function showRaceReady(){
   const courseName=courseId===1?'Mini Circuit':'Grand Tour';
-  const levelLine=courseId===1?'<br>LEVEL '+levelId+' / MAX  '+playerMaxSpeed+' m/s':'<br>LONG COURSE';
-  setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>'+courseName+'</h2><p class="panel-copy">準備ができたらスタート。</p><p class="panel-copy">'+levelLine+'</p><button type="button" class="primary" data-action="start">START ENGINE</button><button type="button" class="primary" data-action="select" style="display:block;margin:10px auto 0;background:#e7e4db;color:#41433c">COURSE SELECT</button>');
+  const levelLine=courseId===1?'<br>LEVEL '+levelId+' / MAX '+playerMaxSpeed+' m/s':'<br>LONG COURSE';
+  const best=bestTime(),lapBest=bestLapTime();
+  const records=(best||lapBest)?'<p class="record-line">BEST　'+(best?formatTime(best):'--:--.--')+'　/　LAP　'+(lapBest?formatTime(lapBest):'--:--.--')+'</p>':'';
+  setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>'+courseName+'</h2><p class="panel-copy">準備ができたらスタート。</p><p class="panel-copy">'+levelLine+'</p>'+records+'<button type="button" class="primary" data-action="start">START ENGINE</button><button type="button" class="primary secondary-action" data-action="sound">'+soundLabel()+'</button><button type="button" class="primary secondary-action" data-action="select">COURSE SELECT</button>');
 }
 function showOverlay(title,description,buttonText,action,note='',showSelect=false){
-  const select=showSelect?'<button type="button" class="primary" data-action="select" style="display:block;margin:10px auto 0;background:#e7e4db;color:#41433c">COURSE SELECT</button>':'';
+  const select=showSelect?'<button type="button" class="primary secondary-action" data-action="select">COURSE SELECT</button>':'';
   setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>'+title+'</h2><p class="panel-copy">'+description+'</p><button type="button" class="primary" data-action="'+action+'">'+buttonText+'</button>'+select+(note?'<p class="smallnote">'+note+'</p>':''));
 }
+function showPauseScreen(){setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>PAUSED</h2><p class="panel-copy">レースを一時停止しています。</p><button type="button" class="primary" data-action="resume">RESUME</button><button type="button" class="primary secondary-action" data-action="restart">RESTART RACE</button><button type="button" class="primary secondary-action" data-action="sound">'+soundLabel()+'</button><button type="button" class="primary secondary-action" data-action="select">COURSE SELECT</button>');}
 const panelActions=$('#start .panel');
 panelActions.addEventListener('click',e=>{
-  const button=e.target.closest('button[data-action]');
-  if(!button)return;
+  const button=e.target.closest('button[data-action]');if(!button)return;
   const action=button.dataset.action;
-  if(action==='course'){
-    if(Number(button.dataset.course)===1)showLevelSelect();
-    else location.search='?course=2';
-  }else if(action==='level'){
-    location.search='?course=1&level='+ (button.dataset.level==='2'?'2':'1');
-  }else if(action==='back')showCourseSelect();
-  else if(action==='start')beginRace();
-  else if(action==='resume'){state.paused=false;$('#start').style.display='none';muteAudio(false);}
-  else if(action==='again')beginRace();
-  else if(action==='select')location.search='';
+  if(action==='course'){if(Number(button.dataset.course)===1)showLevelSelect();else location.search='?course=2';}
+  else if(action==='level')location.search='?course=1&level='+(button.dataset.level==='2'?'2':'1');
+  else if(action==='back')showCourseSelect();
+  else if(action==='start'||action==='again'||action==='restart')beginRace();
+  else if(action==='resume'){state.paused=false;$('#start').style.display='none';muteAudio(!soundEnabled);}
+  else if(action==='sound')toggleSound();
+  else if(action==='select'){clearInterval(countdownTimer);location.search='';}
 });
 let countdownTimer=null;
 function beginRace(){
   clearInput();
   $('#start').style.display='none';state.paused=false;state.finished=false;
   state.started=false;state.elapsed=0;state.progress=0;state.previousT=.986;state.lap=1;
+  lapStartTime=0;lapTimes=[];
   state.speed=0;velocity.set(0,0,0);playerTrackIndex=null;
   placeCarOnTrack(player,.986,0);state.heading=player.rotation.y;
   ai[0].progress=-.022;ai[1].progress=-.048;
@@ -567,12 +572,10 @@ function beginRace(){
 }
 function pauseRace(){
   if(!state.started||state.finished)return;
-  state.paused=true;input.left=input.right=input.gas=input.brake=false;
-  showOverlay('PAUSED','ひと休み。再開するときはボタンを押してね。','RESUME','resume','P / ESC でも再開できます');
-  muteAudio(true);
+  state.paused=true;clearInput();showPauseScreen();muteAudio(true);
 }
 function togglePause(){
-  if(state.paused){state.paused=false;$('#start').style.display='none';muteAudio(false);}
+  if(state.paused){state.paused=false;$('#start').style.display='none';muteAudio(!soundEnabled);}
   else pauseRace();
 }
 $('#pauseBtn').addEventListener('click',togglePause);
@@ -590,13 +593,13 @@ function initAudio(){
     audioContext.resume();muteAudio(false);
   }catch(e){}
 }
-function muteAudio(muted){if(engineGain&&audioContext)engineGain.gain.setTargetAtTime(muted?0.0001:.018,audioContext.currentTime,.08);}
+function muteAudio(muted){if(engineGain&&audioContext)engineGain.gain.setTargetAtTime(muted||!soundEnabled?0.0001:.018,audioContext.currentTime,.08);}
 function updateAudio(){
   if(!engineOsc||!audioContext)return;
   const s=Math.abs(state.speed);
   engineOsc.frequency.setTargetAtTime(48+s*3.4,audioContext.currentTime,.06);
   engineFilter.frequency.setTargetAtTime(150+s*15,audioContext.currentTime,.08);
-  engineGain.gain.setTargetAtTime(state.started && !state.paused && !state.finished ? .018 + s * .00016 : .0001,audioContext.currentTime,.08);
+  engineGain.gain.setTargetAtTime(soundEnabled&&state.started&&!state.paused&&!state.finished ? .018+s*.00016 : .0001,audioContext.currentTime,.08);
 }
 
 const smokeMaterial=new THREE.MeshBasicMaterial({color:0xd9d8d1,transparent:true,opacity:.35,depthWrite:false});
@@ -724,7 +727,9 @@ function updatePlayer(dt){
   else if(delta<-.5)delta+=1;
   if(Math.abs(delta)<.08)state.progress=Math.max(-.1,state.progress+delta);
   state.previousT=t;
-  state.lap=Math.min(3,Math.floor(Math.max(0,state.progress))+1);
+  const newLap=Math.min(3,Math.floor(Math.max(0,state.progress))+1);
+  if(newLap>state.lap){const split=state.elapsed-lapStartTime;if(split>0){lapTimes.push(split);saveBestLap(split);}lapStartTime=state.elapsed;}
+  state.lap=newLap;
 
 }
 function collideWithRivals(){
@@ -883,11 +888,12 @@ function updateRacePositions(){
 }
 function finishRace(){
   state.finished=true;state.started=false;muteAudio(true);
-  const old=bestTime();saveBest(state.elapsed);const best=bestTime();
+  const finalLap=state.elapsed-lapStartTime;if(finalLap>0){lapTimes.push(finalLap);saveBestLap(finalLap);}
+  saveBest(state.elapsed);
+  const best=bestTime(),fastestLap=bestLapTime();
+  const splits=lapTimes.map((t,i)=>'LAP '+(i+1)+'　'+formatTime(t)).join('<br>');
   const result=state.rank===1?'1ST PLACE':'FINISH';
-  showOverlay(result,
-    'TIME　'+formatTime(state.elapsed)+'<br>BEST　'+formatTime(best)+'<br><br>'+(state.rank===1?'見事な走り！':'次はライン取りを工夫してみよう。'),
-    'RACE AGAIN','again','COURSE '+String(courseId).padStart(2,'0')+(courseId===1?' / LEVEL '+levelId:'')+' / 3周完走 / '+state.rank+'位',true);
+  showOverlay(result,'TIME　'+formatTime(state.elapsed)+'<br>BEST　'+formatTime(best)+'<br>FASTEST LAP　'+formatTime(fastestLap)+'<br><br>'+splits+'<br><br>'+(state.rank===1?'見事な走り！':'次はライン取りを工夫してみよう。'),'RACE AGAIN','again','COURSE '+String(courseId).padStart(2,'0')+(courseId===1?' / LEVEL '+levelId:'')+' / 3周完走 / '+state.rank+'位',true);
   toast('FINISH');
 }
 function updateCamera(dt){
