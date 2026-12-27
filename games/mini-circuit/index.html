@@ -300,18 +300,7 @@ for(let i=0;i<90;i++){
   }
 }
 barriers.instanceMatrix.needsUpdate=true;if(barriers.instanceColor)barriers.instanceColor.needsUpdate=true;scene.add(barriers);
-// Stage 2 has no crossing bridge: every section of the coastal road has its own ground position.
-const bridgeSupportMaterial=mat(0x827d70,.62,.12);
-for(let i=0;i<64;i++){
-  const t=(i+.5)/64,p=track.getPointAt(t);
-  if(p.y<5.2) continue;
-  const tan=track.getTangentAt(t).normalize();
-  const side=new THREE.Vector3(-tan.z,0,tan.x);
-  for(const sign of [-1,1]){
-    const q=p.clone().addScaledVector(side,sign*(TRACK_WIDTH/2+1.45));
-    box(scene,1.15,p.y,1.15,bridgeSupportMaterial,q.x,p.y/2,q.z,false);
-  }
-}
+// Elevated track sections are intentionally unsupported visually; no ground-to-track pillars.
 const dashGeometry=new THREE.BoxGeometry(.16,.025,1.05);
 const dashMaterial=new THREE.MeshStandardMaterial({color:0xe9dfca,roughness:.9});
 const dashes=new THREE.InstancedMesh(dashGeometry,dashMaterial,90);
