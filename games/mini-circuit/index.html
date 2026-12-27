@@ -580,7 +580,7 @@ function saveBest(t){try{const b=bestTime();if(!b||t<b)localStorage.setItem(reco
 function bestLapTime(){try{return Number(localStorage.getItem(recordKey+'_lap')||0);}catch(e){return 0;}}
 function saveBestLap(t){if(!(t>0))return;try{const b=bestLapTime();if(!b||t<b)localStorage.setItem(recordKey+'_lap',String(t));}catch(e){}}
 function soundLabel(){return 'SOUND: '+(soundEnabled?'ON':'OFF');}
-function toggleSound(){soundEnabled=!soundEnabled;try{localStorage.setItem('miniCircuitSound',soundEnabled?'on':'off');}catch(e){}muteAudio(!soundEnabled||state.paused||!state.started);if(state.paused)showPauseScreen();}
+function toggleSound(){soundEnabled=!soundEnabled;try{localStorage.setItem('miniCircuitSound',soundEnabled?'on':'off');}catch(e){}muteAudio(!soundEnabled||state.paused||!state.started);document.querySelectorAll('#start .panel [data-action="sound"]').forEach(button=>button.textContent=soundLabel());}
 function setPanel(markup,mode=''){
   const panel=$('#start .panel');
   panel.className='panel'+(mode?' '+mode:'');
