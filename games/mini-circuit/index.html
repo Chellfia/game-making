@@ -474,7 +474,7 @@ function placeCarOnTrack(car,t,lane=0){
   car.position.copy(p).addScaledVector(side,lane);car.position.y=p.y;
   car.rotation.y=Math.atan2(tan.x,tan.z);
 }
-placeCarOnTrack(player,.004,0);
+placeCarOnTrack(player,.986,0);
 state.heading=player.rotation.y;
 ai.forEach(a=>placeCarOnTrack(a.car,a.progress,a.lane));
 
@@ -501,9 +501,9 @@ function showOverlay(title,description,buttonText,handler,note=''){
 let countdownTimer=null;
 function beginRace(){
   $('#start').style.display='none';state.paused=false;state.finished=false;
-  state.started=false;state.elapsed=0;state.progress=0;state.previousT=.004;state.lap=1;
+  state.started=false;state.elapsed=0;state.progress=0;state.previousT=.986;state.lap=1;
   state.speed=0;velocity.set(0,0,0);playerTrackIndex=null;
-  placeCarOnTrack(player,.004,0);state.heading=player.rotation.y;
+  placeCarOnTrack(player,.986,0);state.heading=player.rotation.y;
   ai[0].progress=-.022;ai[1].progress=-.048;
   ai.forEach(a=>{a.speed=a.baseSpeed;a.lane=a.targetLane=a.style==='attacker'?-2.25:2.25;a.velocity.set(0,0,0);placeCarOnTrack(a.car,a.progress,a.lane);});
   initAudio();
