@@ -24,6 +24,7 @@ a{color:inherit;text-decoration:none}
 .pedal b{display:block;font:22px Georgia,serif;margin-bottom:4px}.pedal.go{background:#41483f;color:white}
 @media(min-width:800px){.control{width:70px;height:70px}.pedal{width:78px;height:88px}}
 @media(max-width:520px){.hud{gap:4px}.chip{min-width:54px;padding:7px 8px}.pause{width:31px;height:31px}.mapbox{top:75px;right:10px;width:104px}.intro{top:78px;max-width:220px}.controls{gap:6px}.control{width:58px;height:58px}.pedal{width:62px;height:72px}.steer{left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));gap:8px}.pedals{right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));gap:8px}}
+.course-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0}.course-option{border:1px solid #d8d4c9;background:#eeece4;padding:13px 10px;text-align:left;color:#343630;cursor:pointer;min-width:0}.course-option strong{display:block;font:400 18px Georgia,serif;margin-bottom:5px}.course-option span{display:block;font-size:10px;line-height:1.7;color:#858278}.course-option small{display:block;margin-top:9px;font-size:9px;letter-spacing:.12em;color:#a35c48}.course-option:active{background:#e3e0d6}
 #toast{position:absolute;z-index:4;top:46%;left:50%;transform:translate(-50%,-50%);font:400 clamp(32px,7vw,58px) Georgia,serif;letter-spacing:.08em;color:#fff;text-shadow:0 3px 18px #27282099;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
 @media(min-width:800px){.bottom{padding:0 28px 24px}.control{width:62px;height:62px}.pedal{width:72px;height:78px}.intro{left:28px;top:100px}}
 @media(max-width:520px){.hud{gap:4px}.chip{min-width:48px}.pause{width:31px;height:31px}.mapbox{top:75px;right:10px;width:104px}.intro{top:78px;max-width:220px}.intro p{max-width:205px}.hint{max-width:135px}.chip{min-width:54px;padding:7px 8px}.controls{gap:6px}.control{width:48px;height:48px}.pedal{width:51px;height:61px}}
@@ -38,6 +39,7 @@ a{color:inherit;text-decoration:none}
 <div class="overlay" id="start"><div class="panel"><p class="eyebrow">TAGEBUCH. / GAME 04</p><h2>Mini Circuit</h2><p class="panel-copy"></p><button class="primary" id="startBtn">START ENGINE</button><p class="smallnote">横向き画面がおすすめです</p></div></div>
 <script type="module">
 const $ = (s) => document.querySelector(s);
+const courseId = new URLSearchParams(location.search).get('course') === '2' ? 2 : 1;
 const mount = $('#game');
 let THREE;
 try {
@@ -159,10 +161,15 @@ for (const x of wallFrames) {
 
 // Figure-eight circuit with a raised bridge, a lower underpass crossing, and two independent loops.
 // A true figure-eight: two distinct loops cross at different heights.
-const controlPoints = Array.from({length:64},(_,i)=>{
-  const t=i/64*Math.PI*2;
-  const x=58*Math.sin(t)+2.5*Math.sin(3*t);
-  const z=34*Math.sin(2*t)+1.8*Math.sin(4*t);
+const controlPoints = Array.from({length:courseId===2?112:64},(_,i)=>{
+  const t=i/(courseId===2?112:64)*Math.PI*2;
+  // Course 2 stretches across the room and adds several linked S-bends.
+  const x=courseId===1
+    ? 58*Math.sin(t)+2.5*Math.sin(3*t)
+    : 72*Math.sin(t)+8*Math.sin(3*t)+3.5*Math.sin(5*t);
+  const z=courseId===1
+    ? 34*Math.sin(2*t)+1.8*Math.sin(4*t)
+    : 45*Math.sin(2*t)+8.5*Math.sin(4*t)+2.5*Math.sin(6*t);
   const y=4+4*Math.cos(t);
   return new THREE.Vector3(x,y,z);
 });
@@ -498,6 +505,15 @@ function showOverlay(title,description,buttonText,handler,note=''){
   $('#startBtn').textContent=buttonText;$('#startBtn').onclick=handler;
   $('#start .smallnote').textContent=note;
 }
+function showCourseSelect(){
+  const panel=$('#start .panel');
+  panel.innerHTML='<p class="eyebrow">TAGEBUCH. / RACING</p><h2>Course Select</h2><p class="panel-copy">走りたいコースを選んでね。</p><div class="course-options"><button class="course-option" data-course="1"><strong>01 / Mini Circuit</strong><span>部屋の中を駆け抜ける<br>立体交差のフィギュアエイト。</span><small>STANDARD</small></button><button class="course-option" data-course="2"><strong>02 / Grand Tour</strong><span>長く伸びたコースに連続S字。<br>走りごたえのあるロングコース。</span><small>LONG COURSE</small></button></div><p class="smallnote">横向き画面がおすすめです</p>';
+  $('#start').style.display='grid';
+  panel.querySelectorAll('[data-course]').forEach(button=>button.addEventListener('click',()=>{
+    const selected=Number(button.dataset.course);
+    location.search='?course='+selected;
+  }));
+}
 let countdownTimer=null;
 function beginRace(){
   $('#start').style.display='none';state.paused=false;state.finished=false;
@@ -580,7 +596,11 @@ function drawMap(){
   const w=mapCanvas.width,h=mapCanvas.height;
   mapCtx.clearRect(0,0,w,h);
   mapCtx.fillStyle='rgba(248,247,241,.9)';mapCtx.fillRect(0,0,w,h);
-  const toXY=p=>({x:10+(p.x+68)/136*(w-20),y:8+(p.z+42)/84*(h-16)});
+  const minX=Math.min(...samples.map(s=>s.p.x))-9,maxX=Math.max(...samples.map(s=>s.p.x))+9;
+  const minZ=Math.min(...samples.map(s=>s.p.z))-9,maxZ=Math.max(...samples.map(s=>s.p.z))+9;
+  const scale=Math.min((w-20)/(maxX-minX),(h-16)/(maxZ-minZ));
+  const offsetX=(w-(maxX-minX)*scale)/2,offsetY=(h-(maxZ-minZ)*scale)/2;
+  const toXY=p=>({x:offsetX+(p.x-minX)*scale,y:offsetY+(p.z-minZ)*scale});
   mapCtx.beginPath();
   samples.forEach((s,i)=>{const q=toXY(s.p);if(i===0)mapCtx.moveTo(q.x,q.y);else mapCtx.lineTo(q.x,q.y);});
   mapCtx.closePath();mapCtx.strokeStyle='#c4beb0';mapCtx.lineWidth=10;mapCtx.lineJoin='round';mapCtx.stroke();
@@ -834,7 +854,11 @@ function finishRace(){
   const result=state.rank===1?'1ST PLACE':'FINISH';
   showOverlay(result,
     'TIME　'+formatTime(state.elapsed)+'<br>BEST　'+formatTime(best)+'<br><br>'+(state.rank===1?'見事な走り！':'次はライン取りを工夫してみよう。'),
-    'RACE AGAIN',beginRace,'3周完走 / '+state.rank+'位');
+    'RACE AGAIN',beginRace,'COURSE '+String(courseId).padStart(2,'0')+' / 3周完走 / '+state.rank+'位');
+  const selectButton=document.createElement('button');
+  selectButton.className='primary';selectButton.style.marginTop='9px';selectButton.style.background='#e7e4db';selectButton.style.color='#41433c';selectButton.textContent='COURSE SELECT';
+  selectButton.addEventListener('click',()=>{location.search='';});
+  $('#startBtn').after(selectButton);
   toast('FINISH');
 }
 function updateCamera(dt){
@@ -869,7 +893,10 @@ function resize(){
 }
 addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.started)pauseRace();});
-showOverlay('Mini Circuit','', 'START ENGINE',beginRace,'');
+document.title=courseId===1?'Mini Circuit':'Grand Tour — Mini Circuit';
+$('.intro h1').textContent=courseId===1?'Mini Circuit':'Grand Tour';
+$('.intro .eyebrow').textContent=courseId===1?'COURSE 01 / STANDARD':'COURSE 02 / LONG COURSE';
+showCourseSelect();
 animate();
 
 </script>
