@@ -247,6 +247,7 @@ for(let i=0;i<90;i++){
 }
 dashes.instanceMatrix.needsUpdate=true;scene.add(dashes);
 
+const startP=track.getPointAt(0),startT=track.getTangentAt(0).normalize();
 // Trackside details: pit boards, marshal posts, tire stacks and a start gantry.
 const boardColors=[M.red,M.blue,M.yellow,M.fabric];
 for(let i=0;i<20;i++){
@@ -286,7 +287,6 @@ for(let i=0;i<8;i++){
     box(scene,2.9,.22,2.6,M.red,q.x+sign*2,2.28,q.z+sign*1.2);
   }
 }
-const startP=track.getPointAt(0),startT=track.getTangentAt(0).normalize();
 const startLine=box(scene,TRACK_WIDTH,.045,.7,mat(0xf4ead3),startP.x,.07,startP.z,false,false);
 startLine.rotation.y=Math.atan2(startT.x,startT.z);
 for(let i=0;i<12;i++){
