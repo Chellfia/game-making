@@ -210,10 +210,10 @@ for (const x of wallFrames) {
 const coastPoints=[
   [-62,3,38],[-40,3,43],[-12,3,44],[16,3,42],[39,3,34],
   [55,3,18],[58,3,-2],[48,3,-17],[28,3,-21],[9,5,-13],
-  [-5,8,-24],[-7,9,-43],[9,9,-55],[31,8,-54],[49,6,-40],
+  [-5,10,-24],[-7,10,-43],[9,10,-55],[31,9,-54],[49,7,-40],
   [59,3,-22],[52,3,-4],[34,3,9],[10,3,13],[-14,3,9],
   [-36,3,1],[-55,3,-8],[-65,3,-26],[-51,3,-43],
-  [-27,3,-46],[-8,3,-31],[-15,3,-12],[-39,3,-8],[-59,3,7]
+  [-27,3,-46],[-8,3,-31],[-5,3,-24],[-15,3,-12],[-39,3,-8],[-59,3,7]
 ];
 const controlPoints=courseId===1
   ? Array.from({length:64},(_,i)=>{
@@ -297,11 +297,11 @@ for(let i=0;i<90;i++){
   }
 }
 barriers.instanceMatrix.needsUpdate=true;if(barriers.instanceColor)barriers.instanceColor.needsUpdate=true;scene.add(barriers);
-// Elevated crossover supports, kept outside the lower crossing's driving line.
+// Supports only the raised bridge sections; the lower route stays clear beneath it.
 const bridgeSupportMaterial=mat(0x827d70,.62,.12);
 for(let i=0;i<64;i++){
   const t=(i+.5)/64,p=track.getPointAt(t);
-  if(p.y<1.8 || Math.hypot(p.x,p.z)<18) continue;
+  if(p.y<5.2) continue;
   const tan=track.getTangentAt(t).normalize();
   const side=new THREE.Vector3(-tan.z,0,tan.x);
   for(const sign of [-1,1]){
