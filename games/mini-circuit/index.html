@@ -676,8 +676,8 @@ function updatePlayer(dt){
   if(state.progress>=3)finishRace();
 }
 function collideWithRivals(){
-  // The player has priority in contact: rival cars cannot bounce, slow, or yaw
-  // the player's car. A small positional correction only prevents mesh overlap.
+  // The player keeps their momentum; rival cars yield and get pushed along
+  // the track/lane coordinates so the displacement persists through AI updates.
   const playerHalfWidth=1.08,playerHalfLength=2.34;
   const rivalHalfWidth=1.08,rivalHalfLength=2.34;
   const playerForward=new THREE.Vector3(Math.sin(state.heading),0,Math.cos(state.heading));
@@ -701,10 +701,18 @@ function collideWithRivals(){
       }
     }
     if(separated||!collisionAxis)continue;
-    // Gently keep the cars from occupying the same space; preserve player momentum.
-    const correction=Math.max(0,minOverlap-.012)*.42;
-    player.position.x+=collisionAxis.x*correction;
-    player.position.z+=collisionAxis.z*correction;
+
+    // Separate the rival from the player without applying any reaction to the player.
+    const pushDir=collisionAxis.clone().negate();
+    const closingSpeed=Math.max(0,-(velocity.x*collisionAxis.x+velocity.z*collisionAxis.z));
+    const pushDistance=Math.min(1.15,minOverlap*.38+closingSpeed*.035);
+    const alongTrack=pushDir.dot(rivalForward);
+    const acrossTrack=pushDir.dot(rivalSide);
+    a.progress+=(alongTrack*pushDistance)/trackLength;
+    a.lane=THREE.MathUtils.clamp(a.lane+acrossTrack*pushDistance,-4.1,4.1);
+    a.targetLane=THREE.MathUtils.clamp(a.targetLane+acrossTrack*pushDistance*.8,-4.1,4.1);
+    // A solid hit briefly costs the rival some speed; it recovers naturally.
+    a.speed=Math.max(20,a.speed-Math.min(5,closingSpeed*.22+minOverlap*.35));
   }
 }
 function updateAI(dt){
