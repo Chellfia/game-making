@@ -135,7 +135,7 @@ state.lastProgress=progress.t;
 }
 const now=state.elapsed;
 rivals.forEach((c,i)=>{if(state.started&&!state.finished){const t=(now*(.018+i*.003)+c.userData.aiOffset)%1,p=curve.getPointAt(t),tan=curve.getTangentAt(t);c.position.set(p.x,0,p.z);c.rotation.y=Math.atan2(tan.x,tan.z)}c.userData.wheels.forEach(w=>w.tire.rotation.x-=dt*5)});
-player.userData.wheels.forEach(w=>{w.tire.rotation.x-=state.speed*dt*1.8;w.pivot.rotation.y=THREE.MathUtils.lerp(w.pivot.rotation.y,(input.right?-.34:input.left?.34:0),dt*8)});
+player.userData.wheels.forEach(w=>{w.tire.rotation.x-=state.speed*dt*1.8;w.pivot.rotation.y=THREE.MathUtils.lerp(w.pivot.rotation.y,(input.right ? -.34 : input.left ? .34 : 0),dt*8)});
 const camOffset=new THREE.Vector3(-Math.sin(state.heading)*10,6.5,-Math.cos(state.heading)*10);const target=player.position.clone().add(camOffset);camera.position.lerp(target,1-Math.pow(.001,dt));const look=player.position.clone().add(new THREE.Vector3(Math.sin(state.heading)*5,1.6,Math.cos(state.heading)*5));camera.lookAt(look);
 document.querySelector('#speed').textContent=String(Math.round(Math.abs(state.speed)*4.2)).padStart(3,'0');document.querySelector('#time').textContent=fmt(state.elapsed);document.querySelector('#lap').textContent=Math.min(state.lap,3)+' / 3';
 renderer.render(scene,camera)}
