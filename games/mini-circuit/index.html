@@ -161,8 +161,8 @@ for (const x of wallFrames) {
 const controlPoints = [
   [-48,0,30],[-48,0,8],[-46,0,-7],[-40,0,-22],[-29,0,-32],
   [-13,0,-37],[5,0,-38],[24,0,-35],[39,0,-27],[46,0,-14],
-  [46,0,1],[43,0,15],[36,0,25],[26,0,29],[19,0,24],
-  [17,0,15],[22,0,9],[32,0,8],[41,0,13],[46,0,25],
+  [46,0,1],[43,0,15],[36,2.8,25],[26,5.8,29],[19,6.2,24],
+  [17,6.2,15],[22,6.2,9],[32,6.2,8],[41,5.8,13],[46,2.8,25],
   [39,0,36],[24,0,40],[7,0,39],[-7,0,34],[-20,0,38],
   [-35,0,38],[-46,0,34]
 ].map(p => new THREE.Vector3(p[0],p[1],p[2]));
@@ -182,7 +182,7 @@ function makeStrip(width, offset, material, y) {
     const side=new THREE.Vector3(-tangent.z,0,tangent.x);
     for (const edge of [-1,1]) {
       const q=p.clone().addScaledVector(side,offset+edge*width/2);
-      positions.push(q.x,y,q.z); uvs.push(t*18,edge===-1?0:1);
+      positions.push(q.x,p.y+y,q.z); uvs.push(t*18,edge===-1?0:1);
     }
   }
   for(let i=0;i<TRACK_SAMPLES;i++){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}
@@ -220,7 +220,7 @@ for(let i=0;i<180;i++){
   for(let j=0;j<2;j++){
     const sign=j===0?-1:1,q=p.clone().addScaledVector(side,sign*(TRACK_WIDTH/2-.72));
     const index=i*2+j;
-    dummy.position.set(q.x,.08,q.z);dummy.rotation.set(0,Math.atan2(tan.x,tan.z),0);dummy.updateMatrix();
+    dummy.position.set(q.x,p.y+.08,q.z);dummy.rotation.set(0,Math.atan2(tan.x,tan.z),0);dummy.updateMatrix();
     curbs.setMatrixAt(index,dummy.matrix);
     curbs.setColorAt(index,Math.floor(i/3)%2===0?new THREE.Color(0xa64c3d):new THREE.Color(0xe9dfca));
   }
@@ -236,7 +236,7 @@ for(let i=0;i<90;i++){
   for(let j=0;j<2;j++){
     const sign=j===0?-1:1,q=p.clone().addScaledVector(side,sign*(TRACK_WIDTH/2+.95));
     const index=i*2+j;
-    dummy.position.set(q.x,.42,q.z);dummy.rotation.set(0,Math.atan2(tan.x,tan.z),0);dummy.updateMatrix();
+    dummy.position.set(q.x,p.y+.42,q.z);dummy.rotation.set(0,Math.atan2(tan.x,tan.z),0);dummy.updateMatrix();
     barriers.setMatrixAt(index,dummy.matrix);
     barriers.setColorAt(index,Math.floor(i/4)%2===0?new THREE.Color(0xe9dfca):new THREE.Color(0xa64c3d));
   }
@@ -247,7 +247,7 @@ const dashMaterial=new THREE.MeshStandardMaterial({color:0xe9dfca,roughness:.9})
 const dashes=new THREE.InstancedMesh(dashGeometry,dashMaterial,90);
 for(let i=0;i<90;i++){
   const t=i/90,p=track.getPointAt(t),tan=track.getTangentAt(t).normalize();
-  dummy.position.set(p.x,.058,p.z);dummy.rotation.set(0,Math.atan2(tan.x,tan.z),0);dummy.updateMatrix();
+  dummy.position.set(p.x,p.y+.058,p.z);dummy.rotation.set(0,Math.atan2(tan.x,tan.z),0);dummy.updateMatrix();
   dashes.setMatrixAt(i,dummy.matrix);
 }
 dashes.instanceMatrix.needsUpdate=true;scene.add(dashes);
@@ -475,7 +475,7 @@ const ai=[
 function placeCarOnTrack(car,t,lane=0){
   const p=track.getPointAt((t+1)%1),tan=track.getTangentAt((t+1)%1).normalize();
   const side=new THREE.Vector3(-tan.z,0,tan.x);
-  car.position.copy(p).addScaledVector(side,lane);car.position.y=0;
+  car.position.copy(p).addScaledVector(side,lane);car.position.y=p.y;
   car.rotation.y=Math.atan2(tan.x,tan.z);
 }
 placeCarOnTrack(player,.004,0);
@@ -611,7 +611,7 @@ function collideWithRoomObjects(){
   player.position.z=THREE.MathUtils.clamp(player.position.z,-65,65);
 }
 function updatePlayer(dt){
-  const steer=(input.right?1:0)-(input.left?1:0);
+  const steer=(input.left?1:0)-(input.right?1:0);
   const gas=input.gas?1:0,brake=input.brake?1:0;
   forward.set(Math.sin(state.heading),0,Math.cos(state.heading));
   right.set(Math.cos(state.heading),0,-Math.sin(state.heading));
@@ -637,6 +637,7 @@ function updatePlayer(dt){
   player.position.addScaledVector(velocity,dt);
   state.speed=velocity.dot(forward);
   const nearest=nearestTrack(player.position,playerTrackIndex);playerTrackIndex=nearest.index;
+  player.position.y=nearest.p.y;
   const side=new THREE.Vector3(-nearest.tangent.z,0,nearest.tangent.x);
   const lateralOffset=player.position.clone().sub(nearest.p).dot(side);
   const limit=TRACK_WIDTH/2-.6;
@@ -689,7 +690,7 @@ function updateAI(dt){
     a.progress+=(a.speed/trackLength)*dt;
     const t=((a.progress%1)+1)%1,p=track.getPointAt(t),tan=track.getTangentAt(t).normalize();
     const side=new THREE.Vector3(-tan.z,0,tan.x);
-    a.car.position.copy(p).addScaledVector(side,a.lane);a.car.position.y=0;
+    a.car.position.copy(p).addScaledVector(side,a.lane);a.car.position.y=p.y;
     a.car.rotation.y=Math.atan2(tan.x,tan.z);
     a.car.userData.wheels.forEach(w=>w.tire.rotation.x-=a.speed/0.44*dt);
   });
@@ -709,9 +710,9 @@ function finishRace(){
 function updateCamera(dt){
   const f=new THREE.Vector3(Math.sin(state.heading),0,Math.cos(state.heading));
   const desired=player.position.clone().addScaledVector(f,-10.8-Math.min(Math.abs(state.speed)*.055,2.5));
-  desired.y=5.3+Math.min(Math.abs(state.speed)*.035,1.2);
+  desired.y=player.position.y+5.3+Math.min(Math.abs(state.speed)*.035,1.2);
   camera.position.lerp(desired,1-Math.pow(.001,dt));
-  const look=player.position.clone().addScaledVector(f,5.4);look.y=1.15;
+  const look=player.position.clone().addScaledVector(f,5.4);look.y=player.position.y+1.15;
   camera.lookAt(look);
   if(state.shake>0){camera.position.x+=(Math.random()-.5)*state.shake;camera.position.y+=(Math.random()-.5)*state.shake;state.shake=Math.max(0,state.shake-dt);}
 }
