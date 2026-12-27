@@ -206,13 +206,18 @@ for (const x of wallFrames) {
   }
 }
 // Stage 1 keeps its original room circuit; Stage 2 uses one continuous, non-crossing coastal route.
-// A single winding coastal loop: a broad irregular oval with repeated S-bends.
-// The radial curve stays simple, so the road never crosses or reuses another section.
-const coastPoints=Array.from({length:56},(_,i)=>{
-  const t=i/56*Math.PI*2;
-  const r=1+0.12*Math.sin(5*t+0.3)+0.055*Math.sin(8*t+0.4)+0.025*Math.cos(11*t-0.7);
-  return [61*r*Math.cos(t),3,52*r*Math.sin(t)];
-});
+// COURSE 02: long straights separated by a few broad, dramatic coastal turns.
+// The route is deliberately asymmetric: no tiny repeated wiggles and no self-crossings.
+const coastPoints=[
+  [-66,3,42],[-34,3,42],[2,3,42],[34,3,42],
+  [52,3,37],[64,3,22],[66,3,2],[62,3,-18],
+  [49,3,-34],[28,3,-42],[-2,3,-43],[-30,3,-38],
+  [-51,3,-25],[-63,3,-7],[-64,3,13],[-55,3,30],
+  [-39,3,37],[-18,3,37],[2,3,33],[17,3,23],
+  [22,3,8],[18,3,-7],[5,3,-18],[-14,3,-22],
+  [-34,3,-18],[-47,3,-7],[-50,3,9],[-43,3,24],
+  [-27,3,32],[-8,3,34]
+];
 const controlPoints=courseId===1
   ? Array.from({length:64},(_,i)=>{
       const t=i/64*Math.PI*2;
