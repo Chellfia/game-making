@@ -129,10 +129,10 @@ for (const x of [-56,0,56]) {
   box(scene,8,5,.5,M.wood,x,5,-68.2,false);
   addTextSign(scene, x===0 ? 'MINI CIRCUIT' : 'ROOM 04', x, 5.2, -67.85, 7, 1.6);
 }
-for (const x of [-55,0,55]) for (const z of [-43,43]) {
-  cyl(scene,.42,.42,.28,M.cream,x,22,z,24);
-  const light = new THREE.PointLight(0xffe9c8, 72, 42, 2);
-  light.position.set(x,19.5,z); scene.add(light);
+for (const x of [-48,48]) {
+  cyl(scene,.42,.42,.28,M.cream,x,22,0,24);
+  const light = new THREE.PointLight(0xffe9c8, 58, 52, 2);
+  light.position.set(x,19.5,0); scene.add(light);
 }
 const wallFrames = [-76,-58,58,76];
 for (const x of wallFrames) {
@@ -190,29 +190,48 @@ makeStrip(TRACK_WIDTH+1.7,0,mat(0xb3aa99),0.005);
 makeStrip(TRACK_WIDTH,0,M.road,0.025);
 makeStrip(.34,-TRACK_WIDTH/2+.28,mat(0xe9dfc9),0.052);
 makeStrip(.34, TRACK_WIDTH/2-.28,mat(0xe9dfc9),0.052);
+const dummy=new THREE.Object3D();
+const curbGeometry=new THREE.BoxGeometry(.72,.075,1.45);
+const curbMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.82});
+const curbs=new THREE.InstancedMesh(curbGeometry,curbMaterial,360);
+curbs.receiveShadow=true;
 for(let i=0;i<180;i++){
   const t=i/180,p=track.getPointAt(t),tan=track.getTangentAt(t).normalize();
   const side=new THREE.Vector3(-tan.z,0,tan.x);
-  for(const s of [-1,1]){
-    const q=p.clone().addScaledVector(side,s*(TRACK_WIDTH/2-.72));
-    const curb=box(scene,.72,.075,1.45,Math.floor(i/3)%2===0?M.red:M.cream,q.x,.08,q.z,false);
-    curb.rotation.y=Math.atan2(tan.x,tan.z);
+  for(let j=0;j<2;j++){
+    const sign=j===0?-1:1,q=p.clone().addScaledVector(side,sign*(TRACK_WIDTH/2-.72));
+    const index=i*2+j;
+    dummy.position.set(q.x,.08,q.z);dummy.rotation.set(0,Math.atan2(tan.x,tan.z),0);dummy.updateMatrix();
+    curbs.setMatrixAt(index,dummy.matrix);
+    curbs.setColorAt(index,Math.floor(i/3)%2===0?new THREE.Color(0xa64c3d):new THREE.Color(0xe9dfca));
   }
 }
-for(let i=0;i<180;i+=2){
-  const t=i/180,p=track.getPointAt(t),tan=track.getTangentAt(t).normalize();
-  const side=new THREE.Vector3(-tan.z,0,tan.x);
-  for(const s of [-1,1]){
-    const q=p.clone().addScaledVector(side,s*(TRACK_WIDTH/2+.95));
-    const barrier=box(scene,.72,.72,1.75,Math.floor(i/8)%2===0?M.cream:M.red,q.x,.42,q.z,false);
-    barrier.rotation.y=Math.atan2(tan.x,tan.z);
-  }
-}
+curbs.instanceMatrix.needsUpdate=true;if(curbs.instanceColor)curbs.instanceColor.needsUpdate=true;scene.add(curbs);
+const barrierGeometry=new THREE.BoxGeometry(.72,.72,1.75);
+const barrierMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.82});
+const barriers=new THREE.InstancedMesh(barrierGeometry,barrierMaterial,180);
+barriers.castShadow=true;barriers.receiveShadow=true;
 for(let i=0;i<90;i++){
   const t=i/90,p=track.getPointAt(t),tan=track.getTangentAt(t).normalize();
-  const dash=box(scene,.16,.025,1.05,M.cream,p.x,.058,p.z,false,false);
-  dash.rotation.y=Math.atan2(tan.x,tan.z);
+  const side=new THREE.Vector3(-tan.z,0,tan.x);
+  for(let j=0;j<2;j++){
+    const sign=j===0?-1:1,q=p.clone().addScaledVector(side,sign*(TRACK_WIDTH/2+.95));
+    const index=i*2+j;
+    dummy.position.set(q.x,.42,q.z);dummy.rotation.set(0,Math.atan2(tan.x,tan.z),0);dummy.updateMatrix();
+    barriers.setMatrixAt(index,dummy.matrix);
+    barriers.setColorAt(index,Math.floor(i/4)%2===0?new THREE.Color(0xe9dfca):new THREE.Color(0xa64c3d));
+  }
 }
+barriers.instanceMatrix.needsUpdate=true;if(barriers.instanceColor)barriers.instanceColor.needsUpdate=true;scene.add(barriers);
+const dashGeometry=new THREE.BoxGeometry(.16,.025,1.05);
+const dashMaterial=new THREE.MeshStandardMaterial({color:0xe9dfca,roughness:.9});
+const dashes=new THREE.InstancedMesh(dashGeometry,dashMaterial,90);
+for(let i=0;i<90;i++){
+  const t=i/90,p=track.getPointAt(t),tan=track.getTangentAt(t).normalize();
+  dummy.position.set(p.x,.058,p.z);dummy.rotation.set(0,Math.atan2(tan.x,tan.z),0);dummy.updateMatrix();
+  dashes.setMatrixAt(i,dummy.matrix);
+}
+dashes.instanceMatrix.needsUpdate=true;scene.add(dashes);
 const startP=track.getPointAt(0),startT=track.getTangentAt(0).normalize();
 const startLine=box(scene,TRACK_WIDTH,.045,.7,mat(0xf4ead3),startP.x,.07,startP.z,false,false);
 startLine.rotation.y=Math.atan2(startT.x,startT.z);
