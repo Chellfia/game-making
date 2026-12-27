@@ -627,7 +627,7 @@ function updatePlayer(dt){
     if(longitudinal>0)longitudinal=Math.max(0,longitudinal-34*dt);
     else longitudinal=Math.max(-9,longitudinal-13*dt);
   }
-  longitudinal=THREE.MathUtils.clamp(longitudinal,-9,30);
+  longitudinal=THREE.MathUtils.clamp(longitudinal,-9,33);
   const handbrake=brake&&Math.abs(longitudinal)>5;
   const speedFactor=THREE.MathUtils.clamp(Math.abs(longitudinal)/8,0,1);
   const turnRate=handbrake?2.35:1.72;
