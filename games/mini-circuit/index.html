@@ -32,16 +32,27 @@ a{color:inherit;text-decoration:none}
 <div id="toast">3</div>
 <div class="overlay" id="start"><div class="panel"><p class="eyebrow">TAGEBUCH. / GAME 04</p><h2>Mini Circuit</h2><p class="panel-copy"></p><button class="primary" id="startBtn">START ENGINE</button><p class="smallnote">横向き画面がおすすめです</p></div></div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-
 const $ = (s) => document.querySelector(s);
 const mount = $('#game');
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
+} catch (error) {
+  mount.innerHTML = '<div style="padding:32px;color:#343630;font:14px sans-serif">3Dエンジンを読み込めませんでした。通信環境を確認して、もう一度ページを開いてください。</div>';
+  throw error;
+}
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xe6e3d9);
 scene.fog = new THREE.Fog(0xe6e3d9, 112, 205);
 
 const camera = new THREE.PerspectiveCamera(64, innerWidth / innerHeight, 0.1, 260);
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+} catch (error) {
+  mount.innerHTML = '<div style="padding:32px;color:#343630;font:14px sans-serif">この端末では3D表示を開始できませんでした。</div>';
+  throw error;
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.55));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
