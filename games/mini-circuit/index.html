@@ -596,10 +596,10 @@ function showRaceReady(){
   setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>'+courseName+'</h2><p class="panel-copy">準備ができたらスタート。</p><p class="panel-copy">'+levelLine+'</p>'+records+'<button type="button" class="primary" data-action="start">START ENGINE</button><button type="button" class="primary secondary-action" data-action="sound">'+soundLabel()+'</button><button type="button" class="primary secondary-action" data-action="select">LEVEL SELECT</button>');
 }
 function showOverlay(title,description,buttonText,action,note='',showSelect=false){
-  const select=showSelect?'<button type="button" class="primary secondary-action" data-action="select">COURSE SELECT</button>':'';
+  const select=showSelect?'<button type="button" class="primary secondary-action" data-action="select">LEVEL SELECT</button>':'';
   setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>'+title+'</h2><p class="panel-copy">'+description+'</p><button type="button" class="primary" data-action="'+action+'">'+buttonText+'</button>'+select+(note?'<p class="smallnote">'+note+'</p>':''));
 }
-function showPauseScreen(){setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>PAUSED</h2><p class="panel-copy">レースを一時停止しています。</p><button type="button" class="primary" data-action="resume">RESUME</button><button type="button" class="primary secondary-action" data-action="restart">RESTART RACE</button><button type="button" class="primary secondary-action" data-action="sound">'+soundLabel()+'</button><button type="button" class="primary secondary-action" data-action="select">COURSE SELECT</button>');}
+function showPauseScreen(){setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>PAUSED</h2><p class="panel-copy">レースを一時停止しています。</p><button type="button" class="primary" data-action="resume">RESUME</button><button type="button" class="primary secondary-action" data-action="restart">RESTART RACE</button><button type="button" class="primary secondary-action" data-action="sound">'+soundLabel()+'</button><button type="button" class="primary secondary-action" data-action="select">LEVEL SELECT</button>');}
 const panelActions=$('#start .panel');
 panelActions.addEventListener('click',e=>{
   const button=e.target.closest('button[data-action]');if(!button)return;
