@@ -166,10 +166,10 @@ const controlPoints = Array.from({length:courseId===2?112:64},(_,i)=>{
   // Course 2 stretches across the room and adds several linked S-bends.
   const x=courseId===1
     ? 58*Math.sin(t)+2.5*Math.sin(3*t)
-    : 72*Math.sin(t)+8*Math.sin(3*t)+3.5*Math.sin(5*t);
+    : 65*Math.sin(t)+6.5*Math.sin(3*t)+2.5*Math.sin(5*t);
   const z=courseId===1
     ? 34*Math.sin(2*t)+1.8*Math.sin(4*t)
-    : 45*Math.sin(2*t)+8.5*Math.sin(4*t)+2.5*Math.sin(6*t);
+    : 40*Math.sin(2*t)+7.5*Math.sin(4*t)+2*Math.sin(6*t);
   const y=4+4*Math.cos(t);
   return new THREE.Vector3(x,y,z);
 });
@@ -500,14 +500,15 @@ function saveBest(t){
   try{const b=bestTime();if(!b||t<b)localStorage.setItem('miniCircuitBest',String(t));}catch(e){}
 }
 function showOverlay(title,description,buttonText,handler,note=''){
-  $('#start').style.display='grid';$('#start h2').textContent=title;
+  $('#start .course-select-return')?.remove();
+  $('#start').style.display='grid';$('#start h2').textContent=title;$('#startBtn').style.display='inline-block';
   $('#start .panel-copy').innerHTML=description;
   $('#startBtn').textContent=buttonText;$('#startBtn').onclick=handler;
   $('#start .smallnote').textContent=note;
 }
 function showCourseSelect(){
   const panel=$('#start .panel');
-  panel.innerHTML='<p class="eyebrow">TAGEBUCH. / RACING</p><h2>Course Select</h2><p class="panel-copy">走りたいコースを選んでね。</p><div class="course-options"><button class="course-option" data-course="1"><strong>01 / Mini Circuit</strong><span>部屋の中を駆け抜ける<br>立体交差のフィギュアエイト。</span><small>STANDARD</small></button><button class="course-option" data-course="2"><strong>02 / Grand Tour</strong><span>長く伸びたコースに連続S字。<br>走りごたえのあるロングコース。</span><small>LONG COURSE</small></button></div><p class="smallnote">横向き画面がおすすめです</p>';
+  panel.innerHTML='<p class="eyebrow">TAGEBUCH. / RACING</p><h2>Course Select</h2><p class="panel-copy">走りたいコースを選んでね。</p><div class="course-options"><button class="course-option" data-course="1"><strong>01 / Mini Circuit</strong><span>部屋の中を駆け抜ける<br>立体交差のフィギュアエイト。</span><small>STANDARD</small></button><button class="course-option" data-course="2"><strong>02 / Grand Tour</strong><span>長く伸びたコースに連続S字。<br>走りごたえのあるロングコース。</span><small>LONG COURSE</small></button></div><button class="primary" id="startBtn" style="display:none">START ENGINE</button><p class="smallnote">横向き画面がおすすめです</p>';
   $('#start').style.display='grid';
   panel.querySelectorAll('[data-course]').forEach(button=>button.addEventListener('click',()=>{
     const selected=Number(button.dataset.course);
@@ -856,7 +857,7 @@ function finishRace(){
     'TIME　'+formatTime(state.elapsed)+'<br>BEST　'+formatTime(best)+'<br><br>'+(state.rank===1?'見事な走り！':'次はライン取りを工夫してみよう。'),
     'RACE AGAIN',beginRace,'COURSE '+String(courseId).padStart(2,'0')+' / 3周完走 / '+state.rank+'位');
   const selectButton=document.createElement('button');
-  selectButton.className='primary';selectButton.style.marginTop='9px';selectButton.style.background='#e7e4db';selectButton.style.color='#41433c';selectButton.textContent='COURSE SELECT';
+  selectButton.className='primary course-select-return';selectButton.style.marginTop='9px';selectButton.style.background='#e7e4db';selectButton.style.color='#41433c';selectButton.textContent='COURSE SELECT';
   selectButton.addEventListener('click',()=>{location.search='';});
   $('#startBtn').after(selectButton);
   toast('FINISH');
