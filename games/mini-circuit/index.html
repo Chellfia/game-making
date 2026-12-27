@@ -456,7 +456,7 @@ function updateAudio(){
   const s=Math.abs(state.speed);
   engineOsc.frequency.setTargetAtTime(48+s*3.4,audioContext.currentTime,.06);
   engineFilter.frequency.setTargetAtTime(150+s*15,audioContext.currentTime,.08);
-  engineGain.gain.setTargetAtTime(state.started&&!state.paused&&!state.finished?.018+s*.00016:.0001,audioContext.currentTime,.08);
+  engineGain.gain.setTargetAtTime(state.started && !state.paused && !state.finished ? .018 + s * .00016 : .0001,audioContext.currentTime,.08);
 }
 
 const smokeMaterial=new THREE.MeshBasicMaterial({color:0xd9d8d1,transparent:true,opacity:.35,depthWrite:false});
@@ -534,7 +534,7 @@ function updatePlayer(dt){
   const turnRate=handbrake?2.35:1.72;
   state.heading+=steer*turnRate*speedFactor*dt*(longitudinal<-.1?-1:1);
   lateral*=Math.exp(-(handbrake?1.15:5.2)*dt);
-  lateral+=steer*Math.abs(longitudinal)*(handbrake?.72:.16)*dt;
+  lateral+=steer*Math.abs(longitudinal)*(handbrake ? .72 : .16)*dt;
   forward.set(Math.sin(state.heading),0,Math.cos(state.heading));
   right.set(Math.cos(state.heading),0,-Math.sin(state.heading));
   velocity.copy(forward).multiplyScalar(longitudinal).addScaledVector(right,lateral);
