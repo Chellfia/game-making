@@ -444,17 +444,26 @@ const forward=new THREE.Vector3(),right=new THREE.Vector3();
 const input={left:false,right:false,gas:false,brake:false};
 const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'brake'};
 addEventListener('keydown',e=>{
-  if(keyMap[e.code]){input[keyMap[e.code]]=true;e.preventDefault();}
-  if(e.code==='Escape'||e.code==='KeyP')togglePause();
+  if(keyMap[e.code]&&!e.repeat&&state.started&&!state.paused&&!state.finished){input[keyMap[e.code]]=true;e.preventDefault();}
+  if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat)togglePause();
 });
 addEventListener('keyup',e=>{if(keyMap[e.code])input[keyMap[e.code]]=false;});
+const clearInput=()=>{input.left=input.right=input.gas=input.brake=false;};
 document.querySelectorAll('[data-control]').forEach(el=>{
   const name=el.dataset.control;
-  el.addEventListener('pointerdown',e=>{e.preventDefault();input[name]=true;el.setPointerCapture(e.pointerId);});
-  const release=e=>{e.preventDefault();input[name]=false;};
-  el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);
-  el.addEventListener('lostpointercapture',()=>input[name]=false);
+  el.addEventListener('pointerdown',e=>{
+    if(e.cancelable)e.preventDefault();
+    if(!state.started||state.paused||state.finished)return;
+    input[name]=true;
+    try{el.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  const release=e=>{if(e.cancelable)e.preventDefault();input[name]=false;};
+  el.addEventListener('pointerup',release);
+  el.addEventListener('pointercancel',release);
+  el.addEventListener('lostpointercapture',()=>{input[name]=false;});
 });
+addEventListener('blur',clearInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput();});
 
 function nearestTrack(position, previousIndex){
   let best=Infinity,bestIndex=0;
@@ -502,37 +511,42 @@ function bestTime(){
 function saveBest(t){
   try{const b=bestTime();if(!b||t<b)localStorage.setItem('miniCircuitBest',String(t));}catch(e){}
 }
-function showOverlay(title,description,buttonText,handler,note=''){
-  $('#start .course-select-return')?.remove();
-  const options=$('#start .course-options');if(options)options.style.display='none';
-  $('#start').style.display='grid';$('#start h2').textContent=title;$('#startBtn').style.display='inline-block';
-  $('#start .panel-copy').innerHTML=description;
-  $('#startBtn').textContent=buttonText;$('#startBtn').onclick=handler;
-  $('#start .smallnote').textContent=note;
-}
-function showLevelSelect(){
+function setPanel(markup){
   const panel=$('#start .panel');
-  panel.innerHTML='<p class="eyebrow">COURSE 01 / MINI CIRCUIT</p><h2>Level Select</h2><p class="panel-copy">走行スピードを選んでね。</p><div class="course-options"><button class="course-option" data-level="1"><strong>LEVEL 1</strong><span>最高速度 33 km/h相当ではなく<br>ゲーム内 33 m/s。</span><small>FASTER</small></button><button class="course-option" data-level="2"><strong>LEVEL 2</strong><span>最高速度 30 m/s。<br>少し落ち着いたスピード。</span><small>STANDARD</small></button></div><button class="primary" id="backCourse" style="margin-top:10px;background:#e7e4db;color:#41433c">BACK</button><p class="smallnote">レベルはコース1専用です</p>';
+  panel.innerHTML=markup;
   $('#start').style.display='grid';
-  const options=panel.querySelector('.course-options');if(options)options.style.display='grid';
-  $('#startBtn').style.display='none';
-  panel.querySelector('#backCourse').addEventListener('click',showCourseSelect);
-  panel.querySelectorAll('[data-level]').forEach(button=>button.addEventListener('click',()=>{
-    location.search='?course=1&level='+Number(button.dataset.level);
-  }));
 }
 function showCourseSelect(){
-  const panel=$('#start .panel');
-  panel.innerHTML='<p class="eyebrow">TAGEBUCH. / RACING</p><h2>Course Select</h2><p class="panel-copy">走りたいコースを選んでね。</p><div class="course-options"><button class="course-option" data-course="1"><strong>01 / Mini Circuit</strong><span>部屋の中を駆け抜ける<br>立体交差のフィギュアエイト。</span><small>STANDARD</small></button><button class="course-option" data-course="2"><strong>02 / Grand Tour</strong><span>長く伸びたコースに連続S字。<br>走りごたえのあるロングコース。</span><small>LONG COURSE</small></button></div><button class="primary" id="startBtn" style="display:none">START ENGINE</button><p class="smallnote">横向き画面がおすすめです</p>';
-  $('#start').style.display='grid';
-  const options=panel.querySelector('.course-options');if(options)options.style.display='grid';
-  $('#startBtn').style.display='none';
-  panel.querySelectorAll('[data-course]').forEach(button=>button.addEventListener('click',()=>{
-    const selected=Number(button.dataset.course);
-    if(selected===1)showLevelSelect();
-    else location.search='?course=2';
-  }));
+  setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>Course Select</h2><p class="panel-copy">走りたいコースを選んでね。</p><div class="course-options"><button type="button" class="course-option" data-action="course" data-course="1"><strong>01 / Mini Circuit</strong><span>立体交差のフィギュアエイト。</span><small>SELECT COURSE</small></button><button type="button" class="course-option" data-action="course" data-course="2"><strong>02 / Grand Tour</strong><span>連続S字が続くロングコース。</span><small>LONG COURSE</small></button></div><p class="smallnote">横向き画面がおすすめです</p>');
 }
+function showLevelSelect(){
+  setPanel('<p class="eyebrow">COURSE 01 / MINI CIRCUIT</p><h2>Level Select</h2><p class="panel-copy">最高速度を選んでね。</p><div class="course-options"><button type="button" class="course-option" data-action="level" data-level="1"><strong>LEVEL 1</strong><span>最高速度 33 m/s</span><small>FASTER</small></button><button type="button" class="course-option" data-action="level" data-level="2"><strong>LEVEL 2</strong><span>最高速度 30 m/s</span><small>STANDARD</small></button></div><button type="button" class="primary" data-action="back" style="margin-top:12px;background:#e7e4db;color:#41433c">BACK</button>');
+}
+function showRaceReady(){
+  const courseName=courseId===1?'Mini Circuit':'Grand Tour';
+  const levelLine=courseId===1?'<br>LEVEL '+levelId+' / MAX  '+playerMaxSpeed+' m/s':'<br>LONG COURSE';
+  setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>'+courseName+'</h2><p class="panel-copy">準備ができたらスタート。</p><p class="panel-copy">'+levelLine+'</p><button type="button" class="primary" data-action="start">START ENGINE</button><button type="button" class="primary" data-action="select" style="display:block;margin:10px auto 0;background:#e7e4db;color:#41433c">COURSE SELECT</button>');
+}
+function showOverlay(title,description,buttonText,action,note='',showSelect=false){
+  const select=showSelect?'<button type="button" class="primary" data-action="select" style="display:block;margin:10px auto 0;background:#e7e4db;color:#41433c">COURSE SELECT</button>':'';
+  setPanel('<p class="eyebrow">TAGEBUCH. / RACING</p><h2>'+title+'</h2><p class="panel-copy">'+description+'</p><button type="button" class="primary" data-action="'+action+'">'+buttonText+'</button>'+select+(note?'<p class="smallnote">'+note+'</p>':''));
+}
+const panelActions=$('#start .panel');
+panelActions.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-action]');
+  if(!button)return;
+  const action=button.dataset.action;
+  if(action==='course'){
+    if(Number(button.dataset.course)===1)showLevelSelect();
+    else location.search='?course=2';
+  }else if(action==='level'){
+    location.search='?course=1&level='+ (button.dataset.level==='2'?'2':'1');
+  }else if(action==='back')showCourseSelect();
+  else if(action==='start')beginRace();
+  else if(action==='resume'){state.paused=false;$('#start').style.display='none';muteAudio(false);}
+  else if(action==='again')beginRace();
+  else if(action==='select')location.search='';
+});
 let countdownTimer=null;
 function beginRace(){
   $('#start').style.display='none';state.paused=false;state.finished=false;
@@ -553,14 +567,13 @@ function beginRace(){
 function pauseRace(){
   if(!state.started||state.finished)return;
   state.paused=true;input.left=input.right=input.gas=input.brake=false;
-  showOverlay('PAUSED','ひと休み。再開するときはボタンを押してね。','RESUME',()=>{state.paused=false;$('#start').style.display='none';},'P / ESC でも再開できます');
+  showOverlay('PAUSED','ひと休み。再開するときはボタンを押してね。','RESUME','resume','P / ESC でも再開できます');
   muteAudio(true);
 }
 function togglePause(){
   if(state.paused){state.paused=false;$('#start').style.display='none';muteAudio(false);}
   else pauseRace();
 }
-$('#startBtn').onclick=beginRace;
 $('#pauseBtn').addEventListener('click',togglePause);
 
 // Small generated engine tone. It starts only after the player's tap.
@@ -873,11 +886,7 @@ function finishRace(){
   const result=state.rank===1?'1ST PLACE':'FINISH';
   showOverlay(result,
     'TIME　'+formatTime(state.elapsed)+'<br>BEST　'+formatTime(best)+'<br><br>'+(state.rank===1?'見事な走り！':'次はライン取りを工夫してみよう。'),
-    'RACE AGAIN',beginRace,'COURSE '+String(courseId).padStart(2,'0')+(courseId===1?' / LEVEL '+levelId:'')+' / 3周完走 / '+state.rank+'位');
-  const selectButton=document.createElement('button');
-  selectButton.className='primary course-select-return';selectButton.style.marginTop='9px';selectButton.style.background='#e7e4db';selectButton.style.color='#41433c';selectButton.textContent='COURSE SELECT';
-  selectButton.addEventListener('click',()=>{location.search='';});
-  $('#startBtn').after(selectButton);
+    'RACE AGAIN','again','COURSE '+String(courseId).padStart(2,'0')+(courseId===1?' / LEVEL '+levelId:'')+' / 3周完走 / '+state.rank+'位',true);
   toast('FINISH');
 }
 function updateCamera(dt){
@@ -915,7 +924,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.star
 document.title=courseId===1?'Mini Circuit':'Grand Tour — Mini Circuit';
 $('.intro h1').textContent=courseId===1?'Mini Circuit':'Grand Tour';
 $('.intro .eyebrow').textContent=courseId===1?'COURSE 01 / LEVEL '+levelId:'COURSE 02 / LONG COURSE';
-showCourseSelect();
+if(params.has('course'))showRaceReady();else showCourseSelect();
 animate();
 
 </script>
