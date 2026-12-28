@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f4ef">
-<meta name="description" content="Tagebuch. — 小さな遊びの、記録。">
-<title>Tagebuch.</title>
+<meta name="description" content="CHELLFIA / PLAY — 小さな遊びの、記録。">
+<title>CHELLFIA / PLAY</title>
 <style>
 :root{color-scheme:light;--paper:#f5f4ef;--white:#fff;--ink:#393a35;--muted:#88877f;--line:#dedcd3;--accent:#9b4b38}
 *{box-sizing:border-box}
@@ -70,12 +70,43 @@ h1{font-size:clamp(35px,7vw,66px);font-weight:400;letter-spacing:.035em;line-hei
 footer{border-top:1px solid var(--line);padding:24px 0 30px;display:flex;justify-content:space-between;gap:12px;color:#99978f;font-size:9px;letter-spacing:.12em}
 @media(max-width:600px){.page{width:min(100% - 36px,1080px)}header{height:70px}.logo{font-size:25px}.header-note{font-size:9px}.games,.tools{gap:14px}.games{padding-bottom:56px}.tools{padding-bottom:76px}.thumb,.tool-thumb{aspect-ratio:1.15}.card-info{padding-top:12px}.card-title{font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+
+/* 2026 VISUAL REDESIGN — independent editorial arcade */
+:root{color-scheme:dark;--paper:#090d16;--white:#111a29;--ink:#f1f3f8;--muted:#9aa6b8;--line:#263246;--accent:#b8f36b}
+html,body{background:#090d16;color:#f1f3f8}
+body{background:radial-gradient(ellipse at 78% 3%,#23314b 0,transparent 34%),radial-gradient(ellipse at 4% 40%,#132c2b 0,transparent 34%),#090d16}
+.page{width:min(100% - 48px,1240px)}
+header{height:88px;border-bottom:1px solid #ffffff18}
+.logo{font:800 19px/1 Inter,Arial,sans-serif;letter-spacing:.14em;color:#c4f779}
+.header-note,.eyebrow,.section-head h2{color:#8f9cb1;letter-spacing:.22em}
+.hero{padding:clamp(76px,12vw,148px) 0 clamp(68px,9vw,110px);position:relative}
+.hero:after{content:"PLAY / CREATE / REPEAT";position:absolute;right:0;bottom:38px;color:#ffffff20;font:700 clamp(13px,2vw,20px) Arial;letter-spacing:.22em}
+h1{font-weight:800;letter-spacing:-.055em;line-height:1.06;font-size:clamp(44px,8vw,88px);max-width:850px}
+.lead{color:#aab5c5;font-size:14px}
+.section-head{margin-bottom:25px}.section-head h2{font-size:12px;font-weight:800}.section-head span{color:#66748a}
+.games,.tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.games{padding-bottom:92px}.tools{padding-bottom:112px}
+.game-card,.tool-card{min-width:0}
+.thumb,.tool-thumb{aspect-ratio:1.55;border:1px solid #ffffff18;border-radius:14px;background:#141e2e;box-shadow:0 16px 40px #0005;transition:transform .28s,border-color .28s,box-shadow .28s}
+.game-card:hover .thumb,.game-card:hover .tool-thumb{background:#1b2940;transform:translateY(-5px);border-color:#b8f36b88;box-shadow:0 22px 55px #0008}
+.thumb-roulette{background:radial-gradient(circle,#49314a,#17182a 70%)}
+.thumb-ten,.thumb-blackjack,.thumb-stopwatch{background:radial-gradient(circle,#29443e,#101d22 72%)}
+.thumb-circuit{background:radial-gradient(circle,#38422d,#111a19 75%)}
+.thumb-chunchunmaru{background:radial-gradient(circle,#2e3861,#111729 75%)}
+.thumb-shrimp{background:radial-gradient(circle,#5a342d,#1d1a25 75%)}
+.tool-thumb{background:radial-gradient(circle,#253b49,#101722 75%)}
+.card-info{padding:16px 3px 0}.card-title{font-size:15px;font-weight:750;color:#f5f7fb;letter-spacing:.01em}.card-sub{color:#92a0b4;font-size:11px}
+.arrow{color:#b8f36b;font-size:21px}
+footer{border-color:#ffffff1b;color:#748197;padding:25px 0 34px}
+@media(max-width:850px){.games,.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.page{width:calc(100% - 32px)}header{height:70px}.header-note{font-size:8px}.hero{padding:74px 0 65px}.hero:after{bottom:26px;font-size:10px}.games,.tools{gap:13px}.games{padding-bottom:62px}.tools{padding-bottom:76px}.thumb,.tool-thumb{aspect-ratio:1.12;border-radius:10px}.card-info{padding-top:11px}.card-title{font-size:13px}.card-sub{font-size:10px}}
+
 </style>
 </head>
 <body>
 <div class="page">
 <header>
-  <a class="logo" href="/" aria-label="Tagebuch home">Tagebuch.</a>
+  <a class="logo" href="/" aria-label="Tagebuch home">CHELLFIA / PLAY</a>
   <div class="header-note">A COLLECTION OF LITTLE CREATIONS</div>
 </header>
 <main>
