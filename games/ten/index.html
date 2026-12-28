@@ -67,7 +67,7 @@ function shuffle(){deck=[];for(let v=0;v<=9;v++)for(let n=0;n<4;n++)deck.push(v)
 function total(h){return h.reduce((a,b)=>a+b,0)}
 function cardEl(v){const d=document.createElement('div');d.className='playing-card'+(v===0?' red':'');d.innerHTML='<span class="val">TEN / CARD</span><span class="num">'+v+'</span><span class="val">POINTS</span>';return d}
 function drawCards(id,hand,hide){const el=$(id);el.replaceChildren();if(hide){for(let i=0;i<hand.length;i++){const c=document.createElement('div');c.className='playing-card back';c.textContent='T';el.append(c)}}else hand.forEach(v=>el.append(cardEl(v)))}
-function updateBoard(reveal=false){const you=hands[0],opp=hands[1];drawCards('youCards',you,false);drawCards('opponentCards',opp,mode==='duo'&&phase==='playing'&&active===0&&!reveal);
+function updateBoard(reveal=false){const you=hands[0],opp=hands[1];drawCards('youCards',you,mode==='duo'&&phase==='playing'&&active===1&&!reveal);drawCards('opponentCards',opp,mode==='duo'&&phase==='playing'&&active===0&&!reveal);
 $('youScore').innerHTML=(phase==='done'||mode==='cpu'||active===0?total(you):'—')+' <small>/ 10</small>';
 $('opponentScore').innerHTML=(phase==='done'||mode==='cpu'||active===1?total(opp):'—')+' <small>/ 10</small>';
 $('youName').textContent=mode==='duo'?'PLAYER 1':'あなた';$('opponentName').textContent=mode==='duo'?'PLAYER 2':'CPU';
