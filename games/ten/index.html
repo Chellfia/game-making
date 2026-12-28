@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f4ef">
-<title>21 POINTS — 21点カードチャレンジ</title>
+<title>BLACKJACK</title>
 <style>
 :root{color-scheme:light;--paper:#f5f4ef;--panel:#fffefa;--ink:#393a35;--muted:#88877f;--line:#dedcd3;--red:#a45140;--green:#71866f}
 *{box-sizing:border-box}html{min-height:100%;background:var(--paper)}body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;-webkit-font-smoothing:antialiased}
@@ -30,10 +30,10 @@ footer{border-top:1px solid var(--line);padding-top:20px;margin-top:28px;display
 <body>
 <div class="page">
 <header><a class="logo" href="/">Tagebuch.</a><a class="back" href="/">← 一覧へ戻る</a></header>
-<section class="hero"><p class="eyebrow">A LITTLE GAME OF PRECISION</p><h1>21 POINTS<span style="color:#a45140">.</span></h1><p class="lead">52枚のカードで、21点にどこまで近づける？<br>ひとりでも、ふたりでも遊べるカードチャレンジ。</p></section>
-<nav class="tabs" aria-label="ゲーム選択"><button class="tab active" id="tabCards">01　21 POINTS</button><button class="tab" id="tabTimer">02　STOPWATCH</button></nav>
+<section class="hero"><p class="eyebrow">A LITTLE GAME OF PRECISION</p><h1>BLACKJACK<span style="color:#a45140">.</span></h1><p class="lead">52枚のカードで、21点にどこまで近づける？<br>ひとりでも、ふたりでも遊べるカードチャレンジ。</p></section>
+<nav class="tabs" aria-label="ゲーム選択"><button class="tab active" id="tabCards">01　BLACKJACK</button><button class="tab" id="tabTimer">02　STOPWATCH</button></nav>
 <section id="cardsGame" class="panel">
-<p class="section-label">CARD CHALLENGE / 21 POINTS</p>
+<p class="section-label">BLACKJACK / CARD GAME</p>
 <div class="mode-row"><button class="chip active" data-mode="cpu">ひとりで CPU 対戦</button><button class="chip" data-mode="duo">ふたりで対戦</button></div>
 <div class="scoreline"><span class="player-name" id="turnTitle">YOU</span><span class="section-label" id="roundLabel">DRAW 0 / 5</span></div>
 <div class="player-area" id="youArea"><div class="scoreline"><span class="player-name" id="youName">あなた</span><span class="score" id="youScore">0 <small>/ 21</small></span></div><div class="cards" id="youCards"></div></div>
