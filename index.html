@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f4ef">
-<meta name="description" content="CHELLFIA / PLAY — 小さな遊びの、記録。">
-<title>CHELLFIA / PLAY</title>
+<meta name="description" content="Tagebuch. — 小さな遊びの、記録。">
+<title>Tagebuch.</title>
 <style>
 :root{color-scheme:light;--paper:#f5f4ef;--white:#fff;--ink:#393a35;--muted:#88877f;--line:#dedcd3;--accent:#9b4b38}
 *{box-sizing:border-box}
@@ -70,143 +70,12 @@ h1{font-size:clamp(35px,7vw,66px);font-weight:400;letter-spacing:.035em;line-hei
 footer{border-top:1px solid var(--line);padding:24px 0 30px;display:flex;justify-content:space-between;gap:12px;color:#99978f;font-size:9px;letter-spacing:.12em}
 @media(max-width:600px){.page{width:min(100% - 36px,1080px)}header{height:70px}.logo{font-size:25px}.header-note{font-size:9px}.games,.tools{gap:14px}.games{padding-bottom:56px}.tools{padding-bottom:76px}.thumb,.tool-thumb{aspect-ratio:1.15}.card-info{padding-top:12px}.card-title{font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
-
-/* 2026 VISUAL REDESIGN — independent editorial arcade */
-:root{color-scheme:dark;--paper:#090d16;--white:#111a29;--ink:#f1f3f8;--muted:#9aa6b8;--line:#263246;--accent:#b8f36b}
-html,body{background:#090d16;color:#f1f3f8}
-body{background:radial-gradient(ellipse at 78% 3%,#23314b 0,transparent 34%),radial-gradient(ellipse at 4% 40%,#132c2b 0,transparent 34%),#090d16}
-.page{width:min(100% - 48px,1240px)}
-header{height:88px;border-bottom:1px solid #ffffff18}
-.logo{font:800 19px/1 Inter,Arial,sans-serif;letter-spacing:.14em;color:#c4f779}
-.header-note,.eyebrow,.section-head h2{color:#8f9cb1;letter-spacing:.22em}
-.hero{padding:clamp(76px,12vw,148px) 0 clamp(68px,9vw,110px);position:relative}
-.hero:after{content:"PLAY / CREATE / REPEAT";position:absolute;right:0;bottom:38px;color:#ffffff20;font:700 clamp(13px,2vw,20px) Arial;letter-spacing:.22em}
-h1{font-weight:800;letter-spacing:-.055em;line-height:1.06;font-size:clamp(44px,8vw,88px);max-width:850px}
-.lead{color:#aab5c5;font-size:14px}
-.section-head{margin-bottom:25px}.section-head h2{font-size:12px;font-weight:800}.section-head span{color:#66748a}
-.games,.tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.games{padding-bottom:92px}.tools{padding-bottom:112px}
-.game-card,.tool-card{min-width:0}
-.thumb,.tool-thumb{aspect-ratio:1.55;border:1px solid #ffffff18;border-radius:14px;background:#141e2e;box-shadow:0 16px 40px #0005;transition:transform .28s,border-color .28s,box-shadow .28s}
-.game-card:hover .thumb,.game-card:hover .tool-thumb{background:#1b2940;transform:translateY(-5px);border-color:#b8f36b88;box-shadow:0 22px 55px #0008}
-.thumb-roulette{background:radial-gradient(circle,#49314a,#17182a 70%)}
-.thumb-ten,.thumb-blackjack,.thumb-stopwatch{background:radial-gradient(circle,#29443e,#101d22 72%)}
-.thumb-circuit{background:radial-gradient(circle,#38422d,#111a19 75%)}
-.thumb-chunchunmaru{background:radial-gradient(circle,#2e3861,#111729 75%)}
-.thumb-shrimp{background:radial-gradient(circle,#5a342d,#1d1a25 75%)}
-.tool-thumb{background:radial-gradient(circle,#253b49,#101722 75%)}
-.card-info{padding:16px 3px 0}.card-title{font-size:15px;font-weight:750;color:#f5f7fb;letter-spacing:.01em}.card-sub{color:#92a0b4;font-size:11px}
-.arrow{color:#b8f36b;font-size:21px}
-footer{border-color:#ffffff1b;color:#748197;padding:25px 0 34px}
-@media(max-width:850px){.games,.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:540px){.page{width:calc(100% - 32px)}header{height:70px}.header-note{font-size:8px}.hero{padding:74px 0 65px}.hero:after{bottom:26px;font-size:10px}.games,.tools{gap:13px}.games{padding-bottom:62px}.tools{padding-bottom:76px}.thumb,.tool-thumb{aspect-ratio:1.12;border-radius:10px}.card-info{padding-top:11px}.card-title{font-size:13px}.card-sub{font-size:10px}}
-
-
-/* GAME ICON PASS — every tile now matches its own game's art direction */
-.thumb{isolation:isolate;overflow:hidden}
-.thumb:after,.tool-thumb:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.65;background:linear-gradient(135deg,#ffffff12,transparent 42%,#00000022)}
-.thumb-roulette{background:radial-gradient(ellipse at 50% 45%,#51304f 0,#21172e 52%,#100d1a 100%)}
-.thumb-roulette:before{content:"";position:absolute;inset:12%;border:1px solid #f3c87c55;border-radius:50%;box-shadow:0 0 45px #e7a85a22}
-.wheel-art{width:min(48%,190px);background:conic-gradient(from -90deg,#e6bd6d 0 25%,#a54b52 25% 50%,#e6bd6d 50% 75%,#514b91 75% 100%);border:8px solid #d8c18a;box-shadow:0 0 0 5px #37273f,0 16px 35px #0009,inset 0 0 0 2px #fff8;transform:rotate(-12deg)}
-.wheel-art:before{inset:12%;border:2px solid #fff9}
-.wheel-art:after{background:radial-gradient(circle at 35% 30%,#fff0c2,#b88846);border:4px solid #f8e4ad;box-shadow:0 2px 8px #0009}
-.thumb-blackjack{background:radial-gradient(ellipse at 50% 45%,#315d48,#142e25 60%,#091b17)}
-.blackjack-art{width:112px;height:148px;background:linear-gradient(145deg,#fff9e9,#e5d8b8);border:2px solid #d5bd7a;border-radius:9px;box-shadow:10px 10px 0 -2px #234a37,10px 10px 0 -1px #c9a95e,0 18px 35px #0008;transform:rotate(-8deg)}
-.blackjack-art b{font:900 43px Georgia,serif;color:#173c2c}
-.blackjack-art span,.blackjack-art i{color:#a63e43}
-.thumb-stopwatch{background:radial-gradient(ellipse at 50% 45%,#3c4b2c,#1c281e 62%,#0d1713)}
-.stopwatch-art{width:148px;height:148px;border:3px solid #c4e66b;border-radius:50%;background:radial-gradient(circle,#1d3024 0 66%,#101b16 68%);box-shadow:0 0 0 7px #c4e66b18,0 0 36px #a7dc4d35,inset 0 0 20px #000a;color:#e4ff9a;font:800 36px ui-monospace,monospace;letter-spacing:-.08em}
-.stopwatch-art:before{border:2px solid #c4e66b;background:#263b29}
-.stopwatch-art span{font:inherit;font-size:22px;color:#b4dc69}
-.thumb-circuit{background:radial-gradient(ellipse at 50% 50%,#394c32,#19251e 65%,#0c1411)}
-.circuit-car{width:82%;height:84%;filter:drop-shadow(0 14px 12px #000b) saturate(1.25)}
-.thumb-chunchunmaru{background:radial-gradient(ellipse at 50% 48%,#45447f,#20213f 62%,#101426)}
-.thumb-chunchunmaru:before{inset:8%;border:1px solid #d6c8ff66;box-shadow:0 0 35px #aaa4ff22}
-.thumb-chunchunmaru:after{content:"✦  ✧  ✦";position:absolute;top:12%;left:0;right:0;text-align:center;color:#f4d98b;font-size:19px;letter-spacing:1.2em;opacity:.8}
-.chunchunmaru-art{width:min(68%,235px);height:88%;filter:drop-shadow(0 12px 14px #0009) drop-shadow(0 0 15px #8b9fff55);transform:rotate(13deg)}
-.thumb-shateki{background:radial-gradient(ellipse at 50% 50%,#56372e,#2b1c20 65%,#130f18)}
-.booth-art{filter:drop-shadow(0 14px 18px #0009)}
-.booth-roof{background:repeating-linear-gradient(90deg,#d95b4f 0 12.5%,#f3d9a5 12.5% 25%);border-color:#d4a56c}
-.booth-body{background:linear-gradient(90deg,#8e4a36 0 5%,#f0dfbb 5% 95%,#8e4a36 95%);border-color:#9d6746}
-.booth-sign{background:#b74842;border-color:#ffe4b0;outline-color:#8c4d37;color:#fff1d1;text-shadow:0 2px 4px #642c28}
-.booth-shelf,.booth-counter{background:linear-gradient(#d5ad73,#8c5e3c);border-color:#5f3d2c}
-.booth-prize{box-shadow:inset 0 5px 0 #fff4,0 4px 8px #0006}
-.tool-thumb{background:radial-gradient(ellipse at 50% 50%,#203b48,#111d29 72%)}
-.ecg-art{background:repeating-linear-gradient(0deg,transparent 0 24px,#34515c 25px),repeating-linear-gradient(90deg,transparent 0 24px,#34515c 25px);border-color:#50717c}
-.ecg-art path{stroke:#64d7c3;filter:drop-shadow(0 0 5px #64d7c3)}
-.recorder-device{background:linear-gradient(145deg,#344b54,#172a32);border-color:#6d9295;box-shadow:0 10px 20px #0008}
-.recorder-screen{background:#142c2b;border-color:#6fc8b5}.recorder-screen:after{color:#7ff0bd}
-.recorder-knob{background:linear-gradient(145deg,#c3c8b8,#596d6b);border-color:#b9c9bd}
-.recorder-wave i{background:#69d8c2;box-shadow:0 0 7px #69d8c255}
-@media(max-width:540px){.wheel-art{width:min(58%,170px)}.blackjack-art{width:90px;height:120px}.stopwatch-art{width:118px;height:118px;font-size:29px}.stopwatch-art span{font-size:18px}}
-
-
-/* ART DIRECTION: ARCADE INDEX — unified, flat, high-contrast */
-:root{color-scheme:dark;--paper:#111318;--white:#1b1e25;--ink:#f4f1e9;--muted:#a2a5ad;--line:#343943;--accent:#ff684f}
-html,body{background:#111318;color:#f4f1e9}
-.page{width:min(100% - 48px,1160px)}
-header{height:76px;border-color:#343943}
-.logo{font:800 17px/1 Arial,sans-serif;letter-spacing:.13em;color:#f4f1e9}
-.header-note,.eyebrow{font-family:Arial,sans-serif;letter-spacing:.17em;color:#a2a5ad}
-.hero{padding:clamp(58px,9vw,105px) 0 68px;position:relative}
-.hero:before{content:"PLAY / CREATE / REPEAT";display:block;color:#ff684f;font:700 10px Arial,sans-serif;letter-spacing:.22em;margin-bottom:22px}
-.hero .eyebrow{display:none}
-h1{font:800 clamp(42px,8vw,88px)/.98 Arial,sans-serif;letter-spacing:-.075em;max-width:850px;color:#f4f1e9}
-.lead{font-size:14px;line-height:1.9;color:#a2a5ad;margin-top:23px}
-.section-head{align-items:center;margin:0 0 20px;gap:14px}
-.section-head h2{font:800 12px Arial,sans-serif;letter-spacing:.2em;color:#ff684f}
-.section-head span{font:12px Arial,sans-serif;color:#858b96}
-.games,.tools{gap:22px;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:76px}
-.game-card{min-width:0;display:block;padding:10px 10px 17px;background:#1b1e25;border:1px solid #343943;border-radius:16px;transition:transform .2s,border-color .2s,background .2s}
-.game-card:hover{transform:translateY(-5px);border-color:#747b88;background:#222630}
-.thumb,.tool-thumb{position:relative;aspect-ratio:1.42;border-radius:10px;overflow:hidden;background:#242832}
-.thumb:after,.tool-thumb:after{display:none}
-.card-info{padding:15px 5px 0;align-items:center}
-.card-title{font:750 16px/1.2 Arial,sans-serif;letter-spacing:-.025em;color:#f4f1e9}
-.card-sub{font-size:11px;color:#9da3ad;margin-top:5px}
-.arrow{color:#ff684f;font-size:20px}
-.thumb-roulette{background:#614c83}
-.thumb-roulette:before,.thumb-chunchunmaru:before{inset:9%;border:1px solid #ffffff55;box-shadow:none}
-.wheel-art{width:45%;background:conic-gradient(#f4d36f 0 25%,#f07861 25% 50%,#f4d36f 50% 75%,#b9a5e8 75%);border:7px solid #f4f1e9;box-shadow:none;transform:rotate(-12deg)}
-.wheel-art:before{border:2px solid #fff}
-.wheel-art:after{background:#ff684f;border:4px solid #f4f1e9;box-shadow:none}
-.thumb-blackjack{background:#286653}
-.blackjack-art{width:106px;height:142px;background:#f4f1e9;border:0;border-radius:7px;box-shadow:9px 8px 0 #173f36;transform:rotate(-7deg)}
-.blackjack-art b{color:#173f36}
-.thumb-stopwatch{background:#d7e65c}
-.stopwatch-art{width:132px;height:132px;border:5px solid #20251e;border-radius:50%;background:#20251e;box-shadow:none;color:#e9f58c;font:800 32px ui-monospace,monospace}
-.stopwatch-art:before{background:#20251e;border:2px solid #d7e65c}
-.stopwatch-art span{color:#d7e65c}
-.thumb-circuit{background:#347cbd}
-.circuit-car{filter:drop-shadow(0 9px 4px #152b43aa)}
-.thumb-chunchunmaru{background:#8875bd}
-.thumb-chunchunmaru:after{content:"";background:none}
-.chunchunmaru-art{filter:drop-shadow(0 8px 4px #30264c66)}
-.thumb-shateki{background:#d85b4d}
-.booth-art{filter:none}
-.booth-roof{background:repeating-linear-gradient(90deg,#f4e8cf 0 12.5%,#bd443c 12.5% 25%);border-color:#f4e8cf}
-.booth-body{background:#f4e8cf;border-color:#8f4439}
-.booth-sign{background:#bd443c;border-color:#f4e8cf;outline-color:#8f4439;color:#fff}
-.booth-shelf,.booth-counter{background:#a86c43;border-color:#68432f}
-.tool-thumb{background:#347cbd}
-.ecg-art{background-color:#142c38;border-color:#78d8c8}
-.ecg-art path{stroke:#78d8c8;filter:none}
-.tools .game-card:nth-child(2) .tool-thumb{background:#c58b48}
-.recorder-device{background:#25323a;border-color:#d8d0b9;box-shadow:none}
-.recorder-screen{background:#132b2b;border-color:#78d8c8}
-.recorder-knob{background:#d8d0b9;border-color:#f4f1e9}
-.recorder-wave i{background:#78d8c8;box-shadow:none}
-footer{border-color:#343943;color:#777e89;font:10px Arial,sans-serif;letter-spacing:.16em;padding:25px 0 34px}
-@media(max-width:850px){.games,.tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
-@media(max-width:540px){.page{width:calc(100% - 28px)}header{height:64px}.header-note{font-size:7px}.hero{padding:65px 0 55px}h1{font-size:clamp(42px,12vw,62px)}.games,.tools{gap:11px;padding-bottom:56px}.game-card{padding:7px 7px 13px;border-radius:12px}.thumb,.tool-thumb{aspect-ratio:1.12;border-radius:8px}.card-info{padding:11px 3px 0}.card-title{font-size:13px}.card-sub{font-size:10px}}
-
-
 </style>
 </head>
 <body>
 <div class="page">
 <header>
-  <a class="logo" href="/" aria-label="Tagebuch home">CHELLFIA / PLAY</a>
+  <a class="logo" href="/" aria-label="Tagebuch home">Tagebuch.</a>
   <div class="header-note">A COLLECTION OF LITTLE CREATIONS</div>
 </header>
 <main>
