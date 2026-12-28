@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f4ef">
-<title>Roulette | Tagebuch.</title>
+<title>Roulette | CHELLFIA / PLAY</title>
 <style>
 :root{color-scheme:light;--bg:#f5f4ef;--panel:#fffefa;--line:#e7e4dc;--muted:#89877f;--ink:#343630;--blue:#a8b5a1;--gold:#d6a66d;--accent:#6f806b}
 *{box-sizing:border-box}
@@ -42,11 +42,30 @@ h1{margin:0 0 25px;font-family:Georgia,serif;font-size:clamp(27px,5vw,38px);font
 @media(max-width:760px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr}}
 @media(max-width:480px){.shell{width:min(100% - 20px,1000px);padding-top:22px}.topbar{margin-bottom:25px}.game{padding:20px 14px}.wheel-wrap{width:min(88vw,340px)}.side{padding:19px}}
 @media(prefers-reduced-motion:reduce){.wheel{transition-duration:.01ms}.spin{transition:none}}
+
+:root{color-scheme:dark;--paper:#100d1a;--panel:#1c1729;--ink:#f7efff;--muted:#a99bb8;--line:#40334e;--red:#ff786f;--green:#c7f36a}
+html,body{background:radial-gradient(ellipse at 50% 0,#35223e,#100d1a 65%);color:var(--ink)}
+.shell{width:min(100% - 32px,1120px)}
+.topbar{border-color:#ffffff20}.brand{font:800 16px Arial,sans-serif;letter-spacing:.16em;color:#d6f68a}.live{color:#9f91ae;letter-spacing:.2em}
+.hub-return{border:1px solid #ffffff26;background:#211a2d;color:#e8dff1;border-radius:999px;padding:9px 15px}
+.layout{gap:18px}.panel{background:linear-gradient(145deg,#251d33,#171322);border:1px solid #ffffff20;border-radius:18px;box-shadow:0 22px 60px #0007}
+.game h1{font-weight:800;letter-spacing:-.05em;color:#fff;font-size:clamp(34px,6vw,56px)}
+.wheel-wrap{filter:drop-shadow(0 18px 25px #0008)}.wheel{border:10px solid #e5c77c;box-shadow:0 0 0 5px #4c3b50,inset 0 0 0 2px #fff7}
+.wheel:before{border-color:#ffffff70}.hub{background:linear-gradient(145deg,#fff0b8,#b98a42);color:#291b2d;border:5px solid #fff2cf;box-shadow:0 5px 18px #0008}
+.pointer{border-bottom-color:#ff786f;filter:drop-shadow(0 3px 4px #0008)}
+.wheel-caption{color:#fff;text-shadow:0 2px 5px #000}
+.spin{border:0;border-radius:999px;background:linear-gradient(100deg,#d7f77d,#91cf68);color:#142016;font-weight:900;letter-spacing:.15em;box-shadow:0 6px 0 #537d43,0 14px 30px #0005}
+.spin:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.section-title{color:#d7f77d}.section-title span{color:#a99bb8}
+.field label{color:#b6a9c3}.field input{background:#100d1a;border:1px solid #51425f;color:#fff;border-radius:10px}
+.field input:focus{border-color:#c7f36a}.toast{color:#d7f77d}
+@media(max-width:760px){.layout{gap:12px}.panel{border-radius:14px}}
+
 </style>
 </head>
 <body>
 <div class="shell">
-  <div class="topbar"><div class="brand">Tagebuch.</div><div class="live">GAME 001　/　ROULETTE</div><a class="hub-return" href="https://game-making.pages.dev/">← ハブに戻る</a></div>
+  <div class="topbar"><div class="brand">CHELLFIA / PLAY</div><div class="live">GAME 001　/　ROULETTE</div><a class="hub-return" href="https://game-making.pages.dev/">← ハブに戻る</a></div>
   <div class="layout">
     <main class="panel game">
       <h1>Roulette</h1>
