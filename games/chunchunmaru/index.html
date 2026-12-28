@@ -16,7 +16,7 @@
 <body>
 <div class="game">
 <canvas id="world" aria-label="3Dちゅんちゅん丸アクションゲーム"></canvas>
-<header class="top"><div class="top-left"><a class="brand" href="/">Tagebuch.</a><a class="quit-game" href="https://game-making.pages.dev/" aria-label="ゲームを終了してハブに戻る">終了・ハブへ</a></div><div class="topright"><div class="hud"><div class="chip">WAVE <b id="wave">準備中</b></div><div class="chip">ENERGY <b id="energy">0</b></div><div class="chip">LIFE <b id="life">♥ ♥ ♥ ♥ ♥</b></div></div><button class="sound" id="sound">音 OFF</button></div></header>
+<header class="top"><div class="top-left"><a class="brand" href="/">Tagebuch.</a><a class="quit-game" href="#" id="quitGame" aria-label="ゲームを終了してタイトルに戻る">タイトルへ戻る</a></div><div class="topright"><div class="hud"><div class="chip">WAVE <b id="wave">準備中</b></div><div class="chip">ENERGY <b id="energy">0</b></div><div class="chip">LIFE <b id="life">♥ ♥ ♥ ♥ ♥</b></div></div><button class="sound" id="sound">音 OFF</button></div></header>
 <div class="bossbar" id="bossbar"><span>STAR KEEPER</span><div class="boss-track"><i id="bossfill"></i></div><b id="bosshp">30</b></div>
 <section class="intro"><p class="eyebrow">3D SWORD ACTION</p><h1>ちゅんちゅん丸<br>星庭アリーナ</h1><p>剣を振って、星のかけらを守ろう。<br>ちゅんちゅん丸の一撃で、闇のかたまりを星に変えよう。</p></section>
 <div class="bottom"><div class="objective"><strong id="objective">星庭の門が開くのを待っている</strong><span id="hint">開始すると、ちゅんちゅん丸を手にアリーナへ！</span></div><div class="controls"><div class="actions"><button class="dash" id="dash">DASH</button><button class="attack" id="attack"><span>✦</span>斬る</button></div></div></div>
@@ -205,7 +205,23 @@ canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button==
 $('attack').addEventListener('pointerdown',e=>{e.preventDefault();slash()});
 $('dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});
 const stick=$('stick'),stickKnob=$('stickKnob');let stickPointer=null;function resetStick(){stickPointer=null;moveVector.set(0,0);if(stickKnob)stickKnob.style.transform='translate(0px,0px)'}function updateStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,limit=r.width*.34,len=Math.hypot(dx,dy),scale=len>limit?limit/len:1,x=dx*scale,y=dy*scale;moveVector.set(x/limit,y/limit);if(moveVector.lengthSq()>1)moveVector.normalize();stickKnob.style.transform=`translate(${x}px,${y}px)`}stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);updateStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer){e.preventDefault();updateStick(e)}});const endStick=e=>{if(e.pointerId===stickPointer)resetStick()};stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);stick.addEventListener('lostpointercapture',endStick);
-launchGame=startGame;gameReady=true;startButton.disabled=false;startButton.textContent='冒険をはじめる';if(startRequested){startRequested=false;launchGame();}
+launchGame=startGame;
+const quitButton=$('quitGame');
+quitButton.addEventListener('click',e=>{
+  e.preventDefault();
+  active=false;ended=false;runId++;
+  if(spawnTimer)clearTimeout(spawnTimer);
+  if(waveTimer)clearTimeout(waveTimer);
+  spawnTimer=waveTimer=null;spawnQueue=[];
+  keys={};moveVector.set(0,0);resetStick();
+  $('bossbar').classList.remove('show');
+  $('msgTitle').textContent='ちゅんちゅん丸、出番だ！';
+  $('msgText').innerHTML='ここは星の力が眠る、空に浮かぶ庭。<br>闇のかたまりが星の結晶に集まってきた。<br><b>ちゅんちゅん丸を振って、3つのウェーブを突破しよう。</b><br><br>移動：画面左下のスティック / WASD<br>キャラクターは移動方向を向く<br>斬る：Space / 斬るボタン<br>ダッシュ：Shift / DASHボタン';
+  startButton.textContent='もう一度冒険をはじめる';
+  document.querySelector('.game').classList.remove('playing');
+  $('message').classList.add('show');
+});
+gameReady=true;startButton.disabled=false;startButton.textContent='冒険をはじめる';if(startRequested){startRequested=false;launchGame();}
 $('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'音 ON':'音 OFF';if(soundOn)tone(660,.1)});
 hero.position.set(0,0,5);hero.rotation.y=Math.PI;hud();startupStage='3D描画開始';frame();
 })();
