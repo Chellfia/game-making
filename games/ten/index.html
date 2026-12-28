@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f4ef">
+<title>TEN — 10ぴったり</title>
+<style>
+:root{color-scheme:light;--paper:#f5f4ef;--panel:#fffefa;--ink:#393a35;--muted:#88877f;--line:#dedcd3;--red:#a45140;--green:#71866f;--blue:#607f91}
+*{box-sizing:border-box}html{min-height:100%;background:var(--paper)}body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #9b4b38;outline-offset:3px}
+.page{width:min(100% - 36px,760px);margin:auto;padding-bottom:50px}
+header{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.logo{font:26px Georgia,serif;letter-spacing:-.04em;text-decoration:none;color:var(--ink)}.back{font-size:12px;color:var(--muted);text-decoration:none}
+.hero{padding:48px 0 28px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--muted);margin:0 0 13px}.hero h1{font-size:clamp(35px,8vw,54px);font-weight:400;letter-spacing:.04em;margin:0;line-height:1.15}.lead{font-size:12px;color:var(--muted);line-height:1.9;margin:12px 0 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;background:#eae8e0;border-radius:13px;margin:10px 0 22px}.tab{border:0;background:transparent;border-radius:9px;padding:13px 8px;color:#77766f;font-size:13px}.tab.active{background:#fffefa;color:var(--ink);box-shadow:0 2px 8px #393a350d}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,28px);box-shadow:0 8px 28px #393a3508}
+.mode-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.chip{border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);padding:9px 14px;font-size:12px}.chip.active{background:#393a35;color:white;border-color:#393a35}
+.section-label{font-size:10px;letter-spacing:.16em;color:var(--muted);margin:0 0 12px}
+.scoreline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.player-name{font-size:13px;font-weight:600}.score{font:34px Georgia,serif;font-variant-numeric:tabular-nums}.score small{font:11px Arial;color:var(--muted)}
+.cards{display:flex;gap:8px;min-height:106px;align-items:center;flex-wrap:wrap}
+.playing-card{width:64px;height:94px;border:1px solid #dedbd1;border-radius:9px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:9px 8px;box-shadow:0 4px 9px #393a350c;animation:deal .25s ease-out}.playing-card .num{font:29px Georgia,serif;line-height:1}.playing-card .val{font-size:10px;color:var(--muted)}.playing-card.red{color:#a45140}.playing-card.back{background:repeating-linear-gradient(45deg,#f1eee6 0 5px,#e7e3d9 5px 7px);border:1px solid #d6d1c5;align-items:center;justify-content:center;color:#aaa69a;font:22px Georgia,serif}
+@keyframes deal{from{opacity:0;transform:translateY(8px) rotate(-3deg)}to{opacity:1;transform:none}}
+.player-area{padding:16px 0;border-bottom:1px solid var(--line)}.player-area:last-of-type{border-bottom:0}.player-area.hidden .cards{filter:blur(7px);opacity:.45}
+.actions{display:flex;gap:9px;margin-top:18px}.btn{border:1px solid var(--line);background:#fffefa;color:var(--ink);border-radius:10px;padding:13px 18px;font-size:13px;flex:1}.btn.primary{background:var(--ink);color:white;border-color:var(--ink)}.btn:disabled{opacity:.35;cursor:not-allowed}
+.status{font-size:12px;color:var(--muted);line-height:1.8;min-height:22px;margin:14px 0 0}.result{font-size:18px;font-weight:500;margin:18px 0 0}.rule{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 0 0}
+.hidden{display:none!important}
+.timer-panel{text-align:center;padding:34px 18px 26px}.timer-display{font:clamp(62px,16vw,104px)/1 Georgia,serif;letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin:18px 0 8px}.timer-caption{font-size:11px;color:var(--muted);letter-spacing:.12em}.timer-ring{width:min(68vw,260px);aspect-ratio:1;border:1px solid var(--line);border-radius:50%;margin:0 auto 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#fffefa 0 64%,#f4f1e9 65% 100%);box-shadow:inset 0 0 0 8px #fffefa}
+.timer-state{font-size:12px;color:var(--muted);min-height:20px}.timer-buttons{display:flex;gap:10px;max-width:420px;margin:0 auto}.timer-buttons .btn{padding:16px}.best{display:flex;justify-content:center;gap:26px;margin-top:22px;font-size:11px;color:var(--muted)}.best strong{display:block;color:var(--ink);font:20px Georgia,serif;margin-top:5px}
+footer{border-top:1px solid var(--line);padding-top:20px;margin-top:28px;display:flex;justify-content:space-between;color:#99978f;font-size:9px;letter-spacing:.12em}
+@media(max-width:480px){.page{width:calc(100% - 28px)}header{height:64px}.hero{padding-top:38px}.playing-card{width:58px;height:86px}.cards{min-height:96px}.actions .btn{padding:12px 8px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+<header><a class="logo" href="/">Tagebuch.</a><a class="back" href="/">← 一覧へ戻る</a></header>
+<section class="hero"><p class="eyebrow">A LITTLE GAME OF PRECISION</p><h1>TEN<span style="color:#a45140">.</span></h1><p class="lead">10ぴったりを、狙おう。<br>カードか、時間か。感覚を研ぎ澄ませて。</p></section>
+<nav class="tabs" aria-label="ゲーム選択"><button class="tab active" id="tabCards">01　CARD GAME</button><button class="tab" id="tabTimer">02　STOPWATCH</button></nav>
+<section id="cardsGame" class="panel">
+<p class="section-label">CARD GAME / 10 POINTS</p>
+<div class="mode-row"><button class="chip active" data-mode="cpu">ひとりで CPU 対戦</button><button class="chip" data-mode="duo">ふたりで対戦</button></div>
+<div class="scoreline"><span class="player-name" id="turnTitle">YOU</span><span class="section-label" id="roundLabel">YOUR TURN</span></div>
+<div class="player-area" id="youArea"><div class="scoreline"><span class="player-name" id="youName">あなた</span><span class="score" id="youScore">— <small>/ 10</small></span></div><div class="cards" id="youCards"></div></div>
+<div class="player-area" id="opponentArea"><div class="scoreline"><span class="player-name" id="opponentName">CPU</span><span class="score" id="opponentScore">— <small>/ 10</small></span></div><div class="cards" id="opponentCards"></div></div>
+<div class="actions" id="playActions"><button class="btn primary" id="hitBtn">カードを引く</button><button class="btn" id="standBtn">ここで止める</button></div>
+<div class="actions hidden" id="nextActions"><button class="btn primary" id="nextBtn">もう一度遊ぶ</button></div>
+<p class="status" id="cardStatus" aria-live="polite">カードを引いて、合計10を目指そう。</p><p class="result" id="cardResult" aria-live="polite"></p>
+<p class="rule">数字カードは 0〜9。合計が10を超えるとバースト。10ぴったりが最高！ どちらも10未満なら、10に近い方の勝ち。ふたり対戦は同じスマホを交代で使うため、相手の番は手札を隠します。</p>
+</section>
+<section id="timerGame" class="panel hidden">
+<p class="section-label">STOPWATCH / EXACTLY 10.00</p>
+<div class="timer-panel"><div class="timer-ring"><div class="timer-caption">ELAPSED TIME</div><div class="timer-display" id="timerDisplay">0.00</div><div class="timer-state" id="timerState">準備ができたらスタート</div></div><div class="timer-buttons"><button class="btn primary" id="timerStart">スタート</button><button class="btn" id="timerReset">リセット</button></div><div class="best"><div>今回の誤差<strong id="lastDiff">—</strong></div><div>ベスト記録<strong id="bestTime">—</strong></div></div></div>
+<p class="rule">スタートを押して、10.00秒だと思った瞬間にストップ。10.00秒との差が小さいほど好記録。ベスト記録はこの端末に保存されます。</p>
+</section>
+<footer><span>TAGEBUCH.</span><span>EST. 2026</span></footer>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let mode='cpu',deck=[],hands=[[],[]],active=0,stood=[false,false],phase='ready',hiddenOpponent=false;
+const tabCards=$('tabCards'),tabTimer=$('tabTimer');
+function showTab(which){const cards=which==='cards';$('cardsGame').classList.toggle('hidden',!cards);$('timerGame').classList.toggle('hidden',cards);tabCards.classList.toggle('active',cards);tabTimer.classList.toggle('active',!cards)}
+tabCards.onclick=()=>showTab('cards');tabTimer.onclick=()=>showTab('timer');
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));newRound()});
+function shuffle(){deck=[];for(let v=0;v<=9;v++)for(let n=0;n<4;n++)deck.push(v);for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
+function total(h){return h.reduce((a,b)=>a+b,0)}
+function cardEl(v){const d=document.createElement('div');d.className='playing-card'+(v===0?' red':'');d.innerHTML='<span class="val">TEN / CARD</span><span class="num">'+v+'</span><span class="val">POINTS</span>';return d}
+function drawCards(id,hand,hide){const el=$(id);el.replaceChildren();if(hide){for(let i=0;i<hand.length;i++){const c=document.createElement('div');c.className='playing-card back';c.textContent='T';el.append(c)}}else hand.forEach(v=>el.append(cardEl(v)))}
+function updateBoard(reveal=false){const you=hands[0],opp=hands[1];drawCards('youCards',you,false);drawCards('opponentCards',opp,mode==='duo'&&phase==='playing'&&active===0&&!reveal);
+$('youScore').innerHTML=(phase==='done'||mode==='cpu'||active===0?total(you):'—')+' <small>/ 10</small>';
+$('opponentScore').innerHTML=(phase==='done'||mode==='cpu'||active===1?total(opp):'—')+' <small>/ 10</small>';
+$('youName').textContent=mode==='duo'?'PLAYER 1':'あなた';$('opponentName').textContent=mode==='duo'?'PLAYER 2':'CPU';
+$('turnTitle').textContent=phase==='done'?'ROUND RESULT':(mode==='duo'?'PLAYER '+(active+1)+' TURN':'YOUR TURN');
+$('roundLabel').textContent=phase==='done'?'FINISHED':(mode==='duo'?'TURN '+(active+1)+'/2':'YOUR TURN');
+$('playActions').classList.toggle('hidden',phase!=='playing');$('nextActions').classList.toggle('hidden',phase!=='done');
+$('hitBtn').disabled=phase!=='playing';$('standBtn').disabled=phase!=='playing';
+}
+function newRound(){shuffle();hands=[[],[]];active=0;stood=[false,false];phase='playing';$('cardResult').textContent='';$('cardStatus').textContent=mode==='duo'?'PLAYER 1からスタート。相手に画面を見せずにプレイしよう。':'カードを引くか、ここで止めるか。';hands[0].push(deck.pop(),deck.pop());hands[1].push(deck.pop(),deck.pop());if(mode==='cpu'){active=0;updateBoard(true)}else updateBoard()}
+function finish(){phase='done';updateBoard(true);const a=total(hands[0]),b=total(hands[1]);let winner='';if(a>10&&b>10)winner='両者バースト。引き分け！';else if(a>10)winner='PLAYER 2 の勝ち！';else if(b>10)winner=mode==='cpu'?'あなたの勝ち！':'PLAYER 1 の勝ち！';else if(a===b)winner='引き分け！';else if(a===10||b===10)winner=a===10?(mode==='cpu'?'あなたの勝ち！':'PLAYER 1 の勝ち！'):(mode==='cpu'?'CPU の勝ち！':'PLAYER 2 の勝ち！');else winner=a>b?(mode==='cpu'?'あなたの勝ち！':'PLAYER 1 の勝ち！'):(mode==='cpu'?'CPU の勝ち！':'PLAYER 2 の勝ち！');$('cardResult').textContent=winner;$('cardStatus').textContent='あなた '+a+' 点 ／ '+(mode==='cpu'?'CPU':'PLAYER 2')+' '+b+' 点';}
+function cpuTurn(){while(total(hands[1])<7&&total(hands[1])<=10&&deck.length)hands[1].push(deck.pop());stood[1]=true;finish()}
+function playerHit(){if(phase!=='playing')return;hands[active].push(deck.pop());if(total(hands[active])>10){stood[active]=true;if(mode==='duo'&&active===0){active=1;$('cardStatus').textContent='PLAYER 1はバースト。端末をPLAYER 2に渡してね。';updateBoard()}else if(mode==='cpu')finish();else finish();return}if(hands[active].length>=5)playerStand();else{$('cardStatus').textContent='合計 '+total(hands[active])+' 点。まだ引けるよ。';updateBoard()}}
+function playerStand(){if(phase!=='playing')return;stood[active]=true;if(mode==='cpu'){cpuTurn();return}if(active===0){active=1;$('cardStatus').textContent='PLAYER 2の番。端末を渡してね。';updateBoard()}else finish()}
+$('hitBtn').onclick=playerHit;$('standBtn').onclick=playerStand;$('nextBtn').onclick=newRound;
+newRound();
+// Precision stopwatch: performance.now avoids timer drift; the display updates on animation frames.
+let running=false,startAt=0,raf=0,elapsed=0,best=Number(localStorage.getItem('ten-stopwatch-best')||'Infinity');
+function fmt(ms){return (ms/1000).toFixed(2)}
+function paintTimer(){const ms=running?performance.now()-startAt:elapsed;$('timerDisplay').textContent=fmt(ms);if(running)raf=requestAnimationFrame(paintTimer)}
+function stopTimer(){if(!running)return;elapsed=performance.now()-startAt;running=false;cancelAnimationFrame(raf);paintTimer();const diff=Math.abs(elapsed-10000);$('lastDiff').textContent=(diff/1000).toFixed(2)+'秒';$('timerState').textContent=diff<5?'ほぼ完璧！':diff<100?'おしい！':'ナイスタイミング';if(diff<best){best=diff;localStorage.setItem('ten-stopwatch-best',String(best));$('bestTime').textContent=(best/1000).toFixed(2)+'秒差'}$('timerStart').textContent='もう一度スタート'}
+$('timerStart').onclick=()=>{if(running){stopTimer();return}elapsed=0;startAt=performance.now();running=true;$('timerStart').textContent='ストップ';$('timerState').textContent='10.00秒で止めよう';$('lastDiff').textContent='—';paintTimer()};
+$('timerReset').onclick=()=>{running=false;cancelAnimationFrame(raf);elapsed=0;$('timerDisplay').textContent='0.00';$('timerStart').textContent='スタート';$('timerState').textContent='準備ができたらスタート';$('lastDiff').textContent='—'};
+$('bestTime').textContent=Number.isFinite(best)?(best/1000).toFixed(2)+'秒差':'—';
+})();
+</script>
+</body>
+</html>
