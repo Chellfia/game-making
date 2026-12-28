@@ -83,6 +83,26 @@ function playerHit(){if(phase!=='playing')return;hands[active].push(deck.pop());
 function playerStand(){if(phase!=='playing')return;stood[active]=true;if(mode==='cpu'){cpuTurn();return}if(active===0){active=1;$('cardStatus').textContent='PLAYER 2の番。端末を渡してね。';updateBoard()}else finish()}
 $('hitBtn').onclick=playerHit;$('standBtn').onclick=playerStand;$('nextBtn').onclick=newRound;
 newRound();
+const requestedMode=new URLSearchParams(location.search).get('mode');
+if(requestedMode==='blackjack'){
+  showTab('cards');
+  $('timerGame').classList.add('hidden');
+  $('tabTimer').classList.add('hidden');
+  $('tabCards').classList.add('hidden');
+  document.querySelector('.tabs').classList.add('hidden');
+  document.querySelector('.hero h1').innerHTML='BLACKJACK<span style="color:#a45140">.</span>';
+  document.querySelector('.hero .eyebrow').textContent='CARD GAME / 10 POINTS';
+  document.querySelector('.hero .lead').innerHTML='カードを引いて、10ぴったりを狙おう。<br>ひとりでも、ふたりでも。';
+}else if(requestedMode==='stopwatch'){
+  showTab('timer');
+  $('cardsGame').classList.add('hidden');
+  $('tabTimer').classList.add('hidden');
+  $('tabCards').classList.add('hidden');
+  document.querySelector('.tabs').classList.add('hidden');
+  document.querySelector('.hero h1').innerHTML='10 SECONDS<span style="color:#a45140">.</span>';
+  document.querySelector('.hero .eyebrow').textContent='STOPWATCH / EXACTLY 10.00';
+  document.querySelector('.hero .lead').innerHTML='10.00秒を、ぴたりと狙おう。<br>体内時計の精度に挑戦。';
+}
 // Precision stopwatch: performance.now avoids timer drift; the display updates on animation frames.
 let running=false,startAt=0,raf=0,elapsed=0,best=Number(localStorage.getItem('ten-stopwatch-best')||'Infinity');
 function fmt(ms){return (ms/1000).toFixed(2)}
