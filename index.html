@@ -32,6 +32,8 @@ h1{font-size:clamp(35px,7vw,66px);font-weight:400;letter-spacing:.035em;line-hei
 .wheel-art:before{content:"";position:absolute;inset:14%;border:1px solid #ffffff9c;border-radius:50%}
 .wheel-art:after{content:"";position:absolute;width:24%;aspect-ratio:1;border-radius:50%;background:#d7c69e;border:5px solid #f0e7d0;left:50%;top:50%;transform:translate(-50%,-50%)}
 .thumb-ten{background:radial-gradient(ellipse at 50% 50%,#f8f6ef 0 24%,#e7e4da 75%);position:relative}.ten-art{font:clamp(54px,9vw,90px) Georgia,serif;letter-spacing:-.09em;color:#454740;position:relative}.ten-art:after{content:"";position:absolute;inset:10% -13%;border:1px solid #a4514066;border-radius:50%;transform:rotate(-24deg)}
+.thumb-blackjack{background:radial-gradient(ellipse at 50% 50%,#f8f6ef 0 20%,#e5e1d7 76%);position:relative}.blackjack-art{width:118px;height:144px;position:relative;display:grid;place-items:center;font:58px Georgia,serif;color:#a45140;transform:rotate(-7deg);background:#fffefa;border:1px solid #d8d3c8;border-radius:9px;box-shadow:10px 8px 0 -2px #f5f2e9,10px 8px 0 -1px #c9c3b7}.blackjack-art b{font:42px Georgia,serif;color:#393a35}.blackjack-art span{position:absolute;left:12px;top:8px;font-size:22px}.blackjack-art i{position:absolute;right:12px;bottom:8px;font-style:normal;font-size:22px;transform:rotate(180deg)}
+.thumb-stopwatch{background:radial-gradient(ellipse at 50% 50%,#f8f6ef 0 20%,#e5e1d7 76%);position:relative}.stopwatch-art{width:148px;height:148px;border:2px solid #aaa69b;border-radius:50%;display:grid;place-items:center;background:#f9f7f0;font:46px Georgia,serif;color:#393a35;box-shadow:inset 0 0 0 8px #fffefa,0 8px 20px #393a3518;position:relative}.stopwatch-art:before{content:"";position:absolute;width:34px;height:15px;top:-12px;left:calc(50% - 17px);border:2px solid #aaa69b;border-radius:5px;background:#e8e4da}.stopwatch-art span{font-size:27px;color:#a45140}
 .thumb-shrimp{background:linear-gradient(145deg,#e7e4da,#d8d9ce)}
 .thumb-circuit{background:radial-gradient(ellipse at 50% 58%,#eee8da 0 22%,#d9d4c7 70%,#c9c3b6 100%);position:relative;display:grid;place-items:center}.circuit-car{width:75%;height:80%;filter:drop-shadow(0 12px 9px #39342b38)}
 .thumb-chunchunmaru{background:radial-gradient(ellipse at 50% 55%,#fff8e7 0 8%,#e5ebdf 42%,#cbd9c7 100%);position:relative}.thumb-chunchunmaru:before{content:"";position:absolute;inset:12% 20%;border:1px solid #ffffff88;border-radius:50%;transform:rotate(-25deg)}.chunchunmaru-art{width:min(72%,250px);height:88%;overflow:visible;filter:drop-shadow(0 10px 9px #425b4b3b);transform:rotate(13deg)}
@@ -92,10 +94,17 @@ footer{border-top:1px solid var(--line);padding:24px 0 30px;display:flex;justify
           <span class="arrow" aria-hidden="true">↗</span>
         </div>
       </a>
-      <a class="game-card" href="/games/ten/" aria-label="TEN 10ぴったりを遊ぶ">
-        <div class="thumb thumb-ten"><div class="ten-art" aria-hidden="true">10.</div></div>
+      <a class="game-card" href="/games/ten/?mode=blackjack" aria-label="ブラックジャックを遊ぶ">
+        <div class="thumb thumb-blackjack"><div class="blackjack-art" aria-hidden="true"><span>♠</span><b>21</b><i>♥</i></div></div>
         <div class="card-info">
-          <div><p class="card-title">TEN</p><p class="card-sub">10ぴったりを目指す</p></div>
+          <div><p class="card-title">Blackjack</p><p class="card-sub">ふたりでも遊べるカードゲーム</p></div>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </div>
+      </a>
+      <a class="game-card" href="/games/ten/?mode=stopwatch" aria-label="10秒ストップウォッチを遊ぶ">
+        <div class="thumb thumb-stopwatch"><div class="stopwatch-art" aria-hidden="true">10<span>.00</span></div></div>
+        <div class="card-info">
+          <div><p class="card-title">10 Seconds</p><p class="card-sub">10.00秒を狙うストップウォッチ</p></div>
           <span class="arrow" aria-hidden="true">↗</span>
         </div>
       </a>
