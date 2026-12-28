@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <radialGradient id="bg" cx="48%" cy="38%" r="75%"><stop stop-color="#fff9e9"/><stop offset=".62" stop-color="#e4ebdf"/><stop offset="1" stop-color="#cbd8c9"/></radialGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#155cae"/><stop offset=".2" stop-color="#2585df"/><stop offset=".48" stop-color="#7bc9f0"/><stop offset=".68" stop-color="#328fdc"/><stop offset="1" stop-color="#124d9a"/></linearGradient>
+ <linearGradient id="white" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#b7b7ae"/><stop offset=".3" stop-color="#fffef3"/><stop offset=".68" stop-color="#f4f1e6"/><stop offset="1" stop-color="#a7a69d"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0a9"/><stop offset=".3" stop-color="#d9b65e"/><stop offset=".7" stop-color="#a87931"/><stop offset="1" stop-color="#f5d780"/></linearGradient>
+ <filter id="shadow" x="-40%" y="-30%" width="180%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="512" height="512" rx="104" fill="url(#bg)"/>
+<circle cx="256" cy="256" r="190" fill="none" stroke="#fff" stroke-opacity=".52" stroke-width="2"/>
+<ellipse cx="262" cy="280" rx="48" ry="190" transform="rotate(38 262 280)" fill="#415746" opacity=".2" filter="url(#shadow)"/>
+<g transform="rotate(38 256 256)" stroke-linejoin="round">
+ <!-- blue toy sheath / blade -->
+ <rect x="222" y="48" width="68" height="282" rx="31" fill="url(#blue)" stroke="#155b9e" stroke-width="7"/>
+ <ellipse cx="256" cy="55" rx="30" ry="12" fill="#62b9eb" opacity=".85"/>
+ <path d="M239 70 Q247 62 252 70 L252 306" fill="none" stroke="#d8f7ff" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+ <path d="M273 75 L273 305" stroke="#155a9c" stroke-width="5" opacity=".5"/>
+ <!-- throat and crossguard -->
+ <rect x="218" y="316" width="76" height="19" rx="8" fill="url(#gold)" stroke="#8f692f" stroke-width="5"/>
+ <path d="M167 328 Q256 304 345 328 L353 350 Q256 379 159 350 Z" fill="url(#gold)" stroke="#8f692f" stroke-width="7"/>
+ <path d="M180 337 Q256 321 332 337" fill="none" stroke="#fff0ad" stroke-width="5" opacity=".8"/>
+ <!-- dark collar and white handle -->
+ <rect x="224" y="359" width="64" height="20" rx="6" fill="#292c2b" stroke="#171a19" stroke-width="4"/>
+ <rect x="229" y="372" width="54" height="105" rx="19" fill="url(#white)" stroke="#8e8b80" stroke-width="5"/>
+ <path d="M232 390 L280 405 M231 413 L281 428 M231 436 L281 451 M237 459 L276 472" fill="none" stroke="#aaa699" stroke-width="6" opacity=".9"/>
+ <path d="M232 389 L280 404 M231 412 L281 427 M231 435 L281 450" fill="none" stroke="#fdfcf4" stroke-width="3"/>
+ <!-- pommel -->
+ <rect x="225" y="472" width="62" height="15" rx="7" fill="url(#gold)" stroke="#8f692f" stroke-width="4"/>
+ <ellipse cx="256" cy="490" rx="28" ry="14" fill="url(#gold)" stroke="#8f692f" stroke-width="4"/>
+</g>
+</svg>
