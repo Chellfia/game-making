@@ -36,7 +36,7 @@ h1{font-size:clamp(35px,7vw,66px);font-weight:400;letter-spacing:.035em;line-hei
 .thumb-stopwatch{background:radial-gradient(ellipse at 50% 50%,#f8f6ef 0 20%,#e5e1d7 76%);position:relative}.stopwatch-art{width:148px;height:148px;border:2px solid #aaa69b;border-radius:50%;display:grid;place-items:center;background:#f9f7f0;font:46px Georgia,serif;color:#393a35;box-shadow:inset 0 0 0 8px #fffefa,0 8px 20px #393a3518;position:relative}.stopwatch-art:before{content:"";position:absolute;width:34px;height:15px;top:-12px;left:calc(50% - 17px);border:2px solid #aaa69b;border-radius:5px;background:#e8e4da}.stopwatch-art span{font-size:27px;color:#a45140}
 .thumb-shrimp{background:linear-gradient(145deg,#e7e4da,#d8d9ce)}
 .thumb-circuit{background:radial-gradient(ellipse at 50% 58%,#eee8da 0 22%,#d9d4c7 70%,#c9c3b6 100%);position:relative;display:grid;place-items:center}.circuit-car{width:75%;height:80%;filter:drop-shadow(0 12px 9px #39342b38)}
-.thumb-chunchunmaru{background:radial-gradient(ellipse at 50% 55%,#fff8e7 0 8%,#e5ebdf 42%,#cbd9c7 100%);position:relative}.thumb-chunchunmaru:before{content:"";position:absolute;inset:12% 20%;border:1px solid #ffffff88;border-radius:50%;transform:rotate(-25deg)}.chunchunmaru-art{width:min(72%,250px);height:88%;overflow:visible;filter:drop-shadow(0 10px 9px #425b4b3b);transform:rotate(13deg)}
+.thumb-chunchunmaru{background:radial-gradient(ellipse at 50% 55%,#fff8e7 0 8%,#e5ebdf 42%,#cbd9c7 100%);position:relative}.thumb-chunchunmaru:before{content:"";position:absolute;inset:12% 20%;border:1px solid #ffffff88;border-radius:50%;transform:rotate(-25deg)}.chunchunmaru-art{display:block;width:min(72%,250px);height:88%;object-fit:contain;overflow:visible;filter:drop-shadow(0 10px 9px #425b4b3b);transform:rotate(13deg)}
 .tool-thumb{height:auto;aspect-ratio:1.55;position:relative;overflow:hidden;display:grid;place-items:center;background:#e9e7df}
 .ecg-art{width:76%;height:58%;border-top:1px solid #c9c7bd;border-bottom:1px solid #c9c7bd;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(0deg,transparent 0 24px,#d5d2c8 25px),repeating-linear-gradient(90deg,transparent 0 24px,#d5d2c8 25px)}
 .ecg-art svg{width:100%;height:70%;overflow:visible}
@@ -148,24 +148,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 30px;display:flex;justify
       </a>
       <a class="game-card" href="/games/chunchunmaru/" aria-label="ちゅんちゅん丸 星庭アリーナを遊ぶ">
         <div class="thumb thumb-chunchunmaru" aria-hidden="true">
-          <svg class="chunchunmaru-art" viewBox="0 0 240 240" role="img" aria-label="青い刀身と白い柄、金色の鍔を持つちゅんちゅん丸">
-            <defs>
-              <linearGradient id="blueBlade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#287b9d"/><stop offset=".22" stop-color="#59b5d0"/><stop offset=".52" stop-color="#e0fbff"/><stop offset=".72" stop-color="#6cc4dc"/><stop offset="1" stop-color="#277795"/></linearGradient>
-              <linearGradient id="whiteGrip" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#aaa99f"/><stop offset=".28" stop-color="#fffef5"/><stop offset=".7" stop-color="#f5f2e8"/><stop offset="1" stop-color="#aaa99f"/></linearGradient>
-              <linearGradient id="goldTrim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8df91"/><stop offset=".5" stop-color="#b8893d"/><stop offset="1" stop-color="#f4d27b"/></linearGradient>
-            </defs>
-            <g transform="rotate(34 120 120)" stroke-linejoin="round">
-              <path d="M111 25 Q120 12 129 25 L139 151 Q120 164 101 151 Z" fill="url(#blueBlade)" stroke="#276d88" stroke-width="3"/>
-              <path d="M120 23 L125 148" fill="none" stroke="#f1ffff" stroke-width="3" opacity=".85"/>
-              <path d="M109 36 L105 145" fill="none" stroke="#8cdef0" stroke-width="2" opacity=".75"/>
-              <path d="M100 147 Q120 158 140 147 L145 159 Q120 174 95 159 Z" fill="url(#goldTrim)" stroke="#8f6c35" stroke-width="3"/>
-              <path d="M105 166 Q120 160 135 166 L132 211 Q120 222 108 211 Z" fill="url(#whiteGrip)" stroke="#8c887c" stroke-width="3"/>
-              <path d="M108 174 L132 174 M108 185 L132 185 M108 196 L132 196 M110 207 L130 207" stroke="#b4afa1" stroke-width="2.5" opacity=".85"/>
-              <path d="M96 158 Q120 149 144 158 L149 166 Q120 181 91 166 Z" fill="url(#goldTrim)" stroke="#8f6c35" stroke-width="3"/>
-              <path d="M111 214 Q120 207 129 214 L132 224 Q120 234 108 224 Z" fill="url(#goldTrim)" stroke="#8f6c35" stroke-width="3"/>
-              <circle cx="120" cy="163" r="5" fill="#fff0b4" stroke="#9b7438" stroke-width="2"/>
-            </g>
-          </svg>
+          <img class="chunchunmaru-art" src="/games/chunchunmaru/icon.svg" alt="射的の景品として作った青い刀、ちゅんちゅん丸">
         </div>
         <div class="card-info">
           <div><p class="card-title">ちゅんちゅん丸 星庭アリーナ</p><p class="card-sub">剣を振って戦う3Dアクション</p></div>
