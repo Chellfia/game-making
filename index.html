@@ -101,6 +101,45 @@ footer{border-color:#ffffff1b;color:#748197;padding:25px 0 34px}
 @media(max-width:850px){.games,.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.page{width:calc(100% - 32px)}header{height:70px}.header-note{font-size:8px}.hero{padding:74px 0 65px}.hero:after{bottom:26px;font-size:10px}.games,.tools{gap:13px}.games{padding-bottom:62px}.tools{padding-bottom:76px}.thumb,.tool-thumb{aspect-ratio:1.12;border-radius:10px}.card-info{padding-top:11px}.card-title{font-size:13px}.card-sub{font-size:10px}}
 
+
+/* GAME ICON PASS — every tile now matches its own game's art direction */
+.thumb{isolation:isolate;overflow:hidden}
+.thumb:after,.tool-thumb:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.65;background:linear-gradient(135deg,#ffffff12,transparent 42%,#00000022)}
+.thumb-roulette{background:radial-gradient(ellipse at 50% 45%,#51304f 0,#21172e 52%,#100d1a 100%)}
+.thumb-roulette:before{content:"";position:absolute;inset:12%;border:1px solid #f3c87c55;border-radius:50%;box-shadow:0 0 45px #e7a85a22}
+.wheel-art{width:min(48%,190px);background:conic-gradient(from -90deg,#e6bd6d 0 25%,#a54b52 25% 50%,#e6bd6d 50% 75%,#514b91 75% 100%);border:8px solid #d8c18a;box-shadow:0 0 0 5px #37273f,0 16px 35px #0009,inset 0 0 0 2px #fff8;transform:rotate(-12deg)}
+.wheel-art:before{inset:12%;border:2px solid #fff9}
+.wheel-art:after{background:radial-gradient(circle at 35% 30%,#fff0c2,#b88846);border:4px solid #f8e4ad;box-shadow:0 2px 8px #0009}
+.thumb-blackjack{background:radial-gradient(ellipse at 50% 45%,#315d48,#142e25 60%,#091b17)}
+.blackjack-art{width:112px;height:148px;background:linear-gradient(145deg,#fff9e9,#e5d8b8);border:2px solid #d5bd7a;border-radius:9px;box-shadow:10px 10px 0 -2px #234a37,10px 10px 0 -1px #c9a95e,0 18px 35px #0008;transform:rotate(-8deg)}
+.blackjack-art b{font:900 43px Georgia,serif;color:#173c2c}
+.blackjack-art span,.blackjack-art i{color:#a63e43}
+.thumb-stopwatch{background:radial-gradient(ellipse at 50% 45%,#3c4b2c,#1c281e 62%,#0d1713)}
+.stopwatch-art{width:148px;height:148px;border:3px solid #c4e66b;border-radius:50%;background:radial-gradient(circle,#1d3024 0 66%,#101b16 68%);box-shadow:0 0 0 7px #c4e66b18,0 0 36px #a7dc4d35,inset 0 0 20px #000a;color:#e4ff9a;font:800 36px ui-monospace,monospace;letter-spacing:-.08em}
+.stopwatch-art:before{border:2px solid #c4e66b;background:#263b29}
+.stopwatch-art span{font:inherit;font-size:22px;color:#b4dc69}
+.thumb-circuit{background:radial-gradient(ellipse at 50% 50%,#394c32,#19251e 65%,#0c1411)}
+.circuit-car{width:82%;height:84%;filter:drop-shadow(0 14px 12px #000b) saturate(1.25)}
+.thumb-chunchunmaru{background:radial-gradient(ellipse at 50% 48%,#45447f,#20213f 62%,#101426)}
+.thumb-chunchunmaru:before{inset:8%;border:1px solid #d6c8ff66;box-shadow:0 0 35px #aaa4ff22}
+.thumb-chunchunmaru:after{content:"✦  ✧  ✦";position:absolute;top:12%;left:0;right:0;text-align:center;color:#f4d98b;font-size:19px;letter-spacing:1.2em;opacity:.8}
+.chunchunmaru-art{width:min(68%,235px);height:88%;filter:drop-shadow(0 12px 14px #0009) drop-shadow(0 0 15px #8b9fff55);transform:rotate(13deg)}
+.thumb-shateki{background:radial-gradient(ellipse at 50% 50%,#56372e,#2b1c20 65%,#130f18)}
+.booth-art{filter:drop-shadow(0 14px 18px #0009)}
+.booth-roof{background:repeating-linear-gradient(90deg,#d95b4f 0 12.5%,#f3d9a5 12.5% 25%);border-color:#d4a56c}
+.booth-body{background:linear-gradient(90deg,#8e4a36 0 5%,#f0dfbb 5% 95%,#8e4a36 95%);border-color:#9d6746}
+.booth-sign{background:#b74842;border-color:#ffe4b0;outline-color:#8c4d37;color:#fff1d1;text-shadow:0 2px 4px #642c28}
+.booth-shelf,.booth-counter{background:linear-gradient(#d5ad73,#8c5e3c);border-color:#5f3d2c}
+.booth-prize{box-shadow:inset 0 5px 0 #fff4,0 4px 8px #0006}
+.tool-thumb{background:radial-gradient(ellipse at 50% 50%,#203b48,#111d29 72%)}
+.ecg-art{background:repeating-linear-gradient(0deg,transparent 0 24px,#34515c 25px),repeating-linear-gradient(90deg,transparent 0 24px,#34515c 25px);border-color:#50717c}
+.ecg-art path{stroke:#64d7c3;filter:drop-shadow(0 0 5px #64d7c3)}
+.recorder-device{background:linear-gradient(145deg,#344b54,#172a32);border-color:#6d9295;box-shadow:0 10px 20px #0008}
+.recorder-screen{background:#142c2b;border-color:#6fc8b5}.recorder-screen:after{color:#7ff0bd}
+.recorder-knob{background:linear-gradient(145deg,#c3c8b8,#596d6b);border-color:#b9c9bd}
+.recorder-wave i{background:#69d8c2;box-shadow:0 0 7px #69d8c255}
+@media(max-width:540px){.wheel-art{width:min(58%,170px)}.blackjack-art{width:90px;height:120px}.stopwatch-art{width:118px;height:118px;font-size:29px}.stopwatch-art span{font-size:18px}}
+
 </style>
 </head>
 <body>
