@@ -69,8 +69,8 @@ $('youScore').innerHTML=(hide?'—':total(you))+' <small>/ 21</small>';$('oppone
 $('youName').textContent=mode==='duo'?'PLAYER 1':'あなた';$('opponentName').textContent=mode==='duo'?'PLAYER 2':'CPU';
 $('turnTitle').textContent=phase==='done'?'ROUND RESULT':mode==='duo'?'PLAYER '+(active+1)+' TURN':'YOUR TURN';
 $('roundLabel').textContent=phase==='done'?'FINISHED':'DRAW '+draws[active]+' / 5';
-$('playActions').classList.toggle('hidden',phase!=='playing'||(mode==='duo'&&active===1));$('passActions').classList.toggle('hidden',phase!=='pass');$('nextActions').classList.toggle('hidden',phase!=='done');
-$('drawBtn').disabled=phase!=='playing'||draws[0]>=5||total(hands[0])>21;$('finishBtn').disabled=phase!=='playing'||draws[0]===0;
+$('playActions').classList.toggle('hidden',phase!=='playing');$('passActions').classList.toggle('hidden',phase!=='pass');$('nextActions').classList.toggle('hidden',phase!=='done');
+$('drawBtn').disabled=phase!=='playing'||draws[active]>=5||total(hands[active])>21;$('finishBtn').disabled=phase!=='playing'||draws[active]===0;
 }
 function newRound(){shuffle();hands=[[],[]];active=0;phase='playing';locked=[false,false];draws=[0,0];$('cardResult').textContent='';$('cardStatus').textContent=mode==='duo'?'PLAYER 1からスタート。最大5枚引こう。':'最大5枚。21点に近づけよう。';updateBoard()}
 function conclude(){phase='done';updateBoard();const a=total(hands[0]),b=total(hands[1]);let message;if(a>21&&b>21)message='両者オーバー。引き分け！';else if(a>21)message=mode==='cpu'?'CPU の勝ち！':'PLAYER 2 の勝ち！';else if(b>21)message=mode==='cpu'?'あなたの勝ち！':'PLAYER 1 の勝ち！';else if(a===b)message='同点！';else message=a>b?(mode==='cpu'?'あなたの勝ち！':'PLAYER 1 の勝ち！'):(mode==='cpu'?'CPU の勝ち！':'PLAYER 2 の勝ち！');$('cardResult').textContent=message;$('cardStatus').textContent='あなた '+a+' 点 ／ '+(mode==='cpu'?'CPU':'PLAYER 2')+' '+b+' 点'}
