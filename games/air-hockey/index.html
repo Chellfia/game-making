@@ -69,7 +69,7 @@ footer{border-top:1px solid var(--line);padding:17px 0 22px;display:flex;justify
 <div class="overlay hidden" id="resultOverlay"><div class="panel"><p class="eyebrow">MATCH RESULT</p><h1 id="resultTitle">YOU WIN</h1><div class="result-score" id="resultScore">7 — 4</div><p class="desc">いい勝負でした。</p><button class="primary" id="againBtn" type="button">PLAY AGAIN</button><p style="margin:16px 0 0"><a class="back" href="/">ハブへ戻る</a></p></div></div>
 </div>
 <p class="hint" id="hint">画面下半分をスライドして操作 · 先取7点</p>
-<div class="controls"><button class="minor" id="pauseBtn" type="button">一時停止</button><button class="minor" id="resetBtn" type="button">最初から</button></div>
+<div class="controls"><button class="minor" id="pauseBtn" type="button">一時停止</button><button class="minor" id="resetBtn" type="button">最初から</button><button class="minor" id="modeBtn" type="button">モード選択</button></div>
 </main>
 <footer><span>TAGEBUCH.</span><span>AIR HOCKEY</span></footer>
 </div>
@@ -176,6 +176,7 @@ function releasePointer(e){if(e.pointerId===topPointer)topPointer=null;if(e.poin
 window.addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault()});window.addEventListener('keyup',e=>{keys[e.key]=false});window.addEventListener('blur',()=>{if(running&&!paused){paused=true;$('pauseBtn').textContent='再開';$('hint').textContent='一時停止中'}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused){paused=true;$('pauseBtn').textContent='再開';$('hint').textContent='一時停止中'}});
 $('modeSelect').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(!b)return;mode=b.dataset.mode;document.querySelectorAll('#modeSelect button').forEach(x=>x.classList.toggle('active',x===b));$('difficulty').classList.toggle('hidden',mode==='local');document.querySelector('.score.cpu small').textContent=mode==='local'?'P2':'CPU';$('hint').textContent=mode==='local'?'上側：2人目／下側：1人目 · 同時に操作できます':'画面下半分をスライドして操作 · 先取7点'});
 $('difficulty').addEventListener('click',e=>{const b=e.target.closest('button[data-level]');if(!b)return;level=b.dataset.level;document.querySelectorAll('#difficulty button').forEach(x=>x.classList.toggle('active',x===b))});
+$('modeBtn').addEventListener('click',()=>{running=false;paused=false;finished=false;cancelAnimationFrame(raf);$('resultOverlay').classList.add('hidden');$('startOverlay').classList.remove('hidden');$('pauseBtn').textContent='一時停止';topPointer=bottomPointer=null;draw()});
 $('startBtn').addEventListener('click',start);$('againBtn').addEventListener('click',start);
 $('pauseBtn').addEventListener('click',()=>{if(!running)return;paused=!paused;$('pauseBtn').textContent=paused?'再開':'一時停止';$('hint').textContent=paused?'一時停止中':'画面下半分をスライドして操作 · 先取7点';draw()});
 $('resetBtn').addEventListener('click',()=>{if(!running&&!finished){$('startOverlay').classList.remove('hidden');return}start()});
