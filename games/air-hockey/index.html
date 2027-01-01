@@ -134,7 +134,7 @@ collide(player,sub);collide(cpu,sub);
 if(puck.y<38&&puck.x>goalL+puck.r*.35&&puck.x<goalR-puck.r*.35){score('player');return}
 if(puck.y>1062&&puck.x>goalL+puck.r*.35&&puck.x<goalR-puck.r*.35){score('cpu');return}
 }
-const friction=Math.pow(.997,dt*60);puck.vx*=friction;puck.vy*=friction;if(Math.hypot(puck.vx,puck.vy)<.18){puck.vx*=.98;puck.vy*=.98}
+const friction=Math.pow(.9994,dt*60);puck.vx*=friction;puck.vy*=friction;if(Math.hypot(puck.vx,puck.vy)<.035){puck.vx=0;puck.vy=0}
 }
 function loop(now){if(!running)return;const dt=Math.min(.033,(now-last)/1000||.016);last=now;if(!paused)step(dt*60);draw();raf=requestAnimationFrame(loop)}
 function pointer(e){const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*W,y=(e.clientY-rect.top)/rect.height*H;target.x=clamp(x,108,692);target.y=clamp(y,605,990)}
