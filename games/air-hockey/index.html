@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f4ef">
+<meta name="description" content="Tagebuch. Air Hockey — CPUと対戦するエアーホッケー。">
+<title>Air Hockey — Tagebuch.</title>
+<style>
+:root{color-scheme:light;--paper:#f5f4ef;--white:#fffefa;--ink:#393a35;--muted:#88877f;--line:#dedcd3;--accent:#a45140;--blue:#547e9d}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100svh;display:flex;flex-direction:column}
+.page{width:min(100% - 36px,760px);margin:auto;flex:1;display:flex;flex-direction:column}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex:none}
+.logo{font:26px Georgia,serif;letter-spacing:-.045em;text-decoration:none;color:var(--ink)}
+.header-actions{display:flex;align-items:center;gap:18px}
+.header-note{font-size:9px;letter-spacing:.15em;color:var(--muted)}
+a.back{font-size:11px;color:var(--muted);text-decoration:none}
+main{flex:1;display:flex;flex-direction:column;padding:24px 0 28px}
+.topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.eyebrow{font-size:9px;letter-spacing:.2em;color:var(--muted)}
+.sound{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:8px 12px;font-size:10px}
+.scoreboard{display:flex;justify-content:center;align-items:center;gap:clamp(22px,8vw,72px);padding:8px 0 18px}
+.score{text-align:center;min-width:70px}
+.score small{display:block;font-size:9px;letter-spacing:.18em;color:var(--muted);margin-bottom:3px}
+.score strong{font:42px Georgia,serif;font-weight:400;line-height:1}
+.score.cpu strong{color:var(--accent)}
+.score.player strong{color:var(--blue)}
+.versus{font:12px Georgia,serif;color:#aaa69c}
+.arena-wrap{width:min(100%,510px);margin:0 auto;position:relative;touch-action:none}
+canvas{display:block;width:100%;height:auto;aspect-ratio:800/1100;border-radius:18px;box-shadow:0 12px 34px #393a3514;background:#e9e7df;touch-action:none}
+.hint{text-align:center;font-size:10px;line-height:1.8;color:var(--muted);margin:13px 0 0}
+.controls{display:flex;justify-content:center;gap:10px;margin-top:16px}
+button{font:inherit;cursor:pointer}
+.minor{border:1px solid var(--line);background:transparent;color:#77766f;border-radius:99px;padding:10px 17px;font-size:11px}
+.overlay{position:absolute;inset:0;border-radius:18px;background:#f5f4efed;backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.panel{width:min(100%,310px)}
+.panel .eyebrow{margin:0 0 13px}
+h1{font:clamp(35px,8vw,49px) Georgia,serif;font-weight:400;letter-spacing:-.045em;margin:0 0 9px}
+.desc{font-size:11px;color:var(--muted);line-height:1.9;margin:0 0 24px}
+.difficulty{display:flex;gap:7px;justify-content:center;margin-bottom:18px}
+.difficulty button{border:1px solid var(--line);background:transparent;border-radius:99px;padding:9px 13px;font-size:10px;color:#77766f}
+.difficulty button.active{background:#393a35;color:white;border-color:#393a35}
+.primary{border:0;border-radius:99px;background:#393a35;color:white;padding:13px 31px;font-size:11px;letter-spacing:.08em;min-width:160px}
+.result-score{font:34px Georgia,serif;margin:10px 0 20px}
+.hidden{display:none!important}
+footer{border-top:1px solid var(--line);padding:17px 0 22px;display:flex;justify-content:space-between;color:#99978f;font-size:9px;letter-spacing:.12em}
+@media(max-width:600px){.page{width:min(100% - 28px,760px)}header{height:60px}.header-note{display:none}main{padding:16px 0 20px}.scoreboard{padding:4px 0 13px}.score strong{font-size:37px}.arena-wrap{width:min(100%,calc((100svh - 245px)*.727))}.hint{margin-top:10px}.controls{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="page">
+<header><a class="logo" href="/">Tagebuch.</a><div class="header-actions"><span class="header-note">A COLLECTION OF LITTLE CREATIONS</span><a class="back" href="/">← ハブへ戻る</a></div></header>
+<main>
+<div class="topline"><span class="eyebrow">GAME  /  01 : 01</span><button class="sound" id="soundBtn" type="button">SOUND ON</button></div>
+<div class="scoreboard" aria-live="polite">
+<div class="score cpu"><small>CPU</small><strong id="cpuScore">0</strong></div><span class="versus">—</span>
+<div class="score player"><small>YOU</small><strong id="playerScore">0</strong></div>
+</div>
+<div class="arena-wrap">
+<canvas id="game" width="800" height="1100" aria-label="エアーホッケーのゲームフィールド"></canvas>
+<div class="overlay" id="startOverlay">
+<div class="panel"><p class="eyebrow">AIR HOCKEY</p><h1>Air Hockey</h1><p class="desc">パックを打ち返して、先に7点を取ろう。<br>自分のマレットは下半分で操作できます。</p>
+<div class="difficulty" id="difficulty"><button type="button" data-level="easy">EASY</button><button type="button" data-level="normal" class="active">NORMAL</button><button type="button" data-level="hard">HARD</button></div>
+<button class="primary" id="startBtn" type="button">GAME START</button></div>
+</div>
+<div class="overlay hidden" id="resultOverlay"><div class="panel"><p class="eyebrow">MATCH RESULT</p><h1 id="resultTitle">YOU WIN</h1><div class="result-score" id="resultScore">7 — 4</div><p class="desc">いい勝負でした。</p><button class="primary" id="againBtn" type="button">PLAY AGAIN</button><p style="margin:16px 0 0"><a class="back" href="/">ハブへ戻る</a></p></div></div>
+</div>
+<p class="hint" id="hint">画面下半分をスライドして操作 · 先取7点</p>
+<div class="controls"><button class="minor" id="pauseBtn" type="button">一時停止</button><button class="minor" id="resetBtn" type="button">最初から</button></div>
+</main>
+<footer><span>TAGEBUCH.</span><span>AIR HOCKEY</span></footer>
+</div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=800,H=1100,goalL=270,goalR=530,goalDepth=35;
+const $=id=>document.getElementById(id);
+let running=false,paused=false,finished=false,level='normal',sound=true,audio=null,last=0,raf=0;
+let cpuScore=0,playerScore=0,serveTimer=0,flash=0;
+const puck={x:400,y:550,vx:0,vy:0,r:18};
+const player={x:400,y:900,px:400,py:900,vx:0,vy:0,r:53};
+const cpu={x:400,y:200,px:400,py:200,vx:0,vy:0,r:53};
+const settings={easy:{speed:4.1,react:0.13,error:90},normal:{speed:5.3,react:0.20,error:48},hard:{speed:6.4,react:0.28,error:20}};
+let pointerDown=false,target={x:400,y:900};
+function audioCtx(){if(!sound)return null;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();return audio}catch(e){return null}}
+function tone(freq=240,duration=.055,type='sine',volume=.035){const a=audioCtx();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(freq,a.currentTime);g.gain.setValueAtTime(volume,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+duration)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function resetPositions(serving=true){puck.x=400;puck.y=550;puck.vx=0;puck.vy=0;player.x=400;player.y=900;player.px=400;player.py=900;player.vx=player.vy=0;cpu.x=400;cpu.y=200;cpu.px=400;cpu.py=200;cpu.vx=cpu.vy=0;target={x:400,y:900};serveTimer=serving?48:0}
+function start(){cpuScore=playerScore=0;updateScore();finished=false;paused=false;running=true;resetPositions();$('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');$('pauseBtn').textContent='一時停止';$('hint').textContent='画面下半分をスライドして操作 · 先取7点';last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function updateScore(){$('cpuScore').textContent=cpuScore;$('playerScore').textContent=playerScore}
+function score(side){if(finished)return;if(side==='player')playerScore++;else cpuScore++;updateScore();flash=1;tone(side==='player'?660:180,.24,'triangle',.07);if(playerScore>=7||cpuScore>=7){finished=true;running=false;$('resultTitle').textContent=playerScore>=7?'YOU WIN':'CPU WINS';$('resultScore').textContent=cpuScore+' — '+playerScore;$('resultOverlay').classList.remove('hidden');return}resetPositions();serveTimer=55}
+function draw(){
+ctx.clearRect(0,0,W,H);
+const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#e8e6de');grad.addColorStop(1,'#dcdad1');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#f5f3ec';roundRect(30,28,740,1044,30);ctx.fill();
+ctx.strokeStyle='#c8c5b9';ctx.lineWidth=5;roundRect(48,46,704,1008,23);ctx.stroke();
+ctx.save();ctx.beginPath();ctx.rect(50,48,700,1004);ctx.clip();
+ctx.strokeStyle='#c9c6ba';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(52,550);ctx.lineTo(748,550);ctx.stroke();
+ctx.beginPath();ctx.arc(400,550,112,0,Math.PI*2);ctx.stroke();
+ctx.beginPath();ctx.arc(400,160,112,0,Math.PI*2);ctx.stroke();
+ctx.beginPath();ctx.arc(400,940,112,0,Math.PI*2);ctx.stroke();
+ctx.fillStyle='#b9b5a9';ctx.beginPath();ctx.arc(400,550,7,0,Math.PI*2);ctx.fill();
+ctx.restore();
+drawGoal(400,38,true);drawGoal(400,1062,false);
+drawMallet(cpu.x,cpu.y,cpu.r,'#b76b57','#8d473a');drawMallet(player.x,player.y,player.r,'#7895a8','#4e7188');
+drawPuck();
+if(flash>0){ctx.fillStyle='rgba(255,255,255,'+(flash*.16)+')';ctx.fillRect(0,0,W,H)}
+if(serveTimer>0){ctx.fillStyle='#77766f';ctx.font='20px Georgia';ctx.textAlign='center';ctx.fillText('READY',400,550)}
+if(paused){ctx.fillStyle='rgba(245,244,239,.68)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#393a35';ctx.font='32px Georgia';ctx.textAlign='center';ctx.fillText('PAUSED',400,550)}
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function drawGoal(x,y,top){ctx.save();ctx.fillStyle='#393a35';ctx.fillRect(goalL,top-10,goalR-goalL,20);ctx.clearRect(goalL+8,top-11,goalR-goalL-16,22);ctx.fillStyle='#b8b4a8';ctx.fillRect(goalL+8,top-9,goalR-goalL-16,18);ctx.strokeStyle='#a45140';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(goalL,top);ctx.lineTo(goalL,top+(top?goalDepth:-goalDepth));ctx.lineTo(goalR,top+(top?goalDepth:-goalDepth));ctx.lineTo(goalR,top);ctx.stroke();ctx.restore()}
+function drawMallet(x,y,r,light,dark){ctx.save();ctx.shadowColor='#29282035';ctx.shadowBlur=17;ctx.shadowOffsetY=8;const g=ctx.createRadialGradient(x-r*.3,y-r*.38,4,x,y,r);g.addColorStop(0,'#fffefa');g.addColorStop(.2,light);g.addColorStop(1,dark);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.shadowColor='transparent';ctx.strokeStyle='#ffffff99';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,r-7,Math.PI*1.08,Math.PI*1.8);ctx.stroke();ctx.fillStyle='#ffffff77';ctx.beginPath();ctx.arc(x-r*.2,y-r*.22,r*.16,0,Math.PI*2);ctx.fill();ctx.restore()}
+function drawPuck(){ctx.save();ctx.shadowColor='#29282055';ctx.shadowBlur=17;ctx.shadowOffsetY=8;const g=ctx.createRadialGradient(puck.x-7,puck.y-8,2,puck.x,puck.y,puck.r);g.addColorStop(0,'#74766f');g.addColorStop(.35,'#343732');g.addColorStop(1,'#171a18');ctx.fillStyle=g;ctx.beginPath();ctx.arc(puck.x,puck.y,puck.r,0,Math.PI*2);ctx.fill();ctx.shadowColor='transparent';ctx.strokeStyle='#ffffff66';ctx.lineWidth=2;ctx.beginPath();ctx.arc(puck.x,puck.y,puck.r-3,Math.PI*1.1,Math.PI*1.8);ctx.stroke();ctx.restore()}
+function moveMallet(m,x,y,dt,minY,maxY,maxSpeed){m.px=m.x;m.py=m.y;const dx=x-m.x,dy=y-m.y,d=Math.hypot(dx,dy),max=maxSpeed*dt;if(d>max&&d>0){m.x+=dx/d*max;m.y+=dy/d*max}else{m.x=x;m.y=y}m.vx=(m.x-m.px)/Math.max(dt,0.001);m.vy=(m.y-m.py)/Math.max(dt,0.001);m.x=clamp(m.x,108,692);m.y=clamp(m.y,minY,maxY)}
+function cpuTarget(){const s=settings[level];let tx=400,ty=220;if(puck.vy<0){let t=(185-puck.y)/Math.min(-1,puck.vy);let predicted=puck.x+puck.vx*Math.max(0,t);while(predicted<100||predicted>700){if(predicted<100)predicted=200-predicted;if(predicted>700)predicted=1400-predicted}tx=predicted;ty=clamp(puck.y+puck.vy*t,130,405)}else{tx=clamp(puck.x,160,640);ty=245}const err=s.error*(Math.sin(performance.now()*.0017)+Math.cos(performance.now()*.0011))*.5;return{x:clamp(tx+err,110,690),y:clamp(ty,110,465)}}
+function collide(m,dt){let dx=puck.x-m.x,dy=puck.y-m.y,d=Math.hypot(dx,dy),min=puck.r+m.r;if(d>=min)return;if(d<.001){dx=0;dy=m===player?-1:1;d=1}const nx=dx/d,ny=dy/d,overlap=min-d;puck.x+=nx*(overlap+1);puck.y+=ny*(overlap+1);const rvx=puck.vx-m.vx*.88,rvy=puck.vy-m.vy*.88,along=rvx*nx+rvy*ny;if(along<0){const impulse=-(1.86)*along;puck.vx+=impulse*nx+m.vx*.10;puck.vy+=impulse*ny+m.vy*.10}const tangential=(puck.vx* -ny+puck.vy*nx);puck.vx+=-ny*tangential*.025;puck.vy+=nx*tangential*.025;limitPuck();tone(230+Math.min(500,Math.hypot(puck.vx,puck.vy)*25),.035,'sine',.018)}
+function limitPuck(){const speed=Math.hypot(puck.vx,puck.vy),max=18;if(speed>max){puck.vx*=max/speed;puck.vy*=max/speed}}
+function step(dt){if(flash>0)flash=Math.max(0,flash-dt*2.6);if(serveTimer>0){serveTimer--;return}
+const s=settings[level];moveMallet(player,clamp(target.x,108,692),clamp(target.y,605,990),dt,605,990,15.5);
+const aim=cpuTarget();moveMallet(cpu,aim.x,aim.y,dt,110,495,s.speed);
+const speed=Math.hypot(puck.vx,puck.vy),steps=Math.max(1,Math.ceil(speed*dt/7)),sub=dt/steps;
+for(let i=0;i<steps;i++){
+puck.x+=puck.vx*sub;puck.y+=puck.vy*sub;
+if(puck.x-puck.r<52){puck.x=52+puck.r;puck.vx=Math.abs(puck.vx)*.97;tone(150,.025,'sine',.009)}
+if(puck.x+puck.r>748){puck.x=748-puck.r;puck.vx=-Math.abs(puck.vx)*.97;tone(150,.025,'sine',.009)}
+if(puck.y-puck.r<48&&!(puck.x>goalL&&puck.x<goalR)){puck.y=48+puck.r;puck.vy=Math.abs(puck.vy)*.97}
+if(puck.y+puck.r>1052&&!(puck.x>goalL&&puck.x<goalR)){puck.y=1052-puck.r;puck.vy=-Math.abs(puck.vy)*.97}
+collide(player,sub);collide(cpu,sub);
+if(puck.y<-puck.r&&puck.x>goalL&&puck.x<goalR){score('player');return}
+if(puck.y>H+puck.r&&puck.x>goalL&&puck.x<goalR){score('cpu');return}
+}
+const friction=Math.pow(.997,dt*60);puck.vx*=friction;puck.vy*=friction;if(Math.hypot(puck.vx,puck.vy)<.18){puck.vx*=.98;puck.vy*=.98}
+}
+function loop(now){if(!running)return;const dt=Math.min(.033,(now-last)/1000||.016);last=now;if(!paused)step(dt*60);draw();raf=requestAnimationFrame(loop)}
+function pointer(e){const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*W,y=(e.clientY-rect.top)/rect.height*H;target.x=clamp(x,108,692);target.y=clamp(y,605,990)}
+canvas.addEventListener('pointerdown',e=>{pointerDown=true;canvas.setPointerCapture(e.pointerId);pointer(e);audioCtx()});
+canvas.addEventListener('pointermove',e=>{if(pointerDown)pointer(e)});
+canvas.addEventListener('pointerup',()=>pointerDown=false);canvas.addEventListener('pointercancel',()=>pointerDown=false);
+$('difficulty').addEventListener('click',e=>{const b=e.target.closest('button[data-level]');if(!b)return;level=b.dataset.level;document.querySelectorAll('#difficulty button').forEach(x=>x.classList.toggle('active',x===b))});
+$('startBtn').addEventListener('click',start);$('againBtn').addEventListener('click',start);
+$('pauseBtn').addEventListener('click',()=>{if(!running)return;paused=!paused;$('pauseBtn').textContent=paused?'再開':'一時停止';$('hint').textContent=paused?'一時停止中':'画面下半分をスライドして操作 · 先取7点';draw()});
+$('resetBtn').addEventListener('click',()=>{if(!running&&!finished){$('startOverlay').classList.remove('hidden');return}start()});
+$('soundBtn').addEventListener('click',()=>{sound=!sound;$('soundBtn').textContent=sound?'SOUND ON':'SOUND OFF';if(sound)tone(440,.06)});
+draw();
+})();
+</script>
+</body>
+</html>
